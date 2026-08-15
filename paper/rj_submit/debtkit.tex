@@ -1,5 +1,5 @@
 % !TeX root = RJwrapper.tex
-\title{Debtkit: Debt Sustainability Analysis and Fiscal Risk Assessment in R}
+\title{debtkit: Debt Sustainability Analysis and Fiscal Risk Assessment in R}
 
 
 \author{by Charles Coverdale}
@@ -180,9 +180,9 @@ in the advanced-economy policy debate. Figure
 series for three advanced economies, 1990 to 2023: Japan, the
 United States, and the United Kingdom. Japan sits in a different
 regime to the Anglo-Saxon pair, tracking above 200 per cent of GDP
-since the mid-2010s without a sovereign funding crisis; the United
-States and the United Kingdom each moved from roughly 40 per cent
-in the early 1990s to roughly 100 per cent by the early 2020s. The
+since the early 2010s without a sovereign funding crisis; the United
+States and the United Kingdom each moved from roughly 35 to 65 per
+cent in the early 1990s to above 100 per cent by the early 2020s. The
 2008 financial crisis and the 2020 pandemic are each visible as
 level shifts.
 
@@ -308,14 +308,14 @@ cross-country summary used in the replication.
 
 \begin{table}
 
-\caption{\label{tab:debt-panel}Central government debt, two advanced economies: first and latest observations plus peak. Data: World Bank \texttt{GC.DOD.TOTL.GD.ZS}. The United Kingdom and the United States rose from roughly 30 to 40 per cent in 1990 to above 100 per cent by 2024.}
+\caption{\label{tab:debt-panel}General government gross debt, two advanced economies: first and latest observations plus peak. Data: IMF Fiscal Monitor (April 2024), general government gross debt as a percentage of GDP. The United Kingdom and the United States each rose from the 35 to 65 per cent range in 1990 to above 100 per cent by 2020.}
 \centering
 \begin{tabular}[t]{lllll}
 \toprule
 Country & Debt/GDP (first) & Debt/GDP (latest) & Peak (year) & Change\\
 \midrule
-United States & 40.9\% (1990) & 118.0\% (2024) & 126.4\% (2020) & +77.0 pp\\
-United Kingdom & 30.2\% (1990) & 131.1\% (2024) & 194.7\% (2020) & +100.9 pp\\
+United States & 63.2\% (1990) & 122.3\% (2024) & 133.9\% (2020) & +59.1 pp\\
+United Kingdom & 35.5\% (1990) & 103.1\% (2024) & 104.1\% (2020) & +67.6 pp\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -325,7 +325,7 @@ United Kingdom & 30.2\% (1990) & 131.1\% (2024) & 194.7\% (2020) & +100.9 pp\\
 The most-watched fiscal question in US macroeconomic policy since
 2020 has been whether the federal debt ratio, which jumped from 79
 per cent of GDP at end-2019 to 100 per cent by end-2021, is on a
-sustainable trajectory \citep{blanchard2022fiscal, furman2023weworry}. The \CRANpkg{debtkit} pipeline produces a
+sustainable trajectory \citep{blanchard2023fiscal, furman2023weworry}. The \CRANpkg{debtkit} pipeline produces a
 compact answer in three steps.
 
 First, the historical decomposition (Figure \ref{fig:decompose})
@@ -350,7 +350,7 @@ the interest-rate shock dominates for a country with the US debt
 structure: a two percentage-point increase in the effective rate
 produces the largest upward divergence from the baseline.
 Combining the three diagnostics, the package reproduces the main
-qualitative conclusion of \citet{blanchard2022fiscal}: at current
+qualitative conclusion of \citet{blanchard2023fiscal}: at current
 interest-growth differentials the US debt ratio is manageable, but
 the margin is narrow and sensitive to rate assumptions.
 

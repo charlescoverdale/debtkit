@@ -1,5 +1,5 @@
 ---
-title: "Debtkit: Debt Sustainability Analysis and Fiscal Risk Assessment in R"
+title: "debtkit: Debt Sustainability Analysis and Fiscal Risk Assessment in R"
 date: "2026-04-19"
 abstract: >
   The debtkit package implements the standard debt sustainability

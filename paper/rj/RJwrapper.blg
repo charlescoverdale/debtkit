@@ -1,0 +1,49 @@
+This is BibTeX, Version 0.99d (TeX Live 2024)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: RJwrapper.aux
+The style file: abbrvnat.bst
+Database file #1: RJreferences.bib
+Warning--empty journal in blanchard2022fiscal
+Warning--there's a number but no volume in blanchard1990
+You've used 10 entries,
+            2773 wiz_defined-function locations,
+            663 strings with 6311 characters,
+and the built_in function-call counts, 3963 in all, are:
+= -- 375
+> -- 180
+< -- 9
++ -- 64
+- -- 54
+* -- 302
+:= -- 643
+add.period$ -- 37
+call.type$ -- 10
+change.case$ -- 50
+chr.to.int$ -- 10
+cite$ -- 22
+duplicate$ -- 186
+empty$ -- 331
+format.name$ -- 68
+if$ -- 808
+int.to.chr$ -- 1
+int.to.str$ -- 1
+missing$ -- 7
+newline$ -- 65
+num.names$ -- 40
+pop$ -- 77
+preamble$ -- 1
+purify$ -- 38
+quote$ -- 0
+skip$ -- 136
+stack$ -- 0
+substring$ -- 139
+swap$ -- 7
+text.length$ -- 1
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 110
+warning$ -- 2
+while$ -- 40
+width$ -- 0
+write$ -- 149
+(There were 2 warnings)

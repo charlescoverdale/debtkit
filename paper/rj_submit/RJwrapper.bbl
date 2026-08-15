@@ -1,0 +1,68 @@
+\begin{thebibliography}{11}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Blanchard(2023)]{blanchard2023fiscal}
+O.~Blanchard.
+\newblock \emph{Fiscal Policy under Low Interest Rates}.
+\newblock MIT Press, Cambridge, MA, 2023.
+
+\bibitem[Blanchard(1990)]{blanchard1990}
+O.~J. Blanchard.
+\newblock Suggestions for a new set of fiscal indicators.
+\newblock OECD Economics Department Working Paper~79, OECD, 1990.
+
+\bibitem[Bohn(1998)]{bohn1998}
+H.~Bohn.
+\newblock The behavior of {U.S.} public debt and deficits.
+\newblock \emph{Quarterly Journal of Economics}, 113\penalty0 (3):\penalty0 949--963, 1998.
+\newblock \doi{10.1162/003355398555793}.
+
+\bibitem[Celasun et~al.(2006)Celasun, Debrun, and Ostry]{celasun2006primary}
+O.~Celasun, X.~Debrun, and J.~D. Ostry.
+\newblock Primary surplus behavior and risks to fiscal sustainability in emerging market countries: A `fan-chart' approach.
+\newblock \emph{IMF Staff Papers}, 53\penalty0 (3):\penalty0 401--425, 2006.
+\newblock \doi{10.2307/30035919}.
+
+\bibitem[{European Commission}(2024)]{ec2024fsr}
+{European Commission}.
+\newblock Fiscal sustainability report 2024.
+\newblock European economy institutional paper, European Commission, Directorate-General for Economic and Financial Affairs, 2024.
+
+\bibitem[Furman and Summers(2023)]{furman2023weworry}
+J.~Furman and L.~H. Summers.
+\newblock Why we should worry about {U.S.} debt.
+\newblock Peterson Institute for International Economics working paper, 2023.
+
+\bibitem[Ghosh et~al.(2013)Ghosh, Kim, Mendoza, Ostry, and Qureshi]{ghosh2013fiscal}
+A.~R. Ghosh, J.~I. Kim, E.~G. Mendoza, J.~D. Ostry, and M.~S. Qureshi.
+\newblock Fiscal fatigue, fiscal space and debt sustainability in advanced economies.
+\newblock \emph{Economic Journal}, 123\penalty0 (566):\penalty0 F4--F30, 2013.
+\newblock \doi{10.1111/ecoj.12010}.
+
+\bibitem[{International Monetary Fund}(2013)]{imf2013}
+{International Monetary Fund}.
+\newblock Staff guidance note for public debt sustainability analysis in market-access countries.
+\newblock Imf policy paper, International Monetary Fund, 2013.
+
+\bibitem[{International Monetary Fund}(2022)]{imf2022}
+{International Monetary Fund}.
+\newblock Staff guidance note on the sovereign risk and debt sustainability framework for market access countries.
+\newblock Imf policy paper, International Monetary Fund, 2022.
+
+\bibitem[Mendoza and Ostry(2008)]{mendoza2008international}
+E.~G. Mendoza and J.~D. Ostry.
+\newblock International evidence on fiscal solvency: Is fiscal policy `responsible'?
+\newblock \emph{Journal of Monetary Economics}, 55\penalty0 (6):\penalty0 1081--1093, 2008.
+\newblock \doi{10.1016/j.jmoneco.2008.06.003}.
+
+\bibitem[Stock and Watson(2007)]{stock2007why}
+J.~H. Stock and M.~W. Watson.
+\newblock Why has {U.S.} inflation become harder to forecast?
+\newblock \emph{Journal of Money, Credit and Banking}, 39\penalty0 (s1):\penalty0 3--33, 2007.
+\newblock \doi{10.1111/j.1538-4616.2007.00014.x}.
+
+\end{thebibliography}

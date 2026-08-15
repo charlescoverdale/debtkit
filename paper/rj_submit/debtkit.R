@@ -3,7 +3,8 @@
 
 ## ----setup, include = FALSE---------------------------------------------------
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE,
-                      fig.align = "center", out.width = "100%")
+                      fig.align = "center", out.width = "100%",
+                      fig.pos = "H", out.extra = "")
 
 
 ## ----decompose, fig.cap = "Annual contributions to the change in US federal debt/GDP, 2004 to 2023. Components: interest effect (red), growth effect (green, negative), primary deficit (orange, plotted positive so that a deficit adds to debt), stock-flow adjustment (grey). Dots mark the observed annual change in the debt ratio. The global financial crisis (2008 to 2010) shows a large positive interest and primary-deficit contribution. The 2020 pandemic year shows the largest single-year jump, driven by primary-deficit contribution. Source: FRED \\texttt{GFDEGDQ188S}, \\texttt{FYFSGDA188S}, \\texttt{IRLTLT01USM156N}, and \\texttt{A091RC1Q027SBEA}.", fig.alt = "A stacked column chart of annual contributions to the change in the US federal debt-to-GDP ratio from 2004 to 2023. Each year has four coloured bars: interest (red), growth (green, usually negative), primary deficit (orange), and stock-flow adjustment (grey). Black dots mark the total observed annual change in the debt ratio. Two periods stand out: 2008 to 2010 shows large positive interest and primary-deficit contributions, and 2020 shows the largest single-year jump, dominated by a very large positive orange bar."----
@@ -29,16 +30,16 @@ knitr::include_graphics("figures/fig5_bohn.pdf")
 ## ----debt-panel---------------------------------------------------------------
 debt_panel <- data.frame(
   Country = c("United States", "United Kingdom"),
-  `Debt/GDP (first)` = c("40.9% (1990)", "30.2% (1990)"),
-  `Debt/GDP (latest)` = c("118.0% (2024)", "131.1% (2024)"),
-  `Peak (year)` = c("126.4% (2020)", "194.7% (2020)"),
-  Change = c("+77.0 pp", "+100.9 pp"),
+  `Debt/GDP (first)` = c("63.2% (1990)", "35.5% (1990)"),
+  `Debt/GDP (latest)` = c("122.3% (2024)", "103.1% (2024)"),
+  `Peak (year)` = c("133.9% (2020)", "104.1% (2020)"),
+  Change = c("+59.1 pp", "+67.6 pp"),
   check.names = FALSE,
   stringsAsFactors = FALSE
 )
 knitr::kable(
   debt_panel,
-  caption = "Central government debt, two advanced economies: first and latest observations plus peak. Data: World Bank \\texttt{GC.DOD.TOTL.GD.ZS}. The United Kingdom and the United States rose from roughly 30 to 40 per cent in 1990 to above 100 per cent by 2024.",
+  caption = "General government gross debt, two advanced economies: first and latest observations plus peak. Data: IMF Fiscal Monitor (April 2024), general government gross debt as a percentage of GDP. The United Kingdom and the United States each rose from the 35 to 65 per cent range in 1990 to above 100 per cent by 2020.",
   booktabs = TRUE
 )
 
