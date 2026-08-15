@@ -19,6 +19,8 @@ R; works with fiscal data from any source.
 
 Useful links:
 
+- <https://charlescoverdale.github.io/debtkit/>
+
 - <https://github.com/charlescoverdale/debtkit>
 
 - Report bugs at <https://github.com/charlescoverdale/debtkit/issues>

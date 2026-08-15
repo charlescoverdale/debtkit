@@ -81,21 +81,29 @@ Sustainability Analysis in Market-Access Countries*. IMF Policy Paper.
 # Scalar average maturity of 7 years
 dk_gfn(debt = 0.90, interest_rate = 0.03,
        maturity_profile = 7, primary_balance = -0.02)
-#>   year primary_deficit interest_payments maturing_debt       gfn
-#> 1    1            0.02        0.02700000     0.1285714 0.1755714
-#> 2    2            0.02        0.02841000     0.1285714 0.1769814
-#> 3    3            0.02        0.02986230     0.1285714 0.1784337
-#> 4    4            0.02        0.03135817     0.1285714 0.1799296
-#> 5    5            0.02        0.03289891     0.1285714 0.1814703
+#> 
+#> ── Gross Financing Needs (% of GDP) 
+#> 
+#>   Year      Deficit   Interest   Maturing        GFN 
+#> ---------------------------------------------------- 
+#>   1            2.0%       2.7%      12.9%      17.6%
+#>   2            2.0%       2.8%      12.9%      17.7%
+#>   3            2.0%       3.0%      12.9%      17.8%
+#>   4            2.0%       3.1%      12.9%      18.0%
+#>   5            2.0%       3.3%      12.9%      18.1%
 
 # Explicit maturity profile
 dk_gfn(debt = 0.90, interest_rate = 0.03,
        maturity_profile = c(0.15, 0.12, 0.10, 0.08, 0.05),
        primary_balance = -0.02)
-#>   year primary_deficit interest_payments maturing_debt       gfn
-#> 1    1            0.02        0.02700000          0.15 0.1970000
-#> 2    2            0.02        0.02841000          0.12 0.1684100
-#> 3    3            0.02        0.02986230          0.10 0.1498623
-#> 4    4            0.02        0.03135817          0.08 0.1313582
-#> 5    5            0.02        0.03289891          0.05 0.1028989
+#> 
+#> ── Gross Financing Needs (% of GDP) 
+#> 
+#>   Year      Deficit   Interest   Maturing        GFN 
+#> ---------------------------------------------------- 
+#>   1            2.0%       2.7%      15.0%      19.7%
+#>   2            2.0%       2.8%      12.0%      16.8%
+#>   3            2.0%       3.0%      10.0%      15.0%
+#>   4            2.0%       3.1%       8.0%      13.1%
+#>   5            2.0%       3.3%       5.0%      10.3%
 ```

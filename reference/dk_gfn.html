@@ -117,23 +117,31 @@ Sustainability Analysis in Market-Access Countries</em>. IMF Policy Paper.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Scalar average maturity of 7 years</span></span></span>
 <span class="r-in"><span><span class="fu">dk_gfn</span><span class="op">(</span>debt <span class="op">=</span> <span class="fl">0.90</span>, interest_rate <span class="op">=</span> <span class="fl">0.03</span>,</span></span>
 <span class="r-in"><span>       maturity_profile <span class="op">=</span> <span class="fl">7</span>, primary_balance <span class="op">=</span> <span class="op">-</span><span class="fl">0.02</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   year primary_deficit interest_payments maturing_debt       gfn</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    1            0.02        0.02700000     0.1285714 0.1755714</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    2            0.02        0.02841000     0.1285714 0.1769814</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    3            0.02        0.02986230     0.1285714 0.1784337</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4    4            0.02        0.03135817     0.1285714 0.1799296</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5    5            0.02        0.03289891     0.1285714 0.1814703</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> ── Gross Financing Needs (% of GDP) </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Year      Deficit   Interest   Maturing        GFN </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   1            2.0%       2.7%      12.9%      17.6%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2            2.0%       2.8%      12.9%      17.7%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   3            2.0%       3.0%      12.9%      17.8%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   4            2.0%       3.1%      12.9%      18.0%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   5            2.0%       3.3%      12.9%      18.1%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Explicit maturity profile</span></span></span>
 <span class="r-in"><span><span class="fu">dk_gfn</span><span class="op">(</span>debt <span class="op">=</span> <span class="fl">0.90</span>, interest_rate <span class="op">=</span> <span class="fl">0.03</span>,</span></span>
 <span class="r-in"><span>       maturity_profile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.15</span>, <span class="fl">0.12</span>, <span class="fl">0.10</span>, <span class="fl">0.08</span>, <span class="fl">0.05</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>       primary_balance <span class="op">=</span> <span class="op">-</span><span class="fl">0.02</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   year primary_deficit interest_payments maturing_debt       gfn</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    1            0.02        0.02700000          0.15 0.1970000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    2            0.02        0.02841000          0.12 0.1684100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    3            0.02        0.02986230          0.10 0.1498623</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4    4            0.02        0.03135817          0.08 0.1313582</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5    5            0.02        0.03289891          0.05 0.1028989</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> ── Gross Financing Needs (% of GDP) </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Year      Deficit   Interest   Maturing        GFN </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   1            2.0%       2.7%      15.0%      19.7%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2            2.0%       2.8%      12.0%      16.8%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   3            2.0%       3.0%      10.0%      15.0%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   4            2.0%       3.1%       8.0%      13.1%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   5            2.0%       3.3%       5.0%      10.3%</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
@@ -145,7 +153,7 @@ Sustainability Analysis in Market-Access Countries</em>. IMF Policy Paper.</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>
