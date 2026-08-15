@@ -11,6 +11,7 @@ Analyses government debt sustainability using the standard debt dynamics framewo
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://charlescoverdale.github.io/debtkit/}
   \item \url{https://github.com/charlescoverdale/debtkit}
   \item Report bugs at \url{https://github.com/charlescoverdale/debtkit/issues}
 }
