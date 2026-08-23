@@ -1,0 +1,369 @@
+---
+title: "debtkit"
+subtitle: "Debt sustainability analysis in R"
+author: "Charles Coverdale"
+institute: "London, United Kingdom"
+date: "2026-04-01"
+date-format: "MMMM YYYY"
+format:
+  beamer:
+    aspectratio: 169
+    fontsize: 11pt
+    navigation: empty
+    theme: default
+    colortheme: default
+    fonttheme: default
+    pdf-engine: xelatex
+    include-in-header: header.tex
+    slide-level: 2
+    keep-tex: false
+    fig-align: center
+    classoption:
+      - t
+---
+
+
+## The question
+
+\vspace{1.5em}
+
+\begin{center}
+\Large\bfseries\color{econblue}
+How should we run the standard IMF and EC debt sustainability\\[0.1em]
+analysis workflow in a single reproducible R interface?
+\end{center}
+
+\vspace{1em}
+
+\begin{center}
+\normalsize\itshape
+Twelve functions, one uniform schema, deterministic to stochastic in five lines.
+\end{center}
+
+::: notes
+Open with the question, not the package. Debt sustainability analysis
+is a core activity at every finance ministry and IFI, but the R
+ecosystem delivers it piecemeal. We need a single package that matches
+the way fiscal analysts actually work.
+:::
+
+
+## Why it matters
+
+- **Finance ministries** run annual debt sustainability analysis under IMF and EC templates
+- **Central banks** assess fiscal risk in their financial stability reports
+- **IMF Article IV missions** apply the Sovereign Risk and DSA Framework to every member
+- **Sovereign-credit analysts** price default risk off debt-to-GDP trajectories
+
+::: notes
+Four stakeholder groups, four live use cases. Point at sovereign
+analysts: since 2020 the US and UK debt ratios jumped from 40 to 100
+per cent of GDP, and the policy question is now about risk, not just
+central projections. 60 seconds.
+:::
+
+
+
+## What is already out there
+
+- **`vars`, `quantmod`**: time-series building blocks, no DSA templates\footnote{\scriptsize Pfaff (2008), \textit{Analysis of Integrated and Cointegrated Time Series with R}, Springer; Ryan \& Ulrich (2024), \textit{quantmod}, R package.}
+- **IMF and EC DSA spreadsheets**: authoritative but closed, manual, hard to version
+- **Bespoke ministry code**: reinvented on every project, inconsistent methodology
+- **No R package implements the standard toolkit**
+
+\vspace{0.5em}
+
+The gap: **no open-source package covers the full DSA workflow end to end**.
+
+::: notes
+Respect existing tools. The IMF and EC spreadsheets are the authoritative
+implementations but they are closed and not reproducible at scale.
+debtkit fills the open-source vacuum. 45 seconds.
+:::
+
+
+
+## What debtkit offers
+
+1. **Coverage**: 12 functions spanning projections, decomposition, Bohn tests, fan charts, IMF stress tests, heat maps, GFN, EC S1/S2 gaps
+2. **Interface**: uniform `dk_` prefix, data-frame-in, S3-object-out, with `print()` and `plot()` methods
+3. **Provenance**: pure computation, no data-vendor dependency, over 130 unit tests, on CRAN
+
+\vspace{0.5em}
+
+Methods follow Blanchard (1990), Bohn (1998), Celasun-Debrun-Ostry (2006), IMF (2022), and EC (2024)\footnote{\scriptsize Bohn (1998), \textit{The Behaviour of US Public Debt and Deficits}, QJE 113(3); IMF (2022), \textit{Staff Guidance Note on the Sovereign Risk and DSA Framework}; EC (2024), \textit{Fiscal Sustainability Report 2024}.}.
+
+::: notes
+Three bullets, three selling points. Emphasise coverage: this is the
+full DSA toolkit, not one component. CRAN presence and 130-plus tests
+signal maturity. 45 seconds.
+:::
+
+
+
+## Debt decomposition: what drove the ratio
+
+```{=latex}
+\begin{center}
+\includegraphics[height=0.65\textheight]{figures/fig1_decompose.pdf}
+\end{center}
+
+\vspace{-0.4em}
+
+{\footnotesize\itshape Historical decomposition of the US federal debt ratio, 2004 to 2023, into primary balance, $r-g$, and stock-flow contributions.}
+```
+
+::: notes
+First diagnostic. Historical decomposition isolates the primary-deficit
+spike in 2020 and the favourable $r - g$ tailwind through much of the
+2010s. 25 seconds.
+:::
+
+
+## Cross-country debt paths
+
+```{=latex}
+\begin{center}
+\includegraphics[height=0.65\textheight]{figures/fig2_cross_country.pdf}
+\end{center}
+
+\vspace{-0.4em}
+
+{\footnotesize\itshape Debt-to-GDP trajectories for the US, UK, and Japan; Japan sits as the 240 per cent outlier.}
+```
+
+::: notes
+Second diagnostic. The same projection interface applied across three
+advanced economies. Point at Japan as the 240 per cent outlier. 25 seconds.
+:::
+
+
+## Stress testing: six standardised shocks
+
+```{=latex}
+\begin{center}
+\includegraphics[height=0.65\textheight]{figures/fig4_stress.pdf}
+\end{center}
+
+\vspace{-0.4em}
+
+{\footnotesize\itshape IMF SRDSF stress grid: six standardised shocks on the US baseline; the interest-rate shock has the widest tail.}
+```
+
+::: notes
+Third diagnostic. Six standardised shocks in one grid, matching the
+IMF SRDSF template. The interest-rate shock dominates the tail. 25 seconds.
+:::
+
+
+## Bohn regression: does the primary balance respond to debt?
+
+```{=latex}
+\begin{center}
+\includegraphics[height=0.65\textheight]{figures/fig5_bohn.pdf}
+\end{center}
+
+\vspace{-0.4em}
+
+{\footnotesize\itshape Bohn (1998) fiscal reaction function for the US, 2004 to 2023; positive slope is a sufficient condition for solvency.}
+```
+
+::: notes
+Fourth diagnostic. Point at the two large outliers (2009 and 2020). The
+positive slope is consistent with sustainability, but the confidence
+interval is wide because the two crisis-era observations dominate the
+variance. Exactly the kind of finding the tool is meant to surface.
+25 seconds.
+:::
+
+
+## Central formulas
+
+\vspace{0.3em}
+
+\textbf{Debt dynamics equation} (Blanchard 1990):
+\begin{equation}
+d_{t+1} = \frac{1 + r_{t+1}}{1 + g_{t+1}}\, d_t - pb_{t+1} + sfa_{t+1}
+\end{equation}
+
+\textbf{Debt-stabilising primary balance}:
+\begin{equation}
+pb^{*} = \frac{r - g}{1 + g}\, d
+\end{equation}
+
+\textbf{Bohn (1998) fiscal reaction test} (sufficient condition: $\beta > 0$):
+\begin{equation}
+pb_t = \alpha + \beta\, d_{t-1} + \gamma^{\prime}\, X_t + \varepsilon_t
+\end{equation}
+
+::: notes
+Three equations, three building blocks. Do not read them aloud. Point
+at the r-minus-g term in the first two: when r is below g, debt
+dynamics favour the fiscal authority even with a primary deficit. The
+Bohn test asks whether the primary balance actually responds to
+lagged debt. 60 seconds.
+:::
+
+
+
+## Package at a glance
+
+::: columns
+::: {.column width="58%"}
+
+Function families:
+
+- **Projection**: `dk_project()`, `dk_rg()`, `dk_compare()`
+- **Decomposition**: `dk_decompose()`
+- **Reaction function**: `dk_bohn_test()`
+- **Stochastic**: `dk_estimate_shocks()`, `dk_fan_chart()`
+- **Stress tests**: `dk_stress_test()`
+- **Diagnostics**: `dk_heat_map()`, `dk_gfn()`, `dk_sustainability_gap()`
+- **Helpers**: `dk_sample_data()`
+
+Deps: `cli`, `grDevices`, `graphics`, `stats`. R $\geq$ 4.1.0.
+
+:::
+::: {.column width="40%"}
+
+\begin{block}{Uniform interface}
+Every function accepts:
+
+\texttt{debt}, \texttt{interest\_rate}, \texttt{gdp\_growth}, \texttt{primary\_balance}
+
+and returns an S3 object with \texttt{print()} and \texttt{plot()} methods.
+\end{block}
+
+:::
+:::
+
+::: notes
+Two columns. Left lists the twelve functions by family. Right
+highlights the uniform argument schema in the blue block. Four
+numeric vectors in, one S3 object out, every time. 45 seconds.
+:::
+
+
+
+## Minimal working example
+
+```r
+library(debtkit)
+
+# Five-line canonical DSA workflow
+d      <- dk_sample_data()
+decomp <- dk_decompose(d$debt, d$interest_rate, d$gdp_growth,
+                       d$primary_balance, years = d$years)
+shocks <- dk_estimate_shocks(d$gdp_growth, d$interest_rate,
+                             d$primary_balance)
+fan    <- dk_fan_chart(tail(d$debt, 1), 0.04, 0.03, -0.01,
+                       shocks = shocks, n_sim = 2000, horizon = 10)
+stress <- dk_stress_test(tail(d$debt, 1), 0.04, 0.03, -0.01)
+```
+
+\footnotesize
+Five lines take an analyst from raw fiscal series to the full IMF DSA
+template: decomposition, stochastic fan, and the six standardised
+stress tests.
+
+::: notes
+Live-read the code. Five lines, full DSA pipeline. That is the
+entire user experience: no data-vendor package, no configuration,
+no reshaping. 60 seconds.
+:::
+
+
+
+## US federal debt dynamics after the pandemic
+
+**Data.** FRED `GFDEGDQ188S` (US federal debt held by the public), `FYFSGDA188S` (federal balance), `IRLTLT01USM156N` (10-year yield), `A091RC1Q027SBEA` (GDP). Annual panel 2004 to 2023.
+
+**Question.** *Is the US debt ratio, at 100 per cent of GDP, on a sustainable trajectory through 2033?*
+
+**Why this case.** The most-watched fiscal question in US policy since 2020\footnote{\scriptsize Blanchard (2022), \textit{Fiscal Policy under Low Interest Rates}, MIT Press; Furman \& Summers (2023), \textit{A Reconsideration of Fiscal Policy in the Era of Low Interest Rates}, Brookings.}. Debt jumped from 79 per cent in 2019 to 100 per cent in 2021. Reproducible with the debtkit pipeline in under 20 lines.
+
+::: notes
+Setup only. No results on this slide. Name the series, the period, the
+question, and why the US post-pandemic case is the right test. The
+hero fan chart is next. 45 seconds.
+:::
+
+
+
+## US debt fan chart, 2023 to 2033
+
+```{=latex}
+\begin{center}
+\includegraphics[height=0.68\textheight]{figures/hero_figure.pdf}
+\end{center}
+
+\vspace{-0.4em}
+
+{\footnotesize\itshape Ten-year stochastic fan chart for US federal debt held by the public, 2000 Monte Carlo draws; 50 and 80 per cent intervals. Source: FRED.}
+```
+
+::: notes
+The money slide. Ninety seconds. Walk the audience through the fan:
+the 80 per cent band spans a wide range, the optimistic tail reaches
+below the 2023 level, the pessimistic tail moves materially higher.
+The median diverges from the deterministic baseline because VAR
+correlations push growth and rates together. Pause before moving on.
+:::
+
+
+
+## What debtkit does not yet do
+
+- **Annual frequency only**: IMF and EC templates are annual; quarterly DSA is possible but not standardised
+- **First-order VAR or bootstrap shocks**: no regime-switching, time-varying-parameter, or stochastic-volatility models
+- **No ageing-cost series bundled**: users source EC Ageing Report or OECD long-term projections for S2
+- **Single contingent-liability shock**: no granular guarantee-call or SOE exposure modelling
+
+\vspace{0.5em}
+
+**v0.2.0 roadmap**: quarterly-frequency support, Markov-switching shock models, bundled OECD ageing-cost series, and foreign-currency pass-through.
+
+::: notes
+Honest limitations. Name each one. Frame v0.2.0 as a commitment,
+not a vague plan. The quarterly extension matters most to emerging-
+market users; the bundled ageing-cost series unlocks turnkey S2
+computation. 45 seconds.
+:::
+
+
+
+## Contact, code, paper
+
+::: columns
+::: {.column width="62%"}
+
+```{=latex}
+{\large\bfseries Charles Coverdale\par}
+\vspace{0.5em}
+\texttt{charles.f.coverdale@gmail.com}\\
+\texttt{github.com/charlescoverdale/debtkit}\\
+\texttt{charlescoverdale.github.io/publications}
+\vspace{0.9em}
+
+\textbf{Acknowledgements.} Data: FRED and World Bank Development Indicators (open-data licences). Thanks to the IMF Fiscal Affairs Department and EC DG ECFIN, whose published DSA methodology \emph{debtkit} implements, and to the CRAN maintainers and reviewers of \emph{debtkit} v0.1.0.
+```
+
+:::
+::: {.column width="35%"}
+
+\begin{center}
+\includegraphics[width=0.85\linewidth]{figures/qrcode_paper.png}
+
+\vspace{0.3em}
+
+{\footnotesize\itshape Scan for paper PDF}
+\end{center}
+
+:::
+:::
+
+::: notes
+Close cleanly. Name, email, GitHub, publications. Point at the QR
+code. Acknowledge FRED, the World Bank, and the IMF and EC
+methodology teams. Open for questions.
+:::
