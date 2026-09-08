@@ -2,8 +2,8 @@
 
 Analyses government debt sustainability using the standard debt dynamics
 framework from Blanchard (1990)
-[doi:10.1787/budget-v2-art12-en](https://doi.org/10.1787/budget-v2-art12-en)
-and the IMF Debt Sustainability Analysis methodology (IMF, 2013) and the
+[doi:10.1787/435618162862](https://doi.org/10.1787/435618162862) and the
+IMF Debt Sustainability Analysis methodology (IMF, 2013) and the
 Sovereign Risk and Debt Sustainability Framework (IMF, 2022). Projects
 debt-to-GDP paths, decomposes historical debt changes into interest,
 growth, and primary balance contributions, and estimates fiscal reaction

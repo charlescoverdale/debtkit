@@ -90,7 +90,7 @@ exchange-rate valuation changes, below-the-line operations).
 
 Blanchard, O.J. (1990). Suggestions for a New Set of Fiscal Indicators.
 *OECD Economics Department Working Papers*, No. 79.
-[doi:10.1787/budget-v2-art12-en](https://doi.org/10.1787/budget-v2-art12-en)
+[doi:10.1787/435618162862](https://doi.org/10.1787/435618162862)
 
 International Monetary Fund (2013). *Staff Guidance Note for Public Debt
 Sustainability Analysis in Market-Access Countries*. IMF Policy Paper.

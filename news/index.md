@@ -1,5 +1,38 @@
 # Changelog
 
+## debtkit 0.1.4
+
+Patch release. A citation correction and a documentation addition. No
+computed value changes.
+
+### The Blanchard citation pointed at the wrong paper
+
+The package cites Blanchard (1990) for the debt dynamics framework, but
+the DOI given was `10.1787/budget-v2-art12-en`. That DOI resolves, which
+is why it survived CRAN’s incoming check, but CrossRef records it as a
+2003 item in the *OECD Journal on Budgeting* carrying no title and no
+listed authors. It is not the 1990 paper.
+
+The correct reference is `10.1787/435618162862`, “Suggestions for a New
+Set of Fiscal Indicators”, OECD Economics Department Working Papers,
+1990, whose CrossRef title and year match the claim exactly. Corrected
+in DESCRIPTION and in the `@references` for
+[`dk_decompose()`](https://charlescoverdale.github.io/debtkit/reference/dk_decompose.md),
+[`dk_project()`](https://charlescoverdale.github.io/debtkit/reference/dk_project.md)
+and
+[`dk_rg()`](https://charlescoverdale.github.io/debtkit/reference/dk_rg.md).
+
+### dk_fan_chart() documents what `seed` does to your random stream
+
+Passing `seed` calls [`set.seed()`](https://rdrr.io/r/base/Random.html)
+and does not restore the previous state, so the caller’s stream is left
+reseeded. That behaviour is unchanged: the save-and-restore
+implementation was removed at CRAN’s request in 0.1.2 because it
+manipulated `.GlobalEnv`, and reinstating it would re-open a question a
+reviewer has already settled. It is now stated in a “Random number
+generation” section on the help page instead, with the workaround,
+rather than being left for users to discover.
+
 ## debtkit 0.1.3
 
 - [`dk_gfn()`](https://charlescoverdale.github.io/debtkit/reference/dk_gfn.md)

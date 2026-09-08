@@ -15,7 +15,7 @@ chart showing the distribution of projected debt paths."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">debtkit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -142,6 +142,17 @@ deterministic baseline debt path.</p></dd>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="random-number-generation">Random number generation<a class="anchor" aria-label="anchor" href="#random-number-generation"></a></h2>
+
+
+<p>Passing <code>seed</code> calls <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> and does not restore the previous state,
+so the caller's random stream is left reseeded after the call. This is
+deliberate: a save-and-restore implementation was removed at CRAN's request
+in 0.1.2 because it manipulated <code>.GlobalEnv</code>. If you need to continue a
+reproducible stream afterwards, call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> again yourself, or omit
+<code>seed</code> and seed the surrounding script instead.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>

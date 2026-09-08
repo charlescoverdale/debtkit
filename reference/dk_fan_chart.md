@@ -105,6 +105,16 @@ An S3 object of class `dk_fan` with components:
   Named list with the probability of debt exceeding 60 percent, 90
   percent, and 120 percent of GDP at the terminal year.
 
+## Random number generation
+
+Passing `seed` calls [`set.seed()`](https://rdrr.io/r/base/Random.html)
+and does not restore the previous state, so the caller's random stream
+is left reseeded after the call. This is deliberate: a save-and-restore
+implementation was removed at CRAN's request in 0.1.2 because it
+manipulated `.GlobalEnv`. If you need to continue a reproducible stream
+afterwards, call [`set.seed()`](https://rdrr.io/r/base/Random.html)
+again yourself, or omit `seed` and seed the surrounding script instead.
+
 ## Examples
 
 ``` r
