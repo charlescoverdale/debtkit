@@ -41,7 +41,7 @@
 #' @references
 #' Blanchard, O.J. (1990). Suggestions for a New Set of Fiscal Indicators.
 #' *OECD Economics Department Working Papers*, No. 79.
-#' \doi{10.1787/budget-v2-art12-en}
+#' \doi{10.1787/435618162862}
 #'
 #' Barrett, P. (2018). Interest-Growth Differentials and Debt Limits in
 #' Advanced Economies. *IMF Working Paper*, WP/18/82.

@@ -76,7 +76,7 @@ plot(proj)
 \references{
 Blanchard, O.J. (1990). Suggestions for a New Set of Fiscal Indicators.
 \emph{OECD Economics Department Working Papers}, No. 79.
-\doi{10.1787/budget-v2-art12-en}
+\doi{10.1787/435618162862}
 
 International Monetary Fund (2013). \emph{Staff Guidance Note for Public Debt
 Sustainability Analysis in Market-Access Countries}. IMF Policy Paper.

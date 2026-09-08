@@ -24,6 +24,15 @@
 #'   (default `c(0.10, 0.25, 0.50, 0.75, 0.90)`).
 #' @param seed Optional integer seed for reproducibility.
 #'
+#'
+#' @section Random number generation:
+#' Passing `seed` calls [set.seed()] and does not restore the previous state,
+#' so the caller's random stream is left reseeded after the call. This is
+#' deliberate: a save-and-restore implementation was removed at CRAN's request
+#' in 0.1.2 because it manipulated `.GlobalEnv`. If you need to continue a
+#' reproducible stream afterwards, call [set.seed()] again yourself, or omit
+#' `seed` and seed the surrounding script instead.
+
 #' @return An S3 object of class `dk_fan` with components:
 #' \describe{
 #'   \item{simulations}{Matrix of dimension `n_sim` x (`horizon` + 1)

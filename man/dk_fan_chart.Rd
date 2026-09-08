@@ -67,6 +67,16 @@ interest rate, and the primary balance are drawn from a multivariate
 normal distribution and added to the baseline paths. The result is a fan
 chart showing the distribution of projected debt paths.
 }
+\section{Random number generation}{
+
+Passing \code{seed} calls \code{\link[=set.seed]{set.seed()}} and does not restore the previous state,
+so the caller's random stream is left reseeded after the call. This is
+deliberate: a save-and-restore implementation was removed at CRAN's request
+in 0.1.2 because it manipulated \code{.GlobalEnv}. If you need to continue a
+reproducible stream afterwards, call \code{\link[=set.seed]{set.seed()}} again yourself, or omit
+\code{seed} and seed the surrounding script instead.
+}
+
 \examples{
 set.seed(1)
 n <- 30
