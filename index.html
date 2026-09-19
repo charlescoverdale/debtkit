@@ -267,7 +267,7 @@
 <span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"readoecd"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 2. Download fiscal data for France</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/charlescoverdale/readoecd" class="external-link">readoecd</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/readoecd/" class="external-link">readoecd</a></span><span class="op">)</span></span>
 <span><span class="va">debt</span> <span class="op">&lt;-</span> <span class="fu">oecd_series</span><span class="op">(</span><span class="st">"GGDEBT"</span>, <span class="st">"FRA"</span><span class="op">)</span>          <span class="co"># General government debt (% of GDP)</span></span>
 <span><span class="va">growth</span> <span class="op">&lt;-</span> <span class="fu">oecd_series</span><span class="op">(</span><span class="st">"NGDP_RPCH"</span>, <span class="st">"FRA"</span><span class="op">)</span>      <span class="co"># Real GDP growth (%)</span></span>
 <span><span class="va">balance</span> <span class="op">&lt;-</span> <span class="fu">oecd_series</span><span class="op">(</span><span class="st">"GGXONLB_NGDP"</span>, <span class="st">"FRA"</span><span class="op">)</span>  <span class="co"># Primary balance (% of GDP)</span></span>

@@ -35,6 +35,8 @@ rather than being left for users to discover.
 
 ## debtkit 0.1.3
 
+CRAN release: 2026-09-08
+
 - [`dk_gfn()`](https://charlescoverdale.github.io/debtkit/reference/dk_gfn.md)
   now returns an S3 object of class `dk_gfn` with dedicated
   [`print()`](https://rdrr.io/r/base/print.html) and
