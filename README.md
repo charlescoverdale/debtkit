@@ -286,6 +286,7 @@ All objects returned by `dk_project()`, `dk_decompose()`, `dk_fan_chart()`, `dk_
 | [`inflationkit`](https://github.com/charlescoverdale/inflationkit) | Inflation decomposition, core measures, and Phillips curve estimation |
 | [`mpshock`](https://github.com/charlescoverdale/mpshock) | Monetary policy shock series |
 | [`greenbook`](https://github.com/charlescoverdale/greenbook) | HM Treasury Green Book CBA primitives |
+| [`readimf`](https://github.com/charlescoverdale/readimf) | IMF World Economic Outlook and Government Finance Statistics |
 
 
 ## Issues
