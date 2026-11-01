@@ -97,3 +97,24 @@ test_that("print runs without error", {
   )
   expect_no_error(print(sg))
 })
+
+test_that("S2 adds ageing costs as a flow, not their present value", {
+  sg <- dk_sustainability_gap(
+    debt = 0.90, structural_balance = -0.01,
+    gdp_growth = 0.015, interest_rate = 0.025, ageing_costs = 0.02
+  )
+  # (r - g) / (1 + g) * d - pb + ageing costs
+  expect_equal(sg$S2, (0.025 - 0.015) / 1.015 * 0.90 + 0.01 + 0.02)
+  expect_lt(sg$S2, 0.10)
+})
+
+test_that("S2 stays finite and increasing in ageing costs when r <= g", {
+  for (r in c(0.01, 0.02)) {
+    base <- dk_sustainability_gap(0.90, -0.01, gdp_growth = 0.02,
+                                  interest_rate = r, ageing_costs = 0)
+    aged <- dk_sustainability_gap(0.90, -0.01, gdp_growth = 0.02,
+                                  interest_rate = r, ageing_costs = 0.02)
+    expect_true(is.finite(aged$S2))
+    expect_equal(aged$S2 - base$S2, 0.02)
+  }
+})

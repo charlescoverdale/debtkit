@@ -62,8 +62,10 @@ needed to bring the debt-to-GDP ratio to \code{target_debt} in \code{target_year
 years, taking into account projected increases in age-related expenditure.
 
 \strong{S2} measures the permanent adjustment needed to stabilise the debt-to-GDP
-ratio over an infinite horizon, incorporating the full net present value of
-future increases in age-related spending.
+ratio over an infinite horizon, including the cost of future increases in
+age-related spending. That cost enters as the annuity value of their net
+present value, which for the permanent step increase assumed here equals
+\code{ageing_costs}.
 }
 \examples{
 dk_sustainability_gap(

@@ -9,8 +9,10 @@
 #' years, taking into account projected increases in age-related expenditure.
 #'
 #' **S2** measures the permanent adjustment needed to stabilise the debt-to-GDP
-#' ratio over an infinite horizon, incorporating the full net present value of
-#' future increases in age-related spending.
+#' ratio over an infinite horizon, including the cost of future increases in
+#' age-related spending. That cost enters as the annuity value of their net
+#' present value, which for the permanent step increase assumed here equals
+#' `ageing_costs`.
 #'
 #' @param debt Numeric scalar. Current debt-to-GDP ratio.
 #' @param structural_balance Numeric scalar. Current structural primary
@@ -122,31 +124,18 @@ dk_sustainability_gap <- function(debt,
   risk_S2 <- NA_character_
 
   if (indicator %in% c("both", "S2")) {
-    # S2 = (r-g)/(1+g) * d - structural_balance + NPV of ageing costs
-    # NPV of ageing costs = ageing_costs * (1+g) / (r-g) when r > g
+    # S2 = (r-g)/(1+g) * d - structural_balance + ageing costs
+    #
+    # S2 is a flow: the permanent change in the primary balance, per year.
+    # The ageing term is therefore the annuity value of the present value
+    # of future ageing costs, not the present value itself. For a
+    # permanent step increase of `ageing_costs` the present value is
+    # ageing_costs * (1 + g) / (r - g), and its annuity at the same rate,
+    # (r - g) / (1 + g) times that, is `ageing_costs` again, whatever the
+    # sign of r - g.
 
     debt_stabilising_pb <- ig_diff * debt
-
-    if (abs(r - g) < 1e-10) {
-      # When r == g, the NPV of ageing costs is infinite if ageing_costs > 0
-      if (ageing_costs > 0) {
-        cli_warn(paste0(
-          "With {.arg interest_rate} approximately equal to {.arg gdp_growth}, ",
-          "the NPV of ageing costs is unbounded. S2 is set to {.val Inf}."
-        ))
-        S2 <- Inf
-      } else {
-        S2 <- debt_stabilising_pb - structural_balance
-      }
-    } else if (r < g) {
-      # When r < g, debt is sustainable without adjustment, but ageing costs
-      # NPV uses the same formula (negative denominator means costs reduce S2)
-      npv_ageing <- ageing_costs * (1 + g) / (r - g)
-      S2 <- debt_stabilising_pb - structural_balance + npv_ageing
-    } else {
-      npv_ageing <- ageing_costs * (1 + g) / (r - g)
-      S2 <- debt_stabilising_pb - structural_balance + npv_ageing
-    }
+    S2 <- debt_stabilising_pb - structural_balance + ageing_costs
 
     risk_S2 <- classify_gap(S2)
   }

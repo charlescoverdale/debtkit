@@ -20,7 +20,6 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-US
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Imports:
     cli (>= 3.6.0),
     grDevices,
@@ -31,3 +30,4 @@ Suggests:
 Config/testthat/edition: 3
 URL: https://charlescoverdale.github.io/debtkit/, https://github.com/charlescoverdale/debtkit
 BugReports: https://github.com/charlescoverdale/debtkit/issues
+Config/roxygen2/version: 8.1.0

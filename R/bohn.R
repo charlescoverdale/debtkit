@@ -313,7 +313,9 @@ print.dk_bohn <- function(x, ...) {
   if (x$sustainable) {
     cli_bullets(c("v" = "Sustainable: rho > 0 and significant at 5% level."))
   } else {
-    cli_bullets(c("x" = "Not sustainable: rho {ifelse(x$rho <= 0, '<= 0', '> 0 but not significant at 5%')}."))
+    # Bohn's condition is sufficient, not necessary: failing it is an
+    # absence of evidence, not evidence that debt is unsustainable.
+    cli_bullets(c("x" = "Bohn condition not met: rho {ifelse(x$rho <= 0, '<= 0', '> 0 but not significant at 5%')}. This is no evidence of a stabilising fiscal response, not proof of unsustainability."))
   }
   invisible(x)
 }

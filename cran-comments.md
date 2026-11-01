@@ -2,8 +2,14 @@
 
 ## Reason for this submission
 
-A patch to 0.1.3. One citation correction and one documentation addition.
-No computed value changes anywhere in the package.
+A patch to 0.1.3. One computed value changes: `dk_sustainability_gap()`
+added the present value of future ageing costs (a stock) to the S2
+indicator (an annual flow), so S2 was overstated whenever `ageing_costs`
+was non-zero (204.9 pp of GDP for the help page example, now 3.9 pp). It
+now adds the annuity value, as the European Commission's definition
+requires. The printed verdict of `dk_bohn_test()` is reworded so that a
+failed sufficient condition is not reported as "Not sustainable". Also one
+citation correction and one documentation addition, below.
 
 ## Corrected DOI
 

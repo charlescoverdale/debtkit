@@ -29,11 +29,12 @@ library(debtkit)
 proj <- dk_project(debt = 0.90, interest_rate = 0.04,
                    gdp_growth = 0.03, primary_balance = 0.01, horizon = 10)
 proj
-#> -- Debt Sustainability Projection --
+#> -- Debt Sustainability Projection ----------------------------------------------
 #> * Horizon: 10 years
 #> * Initial debt/GDP: 90%
-#> * Terminal debt/GDP: 82.6%
-#> * Debt-stabilising primary balance: 0.8%
+#> * Terminal debt/GDP: 88.7%
+#> * Change: -1.3 pp
+#> * Debt-stabilising primary balance: 0.9%
 ```
 
 
@@ -58,11 +59,12 @@ library(debtkit)
 proj <- dk_project(debt = 0.90, interest_rate = 0.04,
                    gdp_growth = 0.03, primary_balance = 0.01, horizon = 10)
 proj
-#> -- Debt Sustainability Projection --
+#> -- Debt Sustainability Projection ----------------------------------------------
 #> * Horizon: 10 years
 #> * Initial debt/GDP: 90%
-#> * Terminal debt/GDP: 82.6%
-#> * Debt-stabilising primary balance: 0.8%
+#> * Terminal debt/GDP: 88.7%
+#> * Change: -1.3 pp
+#> * Debt-stabilising primary balance: 0.9%
 
 plot(proj)
 ```
@@ -76,13 +78,13 @@ d <- dk_sample_data()
 decomp <- dk_decompose(d$debt, d$interest_rate, d$gdp_growth,
                         d$primary_balance, years = d$years)
 decomp
-#> -- Debt Decomposition --
-#> * Periods: 19 (2005-2023)
+#> -- Debt Decomposition ----------------------------------------------------------
+#> * Periods: 19 (2005–2023)
 #> * Cumulative change: 24 pp
-#> *   Interest effect: 52.5 pp
-#> *   Growth effect: -58.2 pp
-#> *   Primary balance: 14.4 pp
-#> *   Stock-flow adj.: 15.3 pp
+#> *  Interest effect: 29.8 pp
+#> *  Growth effect: -39.5 pp
+#> *  Primary balance: 20.9 pp
+#> *  Stock-flow adj.: 12.8 pp
 
 plot(decomp)  # Stacked bar chart of contributions
 ```
@@ -98,11 +100,16 @@ fan <- dk_fan_chart(debt = 0.90, interest_rate = 0.035, gdp_growth = 0.03,
                     primary_balance = -0.01, shocks = shocks,
                     n_sim = 1000, horizon = 10, seed = 42)
 fan
-#> -- Stochastic Debt Fan Chart --
+#> -- Stochastic Debt Fan Chart ---------------------------------------------------
 #> * Simulations: 1000
 #> * Horizon: 10 years
 #> * Initial debt: 90% of GDP
-#> * Baseline terminal debt: 103.2% of GDP
+#> * Baseline terminal debt: 104.7% of GDP
+#> * Median terminal debt: 105.5% of GDP
+#> * Probability debt exceeds thresholds at horizon:
+#>     60% of GDP: 100%
+#>     90% of GDP: 86.6%
+#>     120% of GDP: 15%
 
 plot(fan)  # Fan chart with percentile bands
 ```
@@ -116,18 +123,20 @@ stress <- dk_stress_test(debt = 0.90, interest_rate = 0.04,
                          gdp_growth = 0.03, primary_balance = 0.01,
                          fx_share = 0.20)
 stress
-#> -- IMF Stress Test Scenarios --
+#> -- IMF Stress Test Scenarios ---------------------------------------------------
 #> * Horizon: 5 years
 #> * Initial debt/GDP: 90%
-#>
+#> 
 #> Terminal debt/GDP by scenario:
-#>   Baseline                 85.5%
-#>   Growth shock             87.3%
-#>   Interest rate shock      93.9%
-#>   Exchange rate shock      88.2%
-#>   Primary balance shock    87.3%
-#>   Combined shock           89.8%
-#>   Contingent liabilities   94.8%
+#> 
+#>  Scenario               Terminal Diff   
+#>  Baseline               89.4%    0 pp   
+#>  Growth shock           91.2%    1.9 pp 
+#>  Interest rate shock    98.6%    9.2 pp 
+#>  Exchange rate shock    92.2%    2.8 pp 
+#>  Primary balance shock  91.4%    2.1 pp 
+#>  Combined shock         94.8%    5.5 pp 
+#>  Contingent liabilities 99.8%    10.4 pp
 
 plot(stress)
 ```
@@ -138,13 +147,15 @@ Estimate Bohn's (1998) fiscal reaction function. A positive, statistically signi
 
 ```r
 d <- dk_sample_data()
-bohn <- dk_bohn_test(d$primary_balance, d$debt, robust_se = TRUE)
+# Regress this year's primary balance on last year's debt
+bohn <- dk_bohn_test(d$primary_balance[-1], head(d$debt, -1), robust_se = TRUE)
 bohn
-#> -- Bohn Fiscal Reaction Function --
+#> -- Bohn Fiscal Reaction Function -----------------------------------------------
 #> * Method: ols (HAC)
-#> * Observations: 20
-#> * rho = 0.15 (SE = 0.06, p = 0.02)
-#> v Sustainable: rho > 0 and significant at 5% level.
+#> * Observations: 19
+#> * rho = -0.0512 (SE = 0.0396, p = 0.213)
+#> x Bohn condition not met: rho <= 0. This is no evidence of a stabilising fiscal
+#>   response, not proof of unsustainability.
 ```
 
 ### How much fiscal adjustment is needed?
@@ -156,16 +167,26 @@ dk_sustainability_gap(
   debt = 0.90, structural_balance = -0.01,
   gdp_growth = 0.015, interest_rate = 0.025, ageing_costs = 0.02
 )
-#> -- Sustainability Gap Indicators --
+#> -- Sustainability Gap Indicators -----------------------------------------------
 #> * Current debt/GDP: 90%
 #> * Current structural PB: -1%
-#>
+#> * Interest rate: 2.5%
+#> * GDP growth: 1.5%
+#> 
+#> 
 #> -- S1 Indicator --
-#> * Required PB adjustment: 2.8 pp
+#> 
+#> * Required PB adjustment: 4.3 pp
+#> * Required structural PB: 2.3%
 #> * Target debt/GDP: 60% in 20 years
-#>
+#>   Risk: MEDIUM
+#> 
+#> 
 #> -- S2 Indicator --
-#> * Required PB adjustment: 1.9 pp
+#> 
+#> * Required PB adjustment: 3.9 pp
+#> * Ageing costs: 2 pp
+#>   Risk: MEDIUM
 ```
 
 
