@@ -97,8 +97,10 @@ balance needed to bring the debt-to-GDP ratio to `target_debt` in
 age-related expenditure.
 
 **S2** measures the permanent adjustment needed to stabilise the
-debt-to-GDP ratio over an infinite horizon, incorporating the full net
-present value of future increases in age-related spending.
+debt-to-GDP ratio over an infinite horizon, including the cost of future
+increases in age-related spending. That cost enters as the annuity value
+of their net present value, which for the permanent step increase
+assumed here equals `ageing_costs`.
 
 ## References
 
@@ -134,7 +136,7 @@ dk_sustainability_gap(
 #> 
 #> ── S2 Indicator ──
 #> 
-#> • Required PB adjustment: 204.9 pp
+#> • Required PB adjustment: 3.9 pp
 #> • Ageing costs: 2 pp
-#>   Risk: HIGH
+#>   Risk: MEDIUM
 ```

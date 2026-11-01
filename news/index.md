@@ -2,8 +2,34 @@
 
 ## debtkit 0.1.4
 
-Patch release. A citation correction and a documentation addition. No
-computed value changes.
+Bug-fix release.
+[`dk_sustainability_gap()`](https://charlescoverdale.github.io/debtkit/reference/dk_sustainability_gap.md)
+overstated S2 whenever `ageing_costs` was non-zero. Also a citation
+correction and two documentation changes.
+
+### S2 added the present value of ageing costs to an annual balance
+
+S2 is a permanent change in the primary balance, a share of GDP per
+year.
+[`dk_sustainability_gap()`](https://charlescoverdale.github.io/debtkit/reference/dk_sustainability_gap.md)
+added the net present value of future ageing costs, a stock, to it:
+`ageing_costs * (1 + g) / (r - g)`. For the help page example (r = 2.5%,
+g = 1.5%, ageing costs of 2 pp) that put 2.03 of GDP into the indicator,
+and S2 came out at 204.9 pp. The correct term is the annuity value of
+that present value, which for the permanent step increase the function
+assumes is `ageing_costs` itself, so the example’s S2 is 3.9 pp. The
+same fix removes two artefacts of the old formula: with r \< g, ageing
+costs reduced S2, and with r = g, S2 was `Inf` with a warning. S1 is
+unchanged.
+
+### dk_bohn_test() no longer calls a failed test “Not sustainable”
+
+Bohn’s condition is sufficient for sustainability, not necessary. When
+`rho` is not positive and significant the printed verdict now says the
+condition is not met and that this is no evidence of a stabilising
+response, rather than “Not sustainable”. The `sustainable` element is
+unchanged. The README example also now passes lagged debt, as the `debt`
+argument requires; it passed current debt.
 
 ### The Blanchard citation pointed at the wrong paper
 
