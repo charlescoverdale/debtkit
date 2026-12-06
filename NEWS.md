@@ -1,3 +1,9 @@
+# debtkit (development version)
+
+* README: removed the link to the technical working paper, which was
+  withdrawn from charlescoverdale.github.io on 5 December 2026 and now
+  returns HTTP 404.
+
 # debtkit 0.1.4
 
 Bug-fix release. `dk_sustainability_gap()` overstated S2 whenever
