@@ -1,6 +1,14 @@
 # Changelog
 
+## debtkit (development version)
+
+- README: removed the link to the technical working paper, which was
+  withdrawn from charlescoverdale.github.io on 5 December 2026 and now
+  returns HTTP 404.
+
 ## debtkit 0.1.4
+
+CRAN release: 2026-11-01
 
 Bug-fix release.
 [`dk_sustainability_gap()`](https://charlescoverdale.github.io/debtkit/reference/dk_sustainability_gap.md)
