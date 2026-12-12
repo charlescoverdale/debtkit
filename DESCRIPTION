@@ -2,7 +2,8 @@ Package: debtkit
 Title: Debt Sustainability Analysis and Fiscal Risk Assessment
 Version: 0.1.4.9000
 Authors@R:
-    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"))
+    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
+      comment = c(ORCID = "0009-0005-0405-6153"))
 Description: Analyses government debt sustainability using the standard debt
     dynamics framework from Blanchard (1990) <doi:10.1787/435618162862>
     and the IMF Debt Sustainability Analysis methodology (IMF, 2013) and the
