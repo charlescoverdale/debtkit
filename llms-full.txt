@@ -2,7 +2,7 @@
 
 > Analyses government debt sustainability using the standard debt dynamics framework from Blanchard (1990) <doi:10.
 
-- Version: 0.1.4
+- Version: 0.1.4.9000
 - Install: `install.packages("debtkit")`
 - CRAN: https://CRAN.R-project.org/package=debtkit
 - GitHub: https://github.com/charlescoverdale/debtkit
@@ -43,7 +43,20 @@ dk_bohn_test(
 
 **Returns**
 
-An S3 object of class `dk_bohn` with components: rhoEstimated fiscal response coefficient (full sample or last rolling window). rho_seStandard error of `rho`. rho_pvaluep-value for the test H0: rho = 0. sustainableLogical; `TRUE` if `rho > 0` and `rho_pvalue < 0.05`. modelThe `lm` object from the full-sample (OLS/quadratic) or last-window (rolling) regression. methodThe method used (`"ols"`, `"rolling"`, or `"quadratic"`). rho_tsA data.frame with columns `index`, `rho`, `rho_lower`, `rho_upper` if `method = "rolling"`; `NULL` otherwise. robust_seLogical; whether HAC standard errors were used. rho2Coefficient on debt squared (only for `method = "quadratic"`). rho2_seStandard error of `rho2` (quadratic only). rho2_pvaluep-value for `rho2` (quadratic only). turning_pointDebt level where fiscal response peaks, `-rho/(2*rho2)` (quadratic only).
+An S3 object of class `dk_bohn` with components:
+
+- `rho`: Estimated fiscal response coefficient (full sample or last rolling window).
+- `rho_se`: Standard error of `rho`.
+- `rho_pvalue`: p-value for the test H0: rho = 0.
+- `sustainable`: Logical; `TRUE` if `rho > 0` and `rho_pvalue < 0.05`.
+- `model`: The `lm` object from the full-sample (OLS/quadratic) or last-window (rolling) regression.
+- `method`: The method used (`"ols"`, `"rolling"`, or `"quadratic"`).
+- `rho_ts`: A data.frame with columns `index`, `rho`, `rho_lower`, `rho_upper` if `method = "rolling"`; `NULL` otherwise.
+- `robust_se`: Logical; whether HAC standard errors were used.
+- `rho2`: Coefficient on debt squared (only for `method = "quadratic"`).
+- `rho2_se`: Standard error of `rho2` (quadratic only).
+- `rho2_pvalue`: p-value for `rho2` (quadratic only).
+- `turning_point`: Debt level where fiscal response peaks, `-rho/(2*rho2)` (quadratic only).
 
 **Example**
 
@@ -78,7 +91,10 @@ dk_compare(..., metric = "debt")
 
 **Returns**
 
-An S3 object of class `dk_comparison` containing: pathsA `data.frame` with a `year` column and one column per scenario, giving the debt-to-GDP path. terminalNamed numeric vector of terminal debt-to-GDP ratios.
+An S3 object of class `dk_comparison` containing:
+
+- `paths`: A `data.frame` with a `year` column and one column per scenario, giving the debt-to-GDP path.
+- `terminal`: Named numeric vector of terminal debt-to-GDP ratios.
 
 **Example**
 
@@ -121,7 +137,10 @@ dk_decompose(debt, interest_rate, gdp_growth, primary_balance, years = NULL)
 
 **Returns**
 
-An S3 object of class `dk_decomposition` containing: dataA `data.frame` with columns `year`, `debt`, `change`, `interest_effect`, `growth_effect`, `snowball_effect`, `primary_balance_effect`, and `sfa`. yearsThe year labels used.
+An S3 object of class `dk_decomposition` containing:
+
+- `data`: A `data.frame` with columns `year`, `debt`, `change`, `interest_effect`, `growth_effect`, `snowball_effect`, `primary_balance_effect`, and `sfa`.
+- `years`: The year labels used.
 
 **Example**
 
@@ -168,7 +187,14 @@ dk_estimate_shocks(
 
 **Returns**
 
-An S3 object of class `dk_shocks` with components: vcov3x3 variance-covariance matrix with rows/columns named `growth`, `interest_rate`, `primary_balance`. meansNamed numeric vector of variable means. methodThe estimation method used. residualsMatrix of residuals (for `"var"` and `"bootstrap"`) or `NULL` (for `"normal"`). var_coefficientsVAR(1) coefficient matrix (for `"var"`) or `NULL`. n_obsNumber of observations used.
+An S3 object of class `dk_shocks` with components:
+
+- `vcov`: 3x3 variance-covariance matrix with rows/columns named `growth`, `interest_rate`, `primary_balance`.
+- `means`: Named numeric vector of variable means.
+- `method`: The estimation method used.
+- `residuals`: Matrix of residuals (for `"var"` and `"bootstrap"`) or `NULL` (for `"normal"`).
+- `var_coefficients`: VAR(1) coefficient matrix (for `"var"`) or `NULL`.
+- `n_obs`: Number of observations used.
 
 **Example**
 
@@ -222,7 +248,14 @@ dk_fan_chart(
 
 **Returns**
 
-An S3 object of class `dk_fan` with components: simulationsMatrix of dimension `n_sim` x (`horizon` + 1) containing all simulated debt paths. quantilesMatrix of quantiles at each time step, with rows corresponding to the `confidence` levels. baselineNumeric vector of length `horizon` + 1; the deterministic baseline debt path. confidenceThe quantile levels used. horizonThe projection horizon. prob_aboveNamed list with the probability of debt exceeding 60 percent, 90 percent, and 120 percent of GDP at the terminal year.
+An S3 object of class `dk_fan` with components:
+
+- `simulations`: Matrix of dimension `n_sim` x (`horizon` + 1) containing all simulated debt paths.
+- `quantiles`: Matrix of quantiles at each time step, with rows corresponding to the `confidence` levels.
+- `baseline`: Numeric vector of length `horizon` + 1; the deterministic baseline debt path.
+- `confidence`: The quantile levels used.
+- `horizon`: The projection horizon.
+- `prob_above`: Named list with the probability of debt exceeding 60 percent, 90 percent, and 120 percent of GDP at the terminal year.
 
 **Example**
 
@@ -271,7 +304,13 @@ dk_gfn(debt, interest_rate, maturity_profile, primary_balance, horizon = 5)
 
 **Returns**
 
-A `data.frame` with columns: yearYear index (1 to `horizon`). primary_deficitPrimary deficit (negative of primary balance). interest_paymentsInterest payments as a share of GDP. maturing_debtMaturing debt as a share of GDP. gfnTotal gross financing needs as a share of GDP.
+A `data.frame` with columns:
+
+- `year`: Year index (1 to `horizon`).
+- `primary_deficit`: Primary deficit (negative of primary balance).
+- `interest_payments`: Interest payments as a share of GDP.
+- `maturing_debt`: Maturing debt as a share of GDP.
+- `gfn`: Total gross financing needs as a share of GDP.
 
 **Example**
 
@@ -309,12 +348,23 @@ dk_heat_map(
 
 - `debt`: Numeric scalar. Debt-to-GDP ratio.
 - `gross_financing_needs`: Numeric scalar. Gross financing needs as a share of GDP.
-- `debt_profile`: Optional named list of debt-profile indicators (all as ratios): share_st_debtShare of short-term debt in total debt. fx_shareShare of foreign-currency-denominated debt. nonresident_shareShare of debt held by non-residents. bank_shareShare of debt held by domestic banks. change_st_debtYear-on-year change in the share of short-term debt (in percentage points of GDP).
+- `debt_profile`: Optional named list of debt-profile indicators (all as ratios):
+  - `share_st_debt`: Share of short-term debt in total debt.
+  - `fx_share`: Share of foreign-currency-denominated debt.
+  - `nonresident_share`: Share of debt held by non-residents.
+  - `bank_share`: Share of debt held by domestic banks.
+  - `change_st_debt`: Year-on-year change in the share of short-term debt (in percentage points of GDP).
 - `country_type`: Character. Either `"ae"` (advanced economy, default) or `"em"` (emerging market).
 
 **Returns**
 
-An S3 object of class `dk_heatmap` containing: ratingsNamed list of risk ratings (`"low"`, `"medium"`, or `"high"`) for each indicator. overallCharacter. Overall risk level: `"high"` if any indicator is high, `"medium"` if any is medium, otherwise `"low"`. valuesNamed list of input values. thresholdsThe thresholds used for classification. country_typeThe country type used.
+An S3 object of class `dk_heatmap` containing:
+
+- `ratings`: Named list of risk ratings (`"low"`, `"medium"`, or `"high"`) for each indicator.
+- `overall`: Character. Overall risk level: `"high"` if any indicator is high, `"medium"` if any is medium, otherwise `"low"`.
+- `values`: Named list of input values.
+- `thresholds`: The thresholds used for classification.
+- `country_type`: The country type used.
 
 **Example**
 
@@ -362,7 +412,12 @@ dk_project(
 
 **Returns**
 
-An S3 object of class `dk_projection` containing: debt_pathNumeric vector of length `horizon + 1`, giving the debt-to-GDP ratio from the initial period through the terminal period. decompositionA `data.frame` with columns `year`, `debt`, `interest_effect`, `growth_effect`, `snowball_effect`, `primary_balance_effect`, `sfa_effect`, and `change`. horizonThe projection horizon. inputsA list storing all input parameters.
+An S3 object of class `dk_projection` containing:
+
+- `debt_path`: Numeric vector of length `horizon + 1`, giving the debt-to-GDP ratio from the initial period through the terminal period.
+- `decomposition`: A `data.frame` with columns `year`, `debt`, `interest_effect`, `growth_effect`, `snowball_effect`, `primary_balance_effect`, `sfa_effect`, and `change`.
+- `horizon`: The projection horizon.
+- `inputs`: A list storing all input parameters.
 
 **Example**
 
@@ -401,7 +456,11 @@ dk_rg(interest_rate, gdp_growth, inflation = NULL, debt = NULL)
 
 **Returns**
 
-A named list with: rg_differentialNumeric vector. The nominal r - g differential. real_rgNumeric vector. The real r - g differential. Only present if `inflation` was supplied. debt_stabilising_pbNumeric vector. The debt-stabilising primary balance as a share of GDP. Only present if `debt` was supplied.
+A named list with:
+
+- `rg_differential`: Numeric vector. The nominal r - g differential.
+- `real_rg`: Numeric vector. The real r - g differential. Only present if `inflation` was supplied.
+- `debt_stabilising_pb`: Numeric vector. The debt-stabilising primary balance as a share of GDP. Only present if `debt` was supplied.
 
 **Example**
 
@@ -444,7 +503,13 @@ dk_sample_data(country = c("sample", "high_debt"))
 
 **Returns**
 
-A list with components: yearsInteger vector of years. debtNumeric vector of debt-to-GDP ratios. interest_rateNumeric vector of effective interest rates on government debt. gdp_growthNumeric vector of nominal GDP growth rates. primary_balanceNumeric vector of primary balance-to-GDP ratios (positive = surplus).
+A list with components:
+
+- `years`: Integer vector of years.
+- `debt`: Numeric vector of debt-to-GDP ratios.
+- `interest_rate`: Numeric vector of effective interest rates on government debt.
+- `gdp_growth`: Numeric vector of nominal GDP growth rates.
+- `primary_balance`: Numeric vector of primary balance-to-GDP ratios (positive = surplus).
 
 **Example**
 
@@ -498,7 +563,11 @@ dk_stress_test(
 
 **Returns**
 
-An S3 object of class `dk_stress` containing: scenariosA `data.frame` with columns `year`, `baseline`, `growth`, `interest_rate`, `exchange_rate`, `primary_balance`, `combined`, and `contingent`. terminalNamed numeric vector of terminal debt-to-GDP under each scenario. inputsA list storing all input parameters.
+An S3 object of class `dk_stress` containing:
+
+- `scenarios`: A `data.frame` with columns `year`, `baseline`, `growth`, `interest_rate`, `exchange_rate`, `primary_balance`, `combined`, and `contingent`.
+- `terminal`: Named numeric vector of terminal debt-to-GDP under each scenario.
+- `inputs`: A list storing all input parameters.
 
 **Example**
 
@@ -550,7 +619,15 @@ dk_sustainability_gap(
 
 **Returns**
 
-An S3 object of class `dk_sgap` containing: S1The S1 sustainability gap (or `NA` if not requested). S2The S2 sustainability gap (or `NA` if not requested). risk_S1Risk classification for S1: `"low"`, `"medium"`, or `"high"`. risk_S2Risk classification for S2: `"low"`, `"medium"`, or `"high"`. required_pbThe required structural primary balance implied by S1. current_pbThe current structural primary balance. inputsA list storing all input parameters.
+An S3 object of class `dk_sgap` containing:
+
+- `S1`: The S1 sustainability gap (or `NA` if not requested).
+- `S2`: The S2 sustainability gap (or `NA` if not requested).
+- `risk_S1`: Risk classification for S1: `"low"`, `"medium"`, or `"high"`.
+- `risk_S2`: Risk classification for S2: `"low"`, `"medium"`, or `"high"`.
+- `required_pb`: The required structural primary balance implied by S1.
+- `current_pb`: The current structural primary balance.
+- `inputs`: A list storing all input parameters.
 
 **Example**
 
