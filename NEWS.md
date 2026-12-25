@@ -1,5 +1,29 @@
 # debtkit (development version)
 
+## Bug fixes
+
+These came from an audit of every exported function against independent
+calculations and the sources the help pages cite. Projections, historical
+decompositions, r minus g, S2 and the stress test paths were correct.
+
+* `dk_gfn()` has a `gdp_growth` argument. It rolled debt forward as a share
+  of GDP without growth, so interest was overstated, by more each year.
+  **Results change** when you pass `gdp_growth`: with debt of 90% of GDP,
+  interest and growth both 5% and a balanced primary budget, interest in
+  year 5 was 5.47% of GDP and is now 4.29%, the same as `dk_project()`.
+  Without `gdp_growth` the numbers are as before, and a message says that
+  GDP is assumed not to grow.
+
+* `dk_gfn()` with `horizon = 1` no longer reads a one-year maturity profile
+  as an average maturity. **Results change**: 15% of GDP maturing gave 600%
+  and now gives 15%, with a message. A value that could mean either is an
+  error. The new `average_maturity` argument states the meaning.
+
+* The `dk_gfn()` chart stacks a primary surplus below zero and marks the
+  total. A surplus of 2% of GDP used to hide 2 points of the interest bar.
+
+## Documentation
+
 * README: removed the link to the technical working paper, which was
   withdrawn from charlescoverdale.github.io on 5 December 2026 and now
   returns HTTP 404.

@@ -4,7 +4,15 @@
 \alias{dk_gfn}
 \title{Gross Financing Needs}
 \usage{
-dk_gfn(debt, interest_rate, maturity_profile, primary_balance, horizon = 5)
+dk_gfn(
+  debt,
+  interest_rate,
+  maturity_profile,
+  primary_balance,
+  horizon = 5,
+  gdp_growth = NULL,
+  average_maturity = NULL
+)
 }
 \arguments{
 \item{debt}{Numeric scalar. Initial debt-to-GDP ratio.}
@@ -15,12 +23,22 @@ nominal interest rate on government debt.}
 \item{maturity_profile}{Numeric vector or scalar. If a vector, gives the
 share of GDP maturing in each year of the horizon. If a scalar, interpreted
 as the average maturity in years; debt is assumed to mature uniformly at
-\code{debt / maturity_profile} per year.}
+\code{debt / maturity_profile} per year. With \code{horizon = 1} a single value could
+mean either. A value below 1 and no larger than \code{debt} is then read as the
+share of GDP maturing, with a message; a value of 1 or more and larger than
+\code{debt} as an average maturity; anything else is an error. Use
+\code{average_maturity} to avoid the question.}
 
 \item{primary_balance}{Numeric scalar or vector of length \code{horizon}. Primary
 balance as a share of GDP (positive = surplus).}
 
 \item{horizon}{Integer scalar. Projection horizon in years. Default \code{5}.}
+
+\item{gdp_growth}{Numeric scalar or vector of length \code{horizon}. Nominal GDP
+growth rate. If \code{NULL} (default), GDP is assumed not to grow.}
+
+\item{average_maturity}{Numeric scalar. Average maturity of the debt in years,
+given instead of \code{maturity_profile}.}
 }
 \value{
 A \code{data.frame} with columns:
@@ -39,21 +57,29 @@ requires each year to cover its primary deficit, interest payments, and
 maturing debt:
 }
 \details{
-\deqn{GFN_t = -pb_t + r_t \cdot d_t + m_t}{GFN(t) = -pb(t) + r(t) * d(t) + m(t)}
+\deqn{GFN_t = -pb_t + \frac{r_t}{1 + g_t} d_{t-1} + m_t}{GFN(t) = -pb(t) + r(t) / (1 + g(t)) * d(t-1) + m(t)}
 
 where \eqn{pb} is the primary balance (positive = surplus), \eqn{r} is the
-effective interest rate, \eqn{d} is debt-to-GDP, and \eqn{m} is maturing
-debt as a share of GDP.
+effective interest rate, \eqn{g} is nominal GDP growth, \eqn{d_{t-1}}{d(t-1)}
+is debt-to-GDP at the end of the previous year, and \eqn{m} is maturing debt
+as a share of GDP. Interest is paid on last year's debt but divided by this
+year's GDP, hence the \eqn{1 + g_t}{1 + g(t)}. Debt follows the same equation
+as in \code{\link[=dk_project]{dk_project()}}, without a stock-flow adjustment, so interest here equals
+the interest effect in \code{\link[=dk_project]{dk_project()}} and \code{\link[=dk_decompose]{dk_decompose()}}.
+
+Without \code{gdp_growth}, GDP is assumed not to grow (\eqn{g = 0}). If GDP does
+grow, that overstates interest, and by more each year, so a message says so.
 }
 \examples{
 # Scalar average maturity of 7 years
 dk_gfn(debt = 0.90, interest_rate = 0.03,
-       maturity_profile = 7, primary_balance = -0.02)
+       maturity_profile = 7, primary_balance = -0.02,
+       gdp_growth = 0.04)
 
 # Explicit maturity profile
 dk_gfn(debt = 0.90, interest_rate = 0.03,
        maturity_profile = c(0.15, 0.12, 0.10, 0.08, 0.05),
-       primary_balance = -0.02)
+       primary_balance = -0.02, gdp_growth = 0.04)
 }
 \references{
 International Monetary Fund (2013). \emph{Staff Guidance Note for Public Debt
