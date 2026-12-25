@@ -2,7 +2,7 @@
 % Please edit documentation in R/stress_test.R
 \name{dk_stress_test}
 \alias{dk_stress_test}
-\title{IMF Standardised Stress Tests}
+\title{IMF-Style Stress Tests}
 \usage{
 dk_stress_test(
   debt,
@@ -71,8 +71,9 @@ scenario.}
 }
 }
 \description{
-Applies six standardised IMF stress-test scenarios to a baseline debt
-projection using the debt dynamics equation:
+Applies six stress-test scenarios, based on those in the IMF's debt
+sustainability framework, to a baseline debt projection using the debt
+dynamics equation:
 }
 \details{
 \deqn{d_{t+1} = \frac{1 + r_t}{1 + g_t} d_t - pb_t + sfa_t}{d(t+1) = [(1 + r(t)) / (1 + g(t))] * d(t) - pb(t) + sfa(t)}
@@ -93,6 +94,14 @@ and interest rate shock of \code{interest_shock / 2}.
 \item \strong{Contingent liabilities}: one-off debt increase of
 \code{contingent_shock} in year 1.
 }
+
+These are simpler and usually milder than the IMF's own tests. The IMF's
+combined shock applies the largest effect of the individual shocks to every
+variable, while the one here applies half of the growth and interest rate
+shocks and leaves the others out. In the IMF's tests a worse deficit also
+raises the interest rate, and lower growth also worsens the primary balance;
+here each shock moves only its own variable. To include such effects, run
+\code{\link[=dk_project]{dk_project()}} on paths of your own.
 }
 \examples{
 st <- dk_stress_test(

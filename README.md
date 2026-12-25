@@ -116,7 +116,7 @@ plot(fan)  # Fan chart with percentile bands
 
 ### What if things go wrong?
 
-Run six standardised IMF stress-test scenarios: growth shock, interest rate shock, exchange rate shock, primary balance shock, a combined shock, and contingent liabilities materialising.
+Run six stress-test scenarios based on the IMF's: growth shock, interest rate shock, exchange rate shock, primary balance shock, a combined shock, and contingent liabilities materialising.
 
 ```r
 stress <- dk_stress_test(debt = 0.90, interest_rate = 0.04,
@@ -282,7 +282,7 @@ FYFSGDA188S is the overall US federal balance, which includes interest. Add inte
 | `dk_bohn_test()` | Bohn fiscal reaction function (OLS, rolling, quadratic; optional HAC standard errors) |
 | `dk_estimate_shocks()` | Estimate joint shock distributions (VAR, bootstrap, normal) |
 | `dk_fan_chart()` | Stochastic debt fan charts via Monte Carlo simulation |
-| `dk_stress_test()` | Six IMF standardised stress tests (fixed or data-driven calibration) |
+| `dk_stress_test()` | Six IMF-style stress tests (fixed or data-driven calibration) |
 | `dk_heat_map()` | IMF-style risk heat map with colour-coded ratings |
 | `dk_gfn()` | Gross financing needs projection |
 | `dk_sustainability_gap()` | European Commission S1/S2 sustainability gap indicators |

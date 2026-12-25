@@ -142,6 +142,11 @@ tests were correct.
   method. The European Commission reference is the 2012 report that the
   package follows.
 
+* `dk_stress_test()` help and README describe the scenarios as based on the
+  IMF's, not as the IMF's own. The combined shock uses half of two shocks,
+  where the IMF's uses the largest effect of all of them, so results here are
+  usually milder. The numbers have not changed.
+
 * README: removed the link to the technical working paper, which was
   withdrawn from charlescoverdale.github.io on 5 December 2026 and now
   returns HTTP 404.
