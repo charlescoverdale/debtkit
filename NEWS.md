@@ -3,8 +3,9 @@
 ## Bug fixes
 
 These came from an audit of every exported function against independent
-calculations and the sources the help pages cite. Projections, historical
-decompositions, r minus g, S2 and the stress test paths were correct.
+calculations and the sources the help pages cite. Projections,
+decompositions of data in date order, r minus g, S2 and the default stress
+tests were correct.
 
 * `dk_gfn()` has a `gdp_growth` argument. It rolled debt forward as a share
   of GDP without growth, so interest was overstated, by more each year.
@@ -126,6 +127,9 @@ decompositions, r minus g, S2 and the stress test paths were correct.
 * `dk_estimate_shocks()` help asks for growth on the same basis as the
   interest rate, nominal or real. It asked for real growth even with a
   nominal rate.
+
+* `plot()` methods take a `main` title. It failed with "matched by multiple
+  actual arguments".
 
 ## Documentation
 

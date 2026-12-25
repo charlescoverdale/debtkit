@@ -201,7 +201,7 @@ summary.dk_decomposition <- function(object, ...) {
 # -- plot method (stacked bar chart) ------------------------------------------
 
 #' @export
-plot.dk_decomposition <- function(x, ...) {
+plot.dk_decomposition <- function(x, main = "Decomposition of Debt Changes", ...) {
   tbl <- x$data
 
   # Build matrix for stacked bar: rows = components, cols = years
@@ -243,7 +243,7 @@ plot.dk_decomposition <- function(x, ...) {
     ylim = c(y_min, y_max),
     xlab = "Year",
     ylab = "Contribution (pp of GDP)",
-    main = "Decomposition of Debt Changes",
+    main = main,
     xaxt = "n",
     ...
   )

@@ -268,7 +268,7 @@ print.dk_stress <- function(x, ...) {
 # -- plot method --------------------------------------------------------------
 
 #' @export
-plot.dk_stress <- function(x, ...) {
+plot.dk_stress <- function(x, main = "IMF Stress Test Scenarios", ...) {
   sc <- x$scenarios
   years <- sc$year
 
@@ -298,7 +298,7 @@ plot.dk_stress <- function(x, ...) {
     xlab = "Year",
     ylab = "Debt / GDP (%)",
     ylim = c(y_min, y_max),
-    main = "IMF Stress Test Scenarios",
+    main = main,
     ...
   )
 

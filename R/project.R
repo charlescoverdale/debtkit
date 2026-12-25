@@ -209,7 +209,7 @@ summary.dk_projection <- function(object, ...) {
 # -- plot method --------------------------------------------------------------
 
 #' @export
-plot.dk_projection <- function(x, ...) {
+plot.dk_projection <- function(x, main = "Debt-to-GDP Projection", ...) {
   n <- x$horizon + 1
   years <- seq_len(n) - 1
   if (!is.null(x$inputs$date)) {
@@ -230,7 +230,7 @@ plot.dk_projection <- function(x, ...) {
     xlab = "Year",
     ylab = "Debt / GDP (%)",
     ylim = c(y_min, y_max),
-    main = "Debt-to-GDP Projection",
+    main = main,
     ...
   )
 

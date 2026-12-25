@@ -190,7 +190,7 @@ print.dk_gfn <- function(x, ...) {
 }
 
 #' @export
-plot.dk_gfn <- function(x, ...) {
+plot.dk_gfn <- function(x, main = "Gross Financing Needs", ...) {
   parts <- rbind(x$primary_deficit, x$interest_payments, x$maturing_debt) * 100
   cols <- c("#003078", "#5694CA", "#D4351C")
 
@@ -208,7 +208,7 @@ plot.dk_gfn <- function(x, ...) {
     ylim = ylim,
     ylab = "% of GDP",
     xlab = "Year",
-    main = "Gross Financing Needs",
+    main = main,
     border = NA,
     ...
   )

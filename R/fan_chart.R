@@ -265,7 +265,7 @@ print.dk_fan <- function(x, ...) {
 
 
 #' @export
-plot.dk_fan <- function(x, ...) {
+plot.dk_fan <- function(x, main = "Stochastic Debt Projection", ...) {
   h <- x$horizon
   tt <- 0:h
   q <- x$quantiles
@@ -282,7 +282,7 @@ plot.dk_fan <- function(x, ...) {
     xlab = "Year",
     ylab = "Debt / GDP",
     ylim = y_lim,
-    main = "Stochastic Debt Projection",
+    main = main,
     xaxt = "n",
     ...
   )

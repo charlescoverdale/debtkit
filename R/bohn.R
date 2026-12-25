@@ -335,7 +335,15 @@ print.dk_bohn <- function(x, ...) {
 
 
 #' @export
-plot.dk_bohn <- function(x, ...) {
+plot.dk_bohn <- function(x, main = NULL, ...) {
+  if (is.null(main)) {
+    main <- switch(x$method,
+      rolling   = "Rolling Bohn Fiscal Response Coefficient",
+      quadratic = "Bohn Fiscal Response at Latest Debt (Quadratic)",
+      "Bohn Fiscal Response Coefficient (OLS)"
+    )
+  }
+
   if (x$method == "rolling") {
     # Rolling rho with confidence band
     ts <- x$rho_ts
@@ -349,7 +357,7 @@ plot.dk_bohn <- function(x, ...) {
       xlab = "End of window (observation index)",
       ylab = expression(hat(rho)),
       ylim = y_lim,
-      main = "Rolling Bohn Fiscal Response Coefficient",
+      main = main,
       ...
     )
     grid(col = "grey90")
@@ -377,11 +385,6 @@ plot.dk_bohn <- function(x, ...) {
     rho <- if (quadratic) x$response else x$rho
     se <- if (quadratic) x$response_se else x$rho_se
     ci <- rho + c(-1, 1) * stats::qt(0.975, x$model$df.residual) * se
-    main <- if (quadratic) {
-      "Bohn Fiscal Response at Latest Debt (Quadratic)"
-    } else {
-      "Bohn Fiscal Response Coefficient (OLS)"
-    }
 
     old_par <- par(mar = c(4, 4.5, 3, 1))
     on.exit(par(old_par))

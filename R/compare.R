@@ -115,7 +115,7 @@ print.dk_comparison <- function(x, ...) {
 # -- plot method --------------------------------------------------------------
 
 #' @export
-plot.dk_comparison <- function(x, ...) {
+plot.dk_comparison <- function(x, main = "Debt Projection Comparison", ...) {
   paths <- x$paths
   years <- paths$year
   scenario_names <- names(x$terminal)
@@ -142,7 +142,7 @@ plot.dk_comparison <- function(x, ...) {
     xlab = "Year",
     ylab = "Debt / GDP (%)",
     ylim = c(y_min, y_max),
-    main = "Debt Projection Comparison",
+    main = main,
     ...
   )
 
