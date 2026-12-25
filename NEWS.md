@@ -22,6 +22,22 @@ decompositions, r minus g, S2 and the stress test paths were correct.
 * The `dk_gfn()` chart stacks a primary surplus below zero and marks the
   total. A surplus of 2% of GDP used to hide 2 points of the interest bar.
 
+* `dk_heat_map()` uses the debt-profile benchmarks in the IMF's 2013
+  guidance note (Tables 5a and 5b), as its help page said. **Results
+  change**, as shares of total debt, medium and high: held by
+  non-residents, 30 and 45% for advanced economies (was 45 and 65) and 15
+  and 45% for emerging markets (was 30 and 45); in foreign currency, 20 and
+  60% for emerging markets (was 30 and 45); yearly change in the short-term
+  share, high at 1.5 points for advanced economies (was 2). An emerging
+  market with half its debt in foreign currency was high and is now medium.
+  The IMF has no foreign-currency benchmark for advanced economies, so that
+  indicator is shown as not rated (was 15 and 25%). The help page says that
+  the thresholds for `share_st_debt` and `bank_share` are the package's own.
+
+* `dk_heat_map()` stops when `debt_profile` has no names. It ignored the
+  list. The help page now says that `change_st_debt` is a change in the
+  share of total debt.
+
 ## Documentation
 
 * README: removed the link to the technical working paper, which was

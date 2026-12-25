@@ -25,7 +25,7 @@ ratios):
 \item{nonresident_share}{Share of debt held by non-residents.}
 \item{bank_share}{Share of debt held by domestic banks.}
 \item{change_st_debt}{Year-on-year change in the share of short-term
-debt (in percentage points of GDP).}
+debt in total debt (\code{0.01} for a rise of 1 percentage point).}
 }}
 
 \item{country_type}{Character. Either \code{"ae"} (advanced economy, default) or
@@ -35,7 +35,7 @@ debt (in percentage points of GDP).}
 An S3 object of class \code{dk_heatmap} containing:
 \describe{
 \item{ratings}{Named list of risk ratings (\code{"low"}, \code{"medium"}, or
-\code{"high"}) for each indicator.}
+\code{"high"}) for each indicator, \code{NA} where there is no benchmark.}
 \item{overall}{Character. Overall risk level: \code{"high"} if any indicator is
 high, \code{"medium"} if any is medium, otherwise \code{"low"}.}
 \item{values}{Named list of input values.}
@@ -48,11 +48,27 @@ Classifies sovereign debt risk as low, medium, or high based on IMF (2013)
 thresholds for debt-to-GDP, gross financing needs, and optional debt-profile
 indicators. Advanced economies and emerging markets use different thresholds.
 }
+\details{
+The debt-profile benchmarks are the lower and upper early warning benchmarks
+in Tables 5a and 5b of the guidance note, in per cent of total debt:
+
+\tabular{lll}{
+Indicator \tab Advanced economies \tab Emerging markets \cr
+\code{nonresident_share} \tab 30 and 45 \tab 15 and 45 \cr
+\code{fx_share} \tab none \tab 20 and 60 \cr
+\code{change_st_debt} \tab 1 and 1.5 \tab 0.5 and 1
+}
+
+The IMF sets no foreign-currency benchmark for advanced economies, so
+\code{fx_share} is reported but not rated for them. It also has none for
+\code{share_st_debt} or \code{bank_share}: those thresholds (10 and 15 per cent, and 15
+and 25 per cent) are this package's own.
+}
 \examples{
 hm <- dk_heat_map(
   debt = 0.90,
   gross_financing_needs = 0.18,
-  debt_profile = list(fx_share = 0.30, share_st_debt = 0.15),
+  debt_profile = list(nonresident_share = 0.35, share_st_debt = 0.12),
   country_type = "ae"
 )
 hm
