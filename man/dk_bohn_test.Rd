@@ -21,7 +21,7 @@ dk_bohn_test(
 
 \item{controls}{Optional data.frame of control variables (same number of
 rows as \code{primary_balance}). Each column enters the regression as a
-separate regressor.}
+separate regressor. Rows with missing values are left out.}
 
 \item{method}{Character; \code{"ols"} (default) for a single OLS regression over
 the full sample, \code{"rolling"} for rolling-window regressions, or
@@ -33,8 +33,9 @@ term to detect fiscal fatigue (Ghosh et al. 2013).}
 
 \item{robust_se}{Logical; if \code{TRUE}, compute Newey-West HAC standard errors
 using a Bartlett kernel with automatic bandwidth
-\code{floor(4*(n/100)^(2/9))}. This corrects for serial correlation in
-fiscal data. Default \code{FALSE}.}
+\code{floor(4*(n/100)^(2/9))}, where \code{n} is the number of observations in the
+regression (the window, for \code{method = "rolling"}). This corrects for
+serial correlation in fiscal data. Default \code{FALSE}.}
 }
 \value{
 An S3 object of class \code{dk_bohn} with components:
@@ -43,18 +44,26 @@ An S3 object of class \code{dk_bohn} with components:
 rolling window).}
 \item{rho_se}{Standard error of \code{rho}.}
 \item{rho_pvalue}{p-value for the test H0: rho = 0.}
-\item{sustainable}{Logical; \code{TRUE} if \code{rho > 0} and \code{rho_pvalue < 0.05}.}
+\item{sustainable}{Logical; \code{TRUE} if \code{rho > 0} and \code{rho_pvalue < 0.05}.
+For \code{method = "quadratic"}, \code{TRUE} if \code{response > 0} and
+\code{response_pvalue < 0.05}.}
 \item{model}{The \code{lm} object from the full-sample (OLS/quadratic) or
 last-window (rolling) regression.}
 \item{method}{The method used (\code{"ols"}, \code{"rolling"}, or \code{"quadratic"}).}
 \item{rho_ts}{A data.frame with columns \code{index}, \code{rho}, \code{rho_lower},
-\code{rho_upper} if \code{method = "rolling"}; \code{NULL} otherwise.}
+\code{rho_upper} (95 percent interval, t distribution) if
+\code{method = "rolling"}; \code{NULL} otherwise.}
+\item{n_obs}{Number of observations used.}
 \item{robust_se}{Logical; whether HAC standard errors were used.}
 \item{rho2}{Coefficient on debt squared (only for \code{method = "quadratic"}).}
 \item{rho2_se}{Standard error of \code{rho2} (quadratic only).}
 \item{rho2_pvalue}{p-value for \code{rho2} (quadratic only).}
-\item{turning_point}{Debt level where fiscal response peaks,
-\code{-rho/(2*rho2)} (quadratic only).}
+\item{turning_point}{Debt level where the fiscal response is zero,
+\code{-rho/(2*rho2)} (quadratic only). The primary balance peaks there if
+\code{rho2 < 0}; at higher debt the response is negative.}
+\item{response, response_se, response_pvalue}{Fiscal response at
+\code{response_debt}, its standard error and p-value (quadratic only).}
+\item{response_debt}{The latest debt level (quadratic only).}
 }
 }
 \description{
@@ -67,6 +76,12 @@ debt-to-GDP, and \code{Z} is a matrix of control variables.
 A positive and statistically significant \code{rho} indicates that the
 government systematically raises the primary surplus in response to
 rising debt, satisfying a sufficient condition for debt sustainability.
+
+With \code{method = "quadratic"} the regression adds \code{rho2 * d(t-1)^2}, so the
+response depends on the level of debt: it is \code{rho + 2 * rho2 * d}, and \code{rho}
+alone is the response at zero debt. The verdict therefore tests the response
+at the latest debt level, the last value of \code{debt}, with a delta-method
+standard error.
 }
 \examples{
 # Simulate data with positive fiscal response

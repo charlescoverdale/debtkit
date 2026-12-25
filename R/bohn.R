@@ -9,12 +9,18 @@
 #' government systematically raises the primary surplus in response to
 #' rising debt, satisfying a sufficient condition for debt sustainability.
 #'
+#' With `method = "quadratic"` the regression adds `rho2 * d(t-1)^2`, so the
+#' response depends on the level of debt: it is `rho + 2 * rho2 * d`, and `rho`
+#' alone is the response at zero debt. The verdict therefore tests the response
+#' at the latest debt level, the last value of `debt`, with a delta-method
+#' standard error.
+#'
 #' @param primary_balance Numeric vector of primary balance-to-GDP ratios.
 #' @param debt Numeric vector of lagged debt-to-GDP ratios (same length as
 #'   `primary_balance`).
 #' @param controls Optional data.frame of control variables (same number of
 #'   rows as `primary_balance`). Each column enters the regression as a
-#'   separate regressor.
+#'   separate regressor. Rows with missing values are left out.
 #' @param method Character; `"ols"` (default) for a single OLS regression over
 #'   the full sample, `"rolling"` for rolling-window regressions, or
 #'   `"quadratic"` for a non-linear specification that includes a squared debt
@@ -23,8 +29,9 @@
 #'   `method = "rolling"`, ignored otherwise.
 #' @param robust_se Logical; if `TRUE`, compute Newey-West HAC standard errors
 #'   using a Bartlett kernel with automatic bandwidth
-#'   `floor(4*(n/100)^(2/9))`. This corrects for serial correlation in
-#'   fiscal data. Default `FALSE`.
+#'   `floor(4*(n/100)^(2/9))`, where `n` is the number of observations in the
+#'   regression (the window, for `method = "rolling"`). This corrects for
+#'   serial correlation in fiscal data. Default `FALSE`.
 #'
 #' @return An S3 object of class `dk_bohn` with components:
 #' \describe{
@@ -32,18 +39,26 @@
 #'     rolling window).}
 #'   \item{rho_se}{Standard error of `rho`.}
 #'   \item{rho_pvalue}{p-value for the test H0: rho = 0.}
-#'   \item{sustainable}{Logical; `TRUE` if `rho > 0` and `rho_pvalue < 0.05`.}
+#'   \item{sustainable}{Logical; `TRUE` if `rho > 0` and `rho_pvalue < 0.05`.
+#'     For `method = "quadratic"`, `TRUE` if `response > 0` and
+#'     `response_pvalue < 0.05`.}
 #'   \item{model}{The `lm` object from the full-sample (OLS/quadratic) or
 #'     last-window (rolling) regression.}
 #'   \item{method}{The method used (`"ols"`, `"rolling"`, or `"quadratic"`).}
 #'   \item{rho_ts}{A data.frame with columns `index`, `rho`, `rho_lower`,
-#'     `rho_upper` if `method = "rolling"`; `NULL` otherwise.}
+#'     `rho_upper` (95 percent interval, t distribution) if
+#'     `method = "rolling"`; `NULL` otherwise.}
+#'   \item{n_obs}{Number of observations used.}
 #'   \item{robust_se}{Logical; whether HAC standard errors were used.}
 #'   \item{rho2}{Coefficient on debt squared (only for `method = "quadratic"`).}
 #'   \item{rho2_se}{Standard error of `rho2` (quadratic only).}
 #'   \item{rho2_pvalue}{p-value for `rho2` (quadratic only).}
-#'   \item{turning_point}{Debt level where fiscal response peaks,
-#'     `-rho/(2*rho2)` (quadratic only).}
+#'   \item{turning_point}{Debt level where the fiscal response is zero,
+#'     `-rho/(2*rho2)` (quadratic only). The primary balance peaks there if
+#'     `rho2 < 0`; at higher debt the response is negative.}
+#'   \item{response, response_se, response_pvalue}{Fiscal response at
+#'     `response_debt`, its standard error and p-value (quadratic only).}
+#'   \item{response_debt}{The latest debt level (quadratic only).}
 #' }
 #'
 #' @references
@@ -108,11 +123,12 @@ dk_bohn_test <- function(primary_balance,
     }
   }
 
-  # ---- HAC (Newey-West) helper ----
-  compute_hac <- function(fit, n_obs) {
+  # ---- HAC (Newey-West) covariance matrix ----
+  compute_hac <- function(fit) {
     X <- stats::model.matrix(fit)
+    X <- X[, !is.na(stats::coef(fit)), drop = FALSE]
     e <- stats::residuals(fit)
-    k <- ncol(X)
+    n_obs <- nrow(X)
     bandwidth <- floor(4 * (n_obs / 100)^(2/9))
 
     # Gamma_0
@@ -129,8 +145,24 @@ dk_bohn_test <- function(primary_balance,
     }
 
     XtX_inv <- solve(crossprod(X))
-    V_hac <- n_obs * XtX_inv %*% S %*% XtX_inv
-    sqrt(diag(V_hac))
+    n_obs * XtX_inv %*% S %*% XtX_inv
+  }
+
+  # ---- t test for a combination of coefficients (named weights) ----
+  test_coef <- function(fit, weights) {
+    est <- sum(weights * stats::coef(fit)[names(weights)])
+    if (is.na(est)) {
+      cli_abort("No response to {.arg debt} can be estimated: it does not vary, or is collinear with {.arg controls}.")
+    }
+    V <- if (robust_se) compute_hac(fit) else stats::vcov(fit)
+    V <- V[names(weights), names(weights), drop = FALSE]
+    se <- sqrt(drop(weights %*% V %*% weights))
+    list(
+      est    = est,
+      se     = se,
+      pvalue = 2 * stats::pt(abs(est / se), df = fit$df.residual,
+                             lower.tail = FALSE)
+    )
   }
 
   # ---- Build regression data ----
@@ -143,48 +175,37 @@ dk_bohn_test <- function(primary_balance,
   if (method == "quadratic") {
     reg_data$debt2 <- debt^2
     fit <- stats::lm(pb ~ ., data = reg_data)
-    smry <- summary(fit)
-    coef_tbl <- smry$coefficients
+    linear <- test_coef(fit, c(debt = 1))
+    square <- test_coef(fit, c(debt2 = 1))
+    rho    <- linear$est
+    rho2   <- square$est
 
-    rho <- unname(coef_tbl["debt", "Estimate"])
-    rho2 <- unname(coef_tbl["debt2", "Estimate"])
-
-    if (robust_se) {
-      hac_se <- compute_hac(fit, n)
-      # Map names to positions
-      idx_debt <- which(names(stats::coef(fit)) == "debt")
-      idx_debt2 <- which(names(stats::coef(fit)) == "debt2")
-      rho_se <- hac_se[idx_debt]
-      rho2_se <- hac_se[idx_debt2]
-      df_resid <- fit$df.residual
-      rho_tstat <- rho / rho_se
-      rho2_tstat <- rho2 / rho2_se
-      rho_pvalue <- 2 * stats::pt(abs(rho_tstat), df = df_resid, lower.tail = FALSE)
-      rho2_pvalue <- 2 * stats::pt(abs(rho2_tstat), df = df_resid, lower.tail = FALSE)
-    } else {
-      rho_se <- unname(coef_tbl["debt", "Std. Error"])
-      rho_pvalue <- unname(coef_tbl["debt", "Pr(>|t|)"])
-      rho2_se <- unname(coef_tbl["debt2", "Std. Error"])
-      rho2_pvalue <- unname(coef_tbl["debt2", "Pr(>|t|)"])
-    }
+    # rho alone is the response at zero debt, far outside the data
+    n_used <- stats::nobs(fit)
+    latest <- fit$model$debt[n_used]
+    response <- test_coef(fit, c(debt = 1, debt2 = 2 * latest))
 
     turning_point <- if (abs(rho2) > 1e-15) -rho / (2 * rho2) else NA_real_
 
     return(structure(
       list(
         rho          = rho,
-        rho_se       = rho_se,
-        rho_pvalue   = rho_pvalue,
-        sustainable  = (rho > 0) && (rho_pvalue < 0.05),
+        rho_se       = linear$se,
+        rho_pvalue   = linear$pvalue,
+        sustainable  = (response$est > 0) && (response$pvalue < 0.05),
         model        = fit,
         method       = "quadratic",
         rho_ts       = NULL,
-        n_obs        = n,
+        n_obs        = n_used,
         robust_se    = robust_se,
         rho2         = rho2,
-        rho2_se      = rho2_se,
-        rho2_pvalue  = rho2_pvalue,
-        turning_point = turning_point
+        rho2_se      = square$se,
+        rho2_pvalue  = square$pvalue,
+        turning_point = turning_point,
+        response        = response$est,
+        response_se     = response$se,
+        response_pvalue = response$pvalue,
+        response_debt   = latest
       ),
       class = "dk_bohn"
     ))
@@ -193,33 +214,18 @@ dk_bohn_test <- function(primary_balance,
   # ---- OLS method ----
   if (method == "ols") {
     fit <- stats::lm(pb ~ ., data = reg_data)
-    smry <- summary(fit)
-    coef_tbl <- smry$coefficients
-
-    rho <- unname(coef_tbl["debt", "Estimate"])
-
-    if (robust_se) {
-      hac_se <- compute_hac(fit, n)
-      idx_debt <- which(names(stats::coef(fit)) == "debt")
-      rho_se <- hac_se[idx_debt]
-      df_resid <- fit$df.residual
-      rho_tstat <- rho / rho_se
-      rho_pvalue <- 2 * stats::pt(abs(rho_tstat), df = df_resid, lower.tail = FALSE)
-    } else {
-      rho_se <- unname(coef_tbl["debt", "Std. Error"])
-      rho_pvalue <- unname(coef_tbl["debt", "Pr(>|t|)"])
-    }
+    test <- test_coef(fit, c(debt = 1))
 
     out <- structure(
       list(
-        rho        = rho,
-        rho_se     = rho_se,
-        rho_pvalue = rho_pvalue,
-        sustainable = (rho > 0) && (rho_pvalue < 0.05),
+        rho        = test$est,
+        rho_se     = test$se,
+        rho_pvalue = test$pvalue,
+        sustainable = (test$est > 0) && (test$pvalue < 0.05),
         model      = fit,
         method     = "ols",
         rho_ts     = NULL,
-        n_obs      = n,
+        n_obs      = stats::nobs(fit),
         robust_se  = robust_se
       ),
       class = "dk_bohn"
@@ -232,6 +238,7 @@ dk_bohn_test <- function(primary_balance,
   rho_vec   <- numeric(n_windows)
   se_vec    <- numeric(n_windows)
   pval_vec  <- numeric(n_windows)
+  t_crit    <- numeric(n_windows)
 
   last_fit <- NULL
 
@@ -239,19 +246,19 @@ dk_bohn_test <- function(primary_balance,
     idx <- i:(i + window - 1)
     win_data <- reg_data[idx, , drop = FALSE]
     fit_i <- stats::lm(pb ~ ., data = win_data)
-    smry_i <- summary(fit_i)
-    coef_tbl_i <- smry_i$coefficients
+    test_i <- test_coef(fit_i, c(debt = 1))
 
-    rho_vec[i]  <- unname(coef_tbl_i["debt", "Estimate"])
-    se_vec[i]   <- unname(coef_tbl_i["debt", "Std. Error"])
-    pval_vec[i] <- unname(coef_tbl_i["debt", "Pr(>|t|)"])
+    rho_vec[i]  <- test_i$est
+    se_vec[i]   <- test_i$se
+    pval_vec[i] <- test_i$pvalue
+    t_crit[i]   <- stats::qt(0.975, fit_i$df.residual)
 
     last_fit <- fit_i
   }
 
   # 95% confidence band
-  rho_lower <- rho_vec - 1.96 * se_vec
-  rho_upper <- rho_vec + 1.96 * se_vec
+  rho_lower <- rho_vec - t_crit * se_vec
+  rho_upper <- rho_vec + t_crit * se_vec
 
   rho_ts <- data.frame(
     index     = seq(window, n),
@@ -274,9 +281,9 @@ dk_bohn_test <- function(primary_balance,
       model      = last_fit,
       method     = "rolling",
       rho_ts     = rho_ts,
-      n_obs      = n,
+      n_obs      = sum(stats::complete.cases(reg_data)),
       window     = window,
-      robust_se  = FALSE
+      robust_se  = robust_se
     ),
     class = "dk_bohn"
   )
@@ -306,16 +313,22 @@ print.dk_bohn <- function(x, ...) {
         "*" = "Turning point (debt/GDP): {round(x$turning_point, 3)}"
       ))
     }
+    cli_bullets(c(
+      "*" = "Response at latest debt ({round(x$response_debt, 3)}): {round(x$response, 4)} (SE = {round(x$response_se, 4)}, p = {format.pval(x$response_pvalue, digits = 3)})"
+    ))
     if (x$rho2 < 0 && x$rho2_pvalue < 0.05) {
       cli_bullets(c("!" = "Fiscal fatigue detected: negative and significant rho2."))
     }
   }
+  quadratic <- x$method == "quadratic"
+  tested <- if (quadratic) "response at latest debt" else "rho"
+  value <- if (quadratic) x$response else x$rho
   if (x$sustainable) {
-    cli_bullets(c("v" = "Sustainable: rho > 0 and significant at 5% level."))
+    cli_bullets(c("v" = "Sustainable: {tested} > 0 and significant at 5% level."))
   } else {
     # Bohn's condition is sufficient, not necessary: failing it is an
     # absence of evidence, not evidence that debt is unsustainable.
-    cli_bullets(c("x" = "Bohn condition not met: rho {ifelse(x$rho <= 0, '<= 0', '> 0 but not significant at 5%')}. This is no evidence of a stabilising fiscal response, not proof of unsustainability."))
+    cli_bullets(c("x" = "Bohn condition not met: {tested} {ifelse(value <= 0, '<= 0', '> 0 but not significant at 5%')}. This is no evidence of a stabilising fiscal response, not proof of unsustainability."))
   }
   invisible(x)
 }
@@ -358,10 +371,17 @@ plot.dk_bohn <- function(x, ...) {
       bty = "n"
     )
   } else {
-    # OLS / quadratic: coefficient + CI bar
-    ci <- stats::confint(x$model)["debt", ]
-    rho <- x$rho
-    method_label <- if (x$method == "quadratic") "Quadratic" else "OLS"
+    # OLS / quadratic: the tested response + CI bar, from the reported SE,
+    # which confint() on the model would not use when it is robust
+    quadratic <- x$method == "quadratic"
+    rho <- if (quadratic) x$response else x$rho
+    se <- if (quadratic) x$response_se else x$rho_se
+    ci <- rho + c(-1, 1) * stats::qt(0.975, x$model$df.residual) * se
+    main <- if (quadratic) {
+      "Bohn Fiscal Response at Latest Debt (Quadratic)"
+    } else {
+      "Bohn Fiscal Response Coefficient (OLS)"
+    }
 
     old_par <- par(mar = c(4, 4.5, 3, 1))
     on.exit(par(old_par))
@@ -375,7 +395,7 @@ plot.dk_bohn <- function(x, ...) {
       xaxt = "n",
       xlab = "",
       ylab = expression(hat(rho)),
-      main = paste0("Bohn Fiscal Response Coefficient (", method_label, ")"),
+      main = main,
       ...
     )
     grid(col = "grey90")

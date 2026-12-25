@@ -38,6 +38,33 @@ decompositions, r minus g, S2 and the stress test paths were correct.
   list. The help page now says that `change_st_debt` is a change in the
   share of total debt.
 
+* `dk_bohn_test(method = "quadratic")` bases its verdict on the response of
+  the primary balance at the latest debt level, `rho + 2 * rho2 * d`, with a
+  delta-method standard error. **Results change**: it used `rho` alone, the
+  response at zero debt, and could print "Sustainable" when the response was
+  negative at every debt level in the data. With debt of 80 to 140% of GDP,
+  `rho` = 0.30 and `rho2` = -0.25, the response at the latest debt is -0.40
+  and the condition is now not met. New fields: `response`, `response_se`,
+  `response_pvalue` and `response_debt`. The plot shows this response too,
+  and the help page now says that it is zero at `turning_point`, where the
+  primary balance peaks.
+
+* `dk_bohn_test(method = "rolling")` uses `robust_se = TRUE`, which it
+  ignored without a warning. **Results change**: in one simulated example
+  the standard error was 0.0349 and is now 0.0376.
+
+* The rolling 95% band uses the t distribution, as the p-values do, not
+  1.96. **Results change**: with a window of 10 the band covered the true
+  value 92% of the time and now does so 95% of the time.
+
+* `plot()` for a Bohn test with `robust_se = TRUE` draws the interval from the
+  robust standard error it prints. It drew the ordinary one, which could
+  exclude zero when the printed p-value was above 5%.
+
+* `dk_bohn_test()` reports the observations used when `controls` has missing
+  values, and no longer fails with `robust_se = TRUE`. Debt that does not
+  vary gives a clear error.
+
 ## Documentation
 
 * README: removed the link to the technical working paper, which was
