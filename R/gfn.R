@@ -218,7 +218,8 @@ plot.dk_gfn <- function(x, main = "Gross Financing Needs", ...) {
     # The bars no longer add up to the total by eye, so mark it
     points(mids, x$gfn * 100, pch = 18, cex = 1.2)
   }
-  legend("topright",
+  # One row, so that it fits above the bars
+  legend("top", horiz = TRUE,
          legend = c("Primary deficit", "Interest", "Maturing debt",
                     if (any(neg < 0)) "GFN"),
          fill = c(cols, if (any(neg < 0)) NA),
