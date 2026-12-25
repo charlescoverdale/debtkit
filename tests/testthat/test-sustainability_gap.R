@@ -36,12 +36,12 @@ test_that("when current pb is very large surplus, gaps are negative", {
   expect_true(sg$S2 < 0)
 })
 
-test_that("risk classification: gap < 0.02 is low", {
+test_that("risk classification: a negative S1 is low", {
   sg <- dk_sustainability_gap(
     debt = 0.30, structural_balance = 0.05,
     gdp_growth = 0.03, interest_rate = 0.02
   )
-  # With low debt and surplus, S1 should be small
+  # With low debt and surplus, S1 should be below zero
   expect_equal(sg$risk_S1, "low")
 })
 

@@ -174,10 +174,10 @@ dk_sustainability_gap(
 #> 
 #> -- S1 Indicator --
 #> 
-#> * Required PB adjustment: 4.3 pp
+#> * Required PB adjustment: 5.3 pp
 #> * Required structural PB: 2.3%
 #> * Target debt/GDP: 60% in 20 years
-#>   Risk: MEDIUM
+#>   Risk: HIGH
 #> 
 #> 
 #> -- S2 Indicator --
@@ -291,7 +291,7 @@ All objects returned by `dk_project()`, `dk_decompose()`, `dk_fan_chart()`, `dk_
 - Ghosh, A.R., Kim, J.I., Mendoza, E.G., Ostry, J.D. and Qureshi, M.S. (2013). "Fiscal Fatigue, Fiscal Space and Debt Sustainability in Advanced Economies." *The Economic Journal*, 123(566), F4-F30.
 - IMF (2013). *Staff Guidance Note for Public Debt Sustainability Analysis in Market-Access Countries*. IMF Policy Paper.
 - IMF (2022). *Staff Guidance Note on the Sovereign Risk and Debt Sustainability Framework for Market Access Countries*. IMF Policy Paper.
-- European Commission (2024). *Fiscal Sustainability Report*. Institutional Paper 291.
+- European Commission (2012). *Fiscal Sustainability Report 2012*. European Economy 8/2012.
 
 
 ## Related packages

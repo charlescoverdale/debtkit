@@ -92,6 +92,21 @@ decompositions, r minus g, S2 and the stress test paths were correct.
   years (it needs 6) or a constant series. Five years gave infinite
   variances. `years`, which was unused, now puts the series in date order.
 
+* `dk_sustainability_gap()` rates S1 with the S1 thresholds in the
+  Commission's 2012 report, 0 and 3 points of GDP. It used 2 and 6, which
+  are for S2. **Results change**: an S1 of 1 point was low and is now
+  medium, and an S1 of 4 points was medium and is now high.
+
+* `dk_sustainability_gap()` counts `ageing_costs` in full in S1, as in S2.
+  It counted half, without saying so. The Commission uses the same path of
+  costs in both indicators, and the path assumed here is a step up at once.
+  **Results change** when `ageing_costs` is not zero: in the README example
+  S1 was 4.3 points and medium, and is now 5.3 points and high. For costs
+  that build up gradually, use about half of the final increase for S1.
+
+* `dk_sustainability_gap()` stops when `gdp_growth` is -1 or less, instead
+  of returning `NaN` or `Inf`.
+
 ## Documentation
 
 * README: removed the link to the technical working paper, which was

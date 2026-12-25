@@ -7,12 +7,23 @@
 #' **S1** measures the permanent adjustment in the structural primary balance
 #' needed to bring the debt-to-GDP ratio to `target_debt` in `target_year`
 #' years, taking into account projected increases in age-related expenditure.
+#' The adjustment is made in full in the first year. The Commission phases it
+#' in, which adds a cost of delay that is not included here.
 #'
 #' **S2** measures the permanent adjustment needed to stabilise the debt-to-GDP
 #' ratio over an infinite horizon, including the cost of future increases in
-#' age-related spending. That cost enters as the annuity value of their net
-#' present value, which for the permanent step increase assumed here equals
-#' `ageing_costs`.
+#' age-related spending.
+#'
+#' **Ageing costs** enter both indicators as the average increase in spending
+#' over the period, weighted by the accumulated interest-growth factor
+#' (equations 4 and 8 in Annex 8.1 of the 2012 report). Both assume that
+#' spending rises by `ageing_costs` at once and stays there, so the average is
+#' `ageing_costs` itself. If the increase builds up in a straight line over
+#' `target_year` years, use about half of it for S1.
+#'
+#' **Risk ratings** use the thresholds in the 2012 report. S1 is low below 0,
+#' medium from 0 to 3 and high above 3 percentage points of GDP. S2 is low
+#' below 2, medium from 2 to 6 and high above 6.
 #'
 #' @param debt Numeric scalar. Current debt-to-GDP ratio.
 #' @param structural_balance Numeric scalar. Current structural primary
@@ -36,7 +47,8 @@
 #'     `"high"`.}
 #'   \item{risk_S2}{Risk classification for S2: `"low"`, `"medium"`, or
 #'     `"high"`.}
-#'   \item{required_pb}{The required structural primary balance implied by S1.}
+#'   \item{required_pb}{The structural primary balance needed to reach the
+#'     target, after paying for ageing costs.}
 #'   \item{current_pb}{The current structural primary balance.}
 #'   \item{inputs}{A list storing all input parameters.}
 #' }
@@ -71,6 +83,9 @@ dk_sustainability_gap <- function(debt,
   validate_scalar(ageing_costs, "ageing_costs")
   validate_scalar(target_debt, "target_debt")
   validate_positive_integer(target_year, "target_year")
+  if (gdp_growth <= -1) {
+    cli_abort("{.arg gdp_growth} must be greater than -1 (100% contraction).")
+  }
 
   indicator <- match.arg(indicator)
 
@@ -80,10 +95,10 @@ dk_sustainability_gap <- function(debt,
   ig_diff <- (r - g) / (1 + g)
 
   # -- Risk classification helper ---------------------------------------------
-  classify_gap <- function(gap) {
+  classify_gap <- function(gap, lower, upper) {
     if (is.na(gap)) return(NA_character_)
-    if (gap < 0.02) return("low")
-    if (gap < 0.06) return("medium")
+    if (gap < lower) return("low")
+    if (gap <= upper) return("medium")
     "high"
   }
 
@@ -112,11 +127,10 @@ dk_sustainability_gap <- function(debt,
 
     required_pb <- (snowball^target_year * debt - target_debt) / geometric_sum
 
-    # Ageing cost adjustment: spread evenly over target_year
-    ageing_adjustment <- ageing_costs / 2
-
-    S1 <- required_pb - structural_balance + ageing_adjustment
-    risk_S1 <- classify_gap(S1)
+    # A weighted average of costs over the period, all equal to ageing_costs
+    # for the step increase that S2 assumes too
+    S1 <- required_pb - structural_balance + ageing_costs
+    risk_S1 <- classify_gap(S1, lower = 0, upper = 0.03)
   }
 
   # -- S2 indicator -----------------------------------------------------------
@@ -137,7 +151,7 @@ dk_sustainability_gap <- function(debt,
     debt_stabilising_pb <- ig_diff * debt
     S2 <- debt_stabilising_pb - structural_balance + ageing_costs
 
-    risk_S2 <- classify_gap(S2)
+    risk_S2 <- classify_gap(S2, lower = 0.02, upper = 0.06)
   }
 
   structure(

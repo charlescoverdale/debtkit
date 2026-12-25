@@ -46,7 +46,8 @@ An S3 object of class \code{dk_sgap} containing:
 \code{"high"}.}
 \item{risk_S2}{Risk classification for S2: \code{"low"}, \code{"medium"}, or
 \code{"high"}.}
-\item{required_pb}{The required structural primary balance implied by S1.}
+\item{required_pb}{The structural primary balance needed to reach the
+target, after paying for ageing costs.}
 \item{current_pb}{The current structural primary balance.}
 \item{inputs}{A list storing all input parameters.}
 }
@@ -60,12 +61,23 @@ required to ensure debt sustainability.
 \strong{S1} measures the permanent adjustment in the structural primary balance
 needed to bring the debt-to-GDP ratio to \code{target_debt} in \code{target_year}
 years, taking into account projected increases in age-related expenditure.
+The adjustment is made in full in the first year. The Commission phases it
+in, which adds a cost of delay that is not included here.
 
 \strong{S2} measures the permanent adjustment needed to stabilise the debt-to-GDP
 ratio over an infinite horizon, including the cost of future increases in
-age-related spending. That cost enters as the annuity value of their net
-present value, which for the permanent step increase assumed here equals
-\code{ageing_costs}.
+age-related spending.
+
+\strong{Ageing costs} enter both indicators as the average increase in spending
+over the period, weighted by the accumulated interest-growth factor
+(equations 4 and 8 in Annex 8.1 of the 2012 report). Both assume that
+spending rises by \code{ageing_costs} at once and stays there, so the average is
+\code{ageing_costs} itself. If the increase builds up in a straight line over
+\code{target_year} years, use about half of it for S1.
+
+\strong{Risk ratings} use the thresholds in the 2012 report. S1 is low below 0,
+medium from 0 to 3 and high above 3 percentage points of GDP. S2 is low
+below 2, medium from 2 to 6 and high above 6.
 }
 \examples{
 dk_sustainability_gap(
