@@ -33,8 +33,9 @@ primary balance as a share of GDP (positive = surplus).}
 
 \item{horizon}{Integer scalar. Projection horizon in years. Default \code{5}.}
 
-\item{growth_shock}{Numeric scalar. Percentage-point reduction in GDP growth
-applied in the first two years. Default \code{-0.01} (1 pp lower growth).}
+\item{growth_shock}{Numeric scalar. Size of the reduction in GDP growth
+applied in the first two years. The sign is ignored: \code{-0.01} (default) and
+\code{0.01} both mean 1 pp lower growth.}
 
 \item{interest_shock}{Numeric scalar. Percentage-point increase in the
 interest rate. Default \code{0.02} (200 basis points).}
@@ -45,8 +46,9 @@ foreign-currency debt. Default \code{0.15} (15 per cent depreciation).}
 \item{fx_share}{Numeric scalar. Share of debt denominated in foreign
 currency. Default \code{0}.}
 
-\item{pb_shock}{Numeric scalar. Percentage-point deterioration in primary
-balance in the first two years. Default \code{-0.01}.}
+\item{pb_shock}{Numeric scalar. Size of the deterioration in the primary
+balance in the first two years. The sign is ignored: \code{-0.01} (default) and
+\code{0.01} both mean a primary balance 1 pp of GDP lower.}
 
 \item{contingent_shock}{Numeric scalar. One-off increase in debt-to-GDP from
 contingent liabilities materialising. Default \code{0.10}.}

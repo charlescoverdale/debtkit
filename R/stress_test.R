@@ -30,16 +30,18 @@
 #' @param primary_balance Numeric scalar or vector of length `horizon`. Baseline
 #'   primary balance as a share of GDP (positive = surplus).
 #' @param horizon Integer scalar. Projection horizon in years. Default `5`.
-#' @param growth_shock Numeric scalar. Percentage-point reduction in GDP growth
-#'   applied in the first two years. Default `-0.01` (1 pp lower growth).
+#' @param growth_shock Numeric scalar. Size of the reduction in GDP growth
+#'   applied in the first two years. The sign is ignored: `-0.01` (default) and
+#'   `0.01` both mean 1 pp lower growth.
 #' @param interest_shock Numeric scalar. Percentage-point increase in the
 #'   interest rate. Default `0.02` (200 basis points).
 #' @param exchange_shock Numeric scalar. Depreciation fraction applied to
 #'   foreign-currency debt. Default `0.15` (15 per cent depreciation).
 #' @param fx_share Numeric scalar. Share of debt denominated in foreign
 #'   currency. Default `0`.
-#' @param pb_shock Numeric scalar. Percentage-point deterioration in primary
-#'   balance in the first two years. Default `-0.01`.
+#' @param pb_shock Numeric scalar. Size of the deterioration in the primary
+#'   balance in the first two years. The sign is ignored: `-0.01` (default) and
+#'   `0.01` both mean a primary balance 1 pp of GDP lower.
 #' @param contingent_shock Numeric scalar. One-off increase in debt-to-GDP from
 #'   contingent liabilities materialising. Default `0.10`.
 #' @param calibrate Optional named list for data-driven shock calibration.
@@ -103,6 +105,10 @@ dk_stress_test <- function(debt,
   validate_scalar(fx_share, "fx_share")
   validate_scalar(pb_shock, "pb_shock")
   validate_scalar(contingent_shock, "contingent_shock")
+
+  # Both are documented as reductions, so 0.01 must not raise growth
+  growth_shock <- -abs(growth_shock)
+  pb_shock     <- -abs(pb_shock)
 
   # -- Data-driven calibration ------------------------------------------------
   if (!is.null(calibrate)) {

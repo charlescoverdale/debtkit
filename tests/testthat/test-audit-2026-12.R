@@ -389,3 +389,19 @@ test_that("S1 reaches the target when ageing costs step up as S2 assumes", {
 test_that("dk_sustainability_gap() refuses growth of -100%", {
   expect_error(dk_sustainability_gap(.9, 0, -1, .02), "greater than -1")
 })
+
+test_that("a stress is a stress whichever sign it is given", {
+  f <- function(x) {
+    dk_stress_test(.9, .04, .03, .01, growth_shock = x, pb_shock = x)$terminal
+  }
+  expect_equal(f(.01), f(-.01))
+  # Two years at 2% growth, then at the 3% baseline; likewise a balance of 0
+  path <- function(g, pb) {
+    d <- .9
+    for (t in 1:5) d <- d * 1.04 / (1 + g[t]) - pb[t]
+    d
+  }
+  expect_equal(f(.01)[["growth"]], path(c(.02, .02, .03, .03, .03), rep(.01, 5)))
+  expect_equal(f(.01)[["primary_balance"]], path(rep(.03, 5), c(0, 0, .01, .01, .01)))
+})
+

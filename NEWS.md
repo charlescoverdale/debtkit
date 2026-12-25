@@ -107,6 +107,12 @@ decompositions, r minus g, S2 and the stress test paths were correct.
 * `dk_sustainability_gap()` stops when `gdp_growth` is -1 or less, instead
   of returning `NaN` or `Inf`.
 
+* `dk_stress_test()` treats `growth_shock` and `pb_shock` as the size of a
+  reduction, whatever their sign, as their help described. **Results
+  change** for positive values: a growth shock entered as 0.01 raised
+  growth, and terminal debt was 87.6% of GDP against a baseline of 89.4%.
+  It is now 91.2%, the same as for -0.01.
+
 ## Documentation
 
 * README: removed the link to the technical working paper, which was
