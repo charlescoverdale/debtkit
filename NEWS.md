@@ -118,6 +118,11 @@ decompositions, r minus g, S2 and the stress test paths were correct.
   second, unlabelled: for debt going from 50 to 145% of GDP it showed 5.7%,
   where holding debt at its current level takes 2.0%.
 
+* `dk_decompose()` puts the data in date order when `years` is given, and
+  stops on duplicate years. **Results change** for data given newest first,
+  which was decomposed backwards: a rise in debt of 24 points was reported
+  as a fall of 24.
+
 ## Documentation
 
 * README: removed the link to the technical working paper, which was

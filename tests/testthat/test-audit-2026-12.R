@@ -414,3 +414,17 @@ test_that("a projection prints the stabilising balance for a stated debt level",
   expect_true(any(grepl(sprintf("at terminal debt: %.1f%%", 100 * end), out)))
 })
 
+test_that("dk_decompose() puts years in order first", {
+  s <- dk_sample_data()
+  set.seed(1)
+  for (o in list(20:1, sample(20))) {
+    dec <- dk_decompose(s$debt[o], s$interest_rate[o], s$gdp_growth[o],
+                        s$primary_balance[o], s$years[o])$data
+    expect_equal(dec$year, 2005:2023)
+    expect_equal(dec$change, diff(s$debt))
+    expect_equal(dec$interest_effect,
+                 s$interest_rate[-1] / (1 + s$gdp_growth[-1]) * s$debt[-20])
+  }
+  expect_error(dk_decompose(c(.5, .6), c(.1, .1), c(.1, .1), c(0, 0), c(2020, 2020)),
+               "duplicates")
+})
