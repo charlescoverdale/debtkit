@@ -81,9 +81,9 @@ tests were correct.
   band after 10 years was 84 to 96% of GDP and is now 76 to 107%. For the
   built-in sample data, as in the README, the probability of debt above 120%
   of GDP goes from 13.7% to 16.4% (200,000 simulations). This follows
-  Celasun, Debrun and Ostry (2006). Bands are the
-  same as before for a VAR without persistence, `method = "normal"` and
-  `shock_vcov`. A VAR whose shocks grow over time gives a warning.
+  Celasun, Debrun and Ostry (2006). Bands are the same as before for a VAR
+  without persistence, `method = "normal"` and `shock_vcov`. A VAR whose
+  shocks grow over time gives a warning.
 
 * `dk_fan_chart()` accepts a shock with zero variance in `shock_vcov`, and
   says what is wrong with an invalid matrix, such as one that is not

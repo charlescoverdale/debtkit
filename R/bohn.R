@@ -397,7 +397,7 @@ plot.dk_bohn <- function(x, main = NULL, ...) {
       col = "steelblue",
       xaxt = "n",
       xlab = "",
-      ylab = expression(hat(rho)),
+      ylab = if (quadratic) "Response to debt" else expression(hat(rho)),
       main = main,
       ...
     )
@@ -407,7 +407,11 @@ plot.dk_bohn <- function(x, main = NULL, ...) {
     abline(h = 0, lty = 2, col = "red", lwd = 1.5)
     legend(
       "topright",
-      legend = c(expression(hat(rho) %+-% "95% CI"), expression(rho == 0)),
+      legend = if (quadratic) {
+        expression("Response" %+-% "95% CI", "No response")
+      } else {
+        expression(hat(rho) %+-% "95% CI", rho == 0)
+      },
       col = c("steelblue", "red"),
       lwd = c(2, 1.5),
       lty = c(1, 2),
