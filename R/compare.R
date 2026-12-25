@@ -4,15 +4,18 @@
 #' aligning them by year and computing terminal values.
 #'
 #' @param ... Named `dk_projection` objects to compare. Names are used as
-#'   scenario labels.
+#'   scenario labels and must be unique. Projections made with a `date` are
+#'   aligned on calendar years, so give a `date` to all of them or to none.
 #' @param metric Character. The metric to compare. Currently only `"debt"`
 #'   is supported. Default `"debt"`.
 #'
 #' @return An S3 object of class `dk_comparison` containing:
 #' \describe{
 #'   \item{paths}{A `data.frame` with a `year` column and one column per
-#'     scenario, giving the debt-to-GDP path.}
-#'   \item{terminal}{Named numeric vector of terminal debt-to-GDP ratios.}
+#'     scenario, giving the debt-to-GDP path. `NA` in years that a scenario
+#'     does not cover.}
+#'   \item{terminal}{Named numeric vector of debt-to-GDP ratios in the last
+#'     year of each scenario.}
 #' }
 #'
 #' @export
@@ -43,6 +46,12 @@ dk_compare <- function(..., metric = "debt") {
     cli_abort("All arguments must be named (scenario labels).")
   }
 
+  # "year" is taken by the year column of the result
+  clash <- unique(c("year", scenario_names)[duplicated(c("year", scenario_names))])
+  if (length(clash) > 0) {
+    cli_abort("Scenario names must be unique and not {.val year}. Rename {.val {clash}}.")
+  }
+
   for (nm in scenario_names) {
     if (!inherits(dots[[nm]], "dk_projection")) {
       cli_abort("Argument {.val {nm}} must be a {.cls dk_projection} object.")
@@ -52,36 +61,24 @@ dk_compare <- function(..., metric = "debt") {
   metric <- match.arg(metric, choices = "debt")
 
   # -- Extract debt paths and align by year -----------------------------------
-  # Find the longest horizon to set the year column
-  horizons <- vapply(dots, function(x) as.integer(x$horizon), integer(1))
-  max_horizon <- max(horizons)
+  dated <- vapply(dots, function(x) !is.null(x$inputs$date), logical(1))
+  if (any(dated) && !all(dated)) {
+    cli_abort("Projections with and without a {.arg date} cannot be aligned. {.val {scenario_names[!dated]}} {?has/have} none.")
+  }
 
-  # Build a data.frame with year and one column per scenario
-  paths <- data.frame(year = seq(0, max_horizon))
+  # Each projection's own years: calendar years if dated, otherwise 0, 1, 2...
+  years <- lapply(dots, function(x) {
+    start <- if (is.null(x$inputs$date)) 0L else as.integer(format(x$inputs$date, "%Y"))
+    start + seq(0L, x$horizon)
+  })
+  paths <- data.frame(year = seq(min(unlist(years)), max(unlist(years))))
 
   terminal <- numeric(length(dots))
   names(terminal) <- scenario_names
 
-  for (i in seq_along(dots)) {
-    nm <- scenario_names[i]
-    proj <- dots[[i]]
-    debt_path <- proj$debt_path
-
-    # Pad shorter projections with NA
-    if (length(debt_path) < max_horizon + 1) {
-      debt_path <- c(debt_path,
-                     rep(NA_real_, max_horizon + 1 - length(debt_path)))
-    }
-
-    paths[[nm]] <- debt_path
-    terminal[nm] <- proj$debt_path[proj$horizon + 1]
-  }
-
-  # Use actual years if projections have dates
-  first_date <- dots[[1]]$inputs$date
-  if (!is.null(first_date)) {
-    start_year <- as.integer(format(first_date, "%Y"))
-    paths$year <- start_year + paths$year
+  for (nm in scenario_names) {
+    paths[[nm]] <- dots[[nm]]$debt_path[match(paths$year, years[[nm]])]
+    terminal[nm] <- dots[[nm]]$debt_path[dots[[nm]]$horizon + 1]
   }
 
   structure(

@@ -65,6 +65,13 @@ decompositions, r minus g, S2 and the stress test paths were correct.
   values, and no longer fails with `robust_se = TRUE`. Debt that does not
   vary gives a clear error.
 
+* `dk_compare()` lines scenarios up on their own calendar years. It gave
+  every scenario the years of the first. **Results change** when start dates
+  differ: a scenario starting at 80% in 2026 was shown at 80% in 2024. Years
+  a scenario does not cover are `NA`. Projections with and without a `date`
+  cannot be mixed, and two scenarios with the same name are an error; the
+  first used to be dropped and a terminal value of 0 returned.
+
 ## Documentation
 
 * README: removed the link to the technical working paper, which was

@@ -8,7 +8,8 @@ dk_compare(..., metric = "debt")
 }
 \arguments{
 \item{...}{Named \code{dk_projection} objects to compare. Names are used as
-scenario labels.}
+scenario labels and must be unique. Projections made with a \code{date} are
+aligned on calendar years, so give a \code{date} to all of them or to none.}
 
 \item{metric}{Character. The metric to compare. Currently only \code{"debt"}
 is supported. Default \code{"debt"}.}
@@ -17,8 +18,10 @@ is supported. Default \code{"debt"}.}
 An S3 object of class \code{dk_comparison} containing:
 \describe{
 \item{paths}{A \code{data.frame} with a \code{year} column and one column per
-scenario, giving the debt-to-GDP path.}
-\item{terminal}{Named numeric vector of terminal debt-to-GDP ratios.}
+scenario, giving the debt-to-GDP path. \code{NA} in years that a scenario
+does not cover.}
+\item{terminal}{Named numeric vector of debt-to-GDP ratios in the last
+year of each scenario.}
 }
 }
 \description{
