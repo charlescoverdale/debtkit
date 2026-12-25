@@ -123,7 +123,20 @@ decompositions, r minus g, S2 and the stress test paths were correct.
   which was decomposed backwards: a rise in debt of 24 points was reported
   as a fall of 24.
 
+* `dk_estimate_shocks()` help asks for growth on the same basis as the
+  interest rate, nominal or real. It asked for real growth even with a
+  nominal rate.
+
 ## Documentation
+
+* README: the data sources give nominal GDP, not real growth, to go with a
+  nominal interest rate. With a 3% rate, 1% real growth and 2% inflation,
+  real growth puts debt of 90% of GDP at 109.5% after 10 years, against
+  89.8% with nominal growth. The worked example used a function that does
+  not exist and now uses `readimf`. The US row gives the series needed for
+  a primary balance. Only projections and decompositions have a `summary()`
+  method. The European Commission reference is the 2012 report that the
+  package follows.
 
 * README: removed the link to the technical working paper, which was
   withdrawn from charlescoverdale.github.io on 5 December 2026 and now

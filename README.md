@@ -232,38 +232,44 @@ str(d)
 
 ### Option 3: Pull data from a source
 
-Here is a complete example using OECD data for any of 38 member countries:
+Here is a complete example using the IMF World Economic Outlook, which covers more than 190 countries:
 
 ```r
 # 1. Install the data package (one time)
-install.packages("readoecd")
+install.packages("readimf")
 
 # 2. Download fiscal data for France
-library(readoecd)
-debt <- oecd_series("GGDEBT", "FRA")          # General government debt (% of GDP)
-growth <- oecd_series("NGDP_RPCH", "FRA")      # Real GDP growth (%)
-balance <- oecd_series("GGXONLB_NGDP", "FRA")  # Primary balance (% of GDP)
+library(readimf)
+weo <- imf_weo(c("GGXWDG_NGDP",    # General government gross debt (% of GDP)
+                 "NGDP",           # GDP in current prices, national currency
+                 "GGXONLB_NGDP"),  # Primary balance (% of GDP)
+               country = "FRA", start = 2023, end = 2024)
+get <- function(code) weo$value[weo$indicator == code]
 
-# 3. Convert from percent to decimal and feed into debtkit
+# 3. Convert to decimals and feed into debtkit
 library(debtkit)
 dk_project(
-  debt = tail(debt$value, 1) / 100,
-  interest_rate = 0.03,                         # Use latest effective rate estimate
-  gdp_growth = tail(growth$value, 1) / 100,
-  primary_balance = tail(balance$value, 1) / 100,
+  debt = get("GGXWDG_NGDP")[2] / 100,
+  interest_rate = 0.03,                          # Your estimate of the effective nominal rate
+  gdp_growth = get("NGDP")[2] / get("NGDP")[1] - 1,  # Nominal GDP growth
+  primary_balance = get("GGXONLB_NGDP")[2] / 100,
   horizon = 10
 )
 ```
 
 ### Where to find fiscal data
 
+Use nominal GDP growth with a nominal interest rate. Real growth leaves out inflation and makes debt look worse: with debt of 90% of GDP, a 3% interest rate, 1% real growth, 2% inflation and a balanced primary budget, debt after 10 years is 89.8% of GDP with nominal growth and 109.5% with real growth. The sources below give the level of nominal GDP; its yearly change is the growth rate.
+
 | Source | Coverage | Series you need | How to get into R |
 |--------|----------|----------------|-------------------|
-| OECD | 38 countries | GGDEBT, NGDP_RPCH, GGXONLB_NGDP | [readoecd](https://cran.r-project.org/package=readoecd) |
-| IMF WEO | 190+ countries | GGXWDG_NGDP, NGDP_RPCH, GGXONLB_NGDP | Download CSV from imf.org |
-| FRED (US) | United States | GFDEGDQ188S, GDPC1, FYFSGDA188S | [fred](https://cran.r-project.org/package=fred) |
-| Eurostat | EU members | gov_10dd_edpt1, nama_10_gdp | eurostat package |
-| World Bank | 200+ countries | GC.DOD.TOTL.GD.ZS, NY.GDP.MKTP.KD.ZG | WDI package |
+| IMF WEO | 190+ countries | GGXWDG_NGDP, NGDP, GGXONLB_NGDP | [readimf](https://cran.r-project.org/package=readimf) |
+| OECD Economic Outlook | 38 members and others | GGFLQ, GDP, NLGXQ | Download from data-explorer.oecd.org |
+| FRED (US) | United States | GFDEGDQ188S, GDPA, FYFSGDA188S plus FYOIGDA188S (see below) | [fred](https://cran.r-project.org/package=fred) |
+| Eurostat | EU members | gov_10dd_edpt1, nama_10_gdp (current prices) | eurostat package |
+| World Bank | 200+ countries | GC.DOD.TOTL.GD.ZS, NY.GDP.MKTP.CN | WDI package |
+
+FYFSGDA188S is the overall US federal balance, which includes interest. Add interest payments (FYOIGDA188S) to get the primary balance.
 
 
 ## Functions
@@ -283,7 +289,7 @@ dk_project(
 | `dk_compare()` | Side-by-side comparison of multiple projection scenarios |
 | `dk_sample_data()` | Built-in sample fiscal datasets |
 
-All objects returned by `dk_project()`, `dk_decompose()`, `dk_fan_chart()`, `dk_stress_test()`, `dk_bohn_test()`, and `dk_compare()` have `print()`, `summary()`, and `plot()` methods.
+All objects returned by `dk_project()`, `dk_decompose()`, `dk_fan_chart()`, `dk_stress_test()`, `dk_bohn_test()`, `dk_compare()`, and `dk_gfn()` have `print()` and `plot()` methods. Projections and decompositions also have a `summary()` method.
 
 
 ## Academic references
