@@ -72,6 +72,26 @@ decompositions, r minus g, S2 and the stress test paths were correct.
   cannot be mixed, and two scenarios with the same name are an error; the
   first used to be dropped and a terminal value of 0 returned.
 
+* `dk_fan_chart()` lets shocks persist as the estimated VAR says they do.
+  `dk_estimate_shocks()` with `method = "var"` or `"bootstrap"` measures how
+  far a shock carries over to the next year, and the fan chart ignored it and
+  drew each year afresh. **Results change**: bands are wider when shocks
+  persist. For simulated data with persistence of 0.6 to 0.85, the 10 to 90%
+  band after 10 years was 84 to 96% of GDP and is now 76 to 107%. For the
+  built-in sample data, as in the README, the probability of debt above 120%
+  of GDP goes from 13.7% to 16.4% (200,000 simulations). This follows
+  Celasun, Debrun and Ostry (2006). Bands are the
+  same as before for a VAR without persistence, `method = "normal"` and
+  `shock_vcov`. A VAR whose shocks grow over time gives a warning.
+
+* `dk_fan_chart()` accepts a shock with zero variance in `shock_vcov`, and
+  says what is wrong with an invalid matrix, such as one that is not
+  symmetric.
+
+* `dk_estimate_shocks()` stops with an explanation when a VAR has too few
+  years (it needs 6) or a constant series. Five years gave infinite
+  variances. `years`, which was unused, now puts the series in date order.
+
 ## Documentation
 
 * README: removed the link to the technical working paper, which was

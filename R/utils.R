@@ -46,6 +46,14 @@ recycle_input <- function(x, n, name) {
   x
 }
 
+# Order that puts observations labelled by `years` oldest first
+order_years <- function(years) {
+  if (anyDuplicated(years) > 0) {
+    cli_abort("{.arg years} must not contain duplicates.")
+  }
+  order(years)
+}
+
 # Format a ratio as percentage string
 fmt_pct <- function(x, digits = 1) {
   paste0(round(x * 100, digits), "%")

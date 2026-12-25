@@ -7,12 +7,18 @@
 #'
 #' For `method = "var"`, a VAR(1) is estimated equation-by-equation via OLS
 #' on the lagged system. The residual variance-covariance matrix captures the
-#' joint shock distribution. For `method = "bootstrap"`, the same VAR(1) is
-#' estimated and residuals are stored for block resampling. For
-#' `method = "normal"`, the sample means and covariance of the raw series are
-#' used directly.
+#' joint shock distribution, and the coefficients say how far a shock carries
+#' over to the next year; [dk_fan_chart()] uses both. For
+#' `method = "bootstrap"`, the same VAR(1) is estimated and [dk_fan_chart()]
+#' draws whole years of residuals with replacement. For `method = "normal"`,
+#' the sample means and covariance of the raw series are used directly, and
+#' shocks do not carry over.
 #'
-#' @param gdp_growth Numeric vector of historical real GDP growth rates.
+#' The VAR needs at least 6 years of data and series that all vary; `"normal"`
+#' needs 5 years.
+#'
+#' @param gdp_growth Numeric vector of historical GDP growth rates: nominal if
+#'   `interest_rate` is nominal, real if it is real.
 #' @param interest_rate Numeric vector of historical nominal (or real)
 #'   interest rates.
 #' @param primary_balance Numeric vector of historical primary
@@ -20,6 +26,8 @@
 #' @param method Character; one of `"var"` (default), `"bootstrap"`, or
 #'   `"normal"`.
 #' @param years Optional numeric vector of year labels (same length as data).
+#'   If given, the series are put in date order before estimation; otherwise
+#'   they must already run from oldest to newest.
 #'
 #' @return An S3 object of class `dk_shocks` with components:
 #' \describe{
@@ -29,8 +37,8 @@
 #'   \item{method}{The estimation method used.}
 #'   \item{residuals}{Matrix of residuals (for `"var"` and `"bootstrap"`) or
 #'     `NULL` (for `"normal"`).}
-#'   \item{var_coefficients}{VAR(1) coefficient matrix (for `"var"`) or
-#'     `NULL`.}
+#'   \item{var_coefficients}{VAR(1) coefficient matrix (for `"var"` and
+#'     `"bootstrap"`), rows are equations, or `NULL` (for `"normal"`).}
 #'   \item{n_obs}{Number of observations used.}
 #' }
 #'
@@ -75,6 +83,7 @@ dk_estimate_shocks <- function(gdp_growth,
   # Stack data into matrix: n x 3
   Y <- cbind(gdp_growth, interest_rate, primary_balance)
   colnames(Y) <- var_names
+  if (!is.null(years)) Y <- Y[order_years(years), , drop = FALSE]
 
   if (method == "normal") {
     means <- colMeans(Y)
@@ -105,6 +114,19 @@ dk_estimate_shocks <- function(gdp_growth,
 
   # Design matrix: [1, Y_lag]  (n_eff x 4)
   X <- cbind(intercept = 1, Y_lag)
+
+  if (n_eff <= ncol(X)) {
+    cli_abort(c(
+      "{.code method = \"{method}\"} needs at least {ncol(X) + 2} years of data, not {n}.",
+      "i" = "Use a longer history or {.code method = \"normal\"}."
+    ))
+  }
+  if (qr(X)$rank < ncol(X)) {
+    cli_abort(c(
+      "A VAR cannot be estimated: one of the series is constant, or is a combination of the others.",
+      "i" = "Use {.code method = \"normal\"}, which allows a constant series."
+    ))
+  }
 
   # OLS: beta = (X'X)^{-1} X'Y_dep
   XtX_inv <- solve(crossprod(X))

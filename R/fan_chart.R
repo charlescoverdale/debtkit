@@ -1,10 +1,25 @@
 #' Stochastic Debt Fan Chart
 #'
 #' Projects debt-to-GDP paths via Monte Carlo simulation using the standard
-#' debt dynamics equation. At each step, correlated shocks to growth, the
-#' interest rate, and the primary balance are drawn from a multivariate
-#' normal distribution and added to the baseline paths. The result is a fan
-#' chart showing the distribution of projected debt paths.
+#' debt dynamics equation. In each year, correlated shocks to growth, the
+#' interest rate, and the primary balance are drawn and added to the baseline
+#' paths. The result is a fan chart showing the distribution of projected debt
+#' paths.
+#'
+#' @section Persistence of shocks:
+#' With shocks from [dk_estimate_shocks()] by `method = "var"` or
+#' `"bootstrap"`, shocks persist as the estimated VAR(1) says they do: the
+#' deviation from the baseline in year t is
+#' \deqn{u_t = A u_{t-1} + e_t, \quad u_0 = 0}{u(t) = A u(t-1) + e(t), u(0) = 0}
+#' where `A` is `var_coefficients` and `e` is a new draw, from a multivariate
+#' normal distribution or, for `"bootstrap"`, from the residuals. This follows
+#' Celasun, Debrun and Ostry (2006), who draw from the residual covariance
+#' matrix and let the VAR generate the paths. They differ in centring the paths
+#' on the VAR's own forecast, not on a baseline you supply, and in taking the
+#' primary balance from an estimated fiscal reaction function.
+#'
+#' With `method = "normal"` or `shock_vcov`, the draws are independent from
+#' one year to the next and shocks do not persist.
 #'
 #' @param debt Numeric scalar; initial debt-to-GDP ratio.
 #' @param interest_rate Numeric scalar or vector of length `horizon`;
@@ -17,7 +32,7 @@
 #'   the shock distribution, or `NULL`.
 #' @param shock_vcov Optional 3x3 variance-covariance matrix (alternative to
 #'   `shocks`). Rows/columns ordered: growth, interest_rate, primary_balance.
-#'   Ignored if `shocks` is provided.
+#'   A zero variance switches a shock off. Ignored if `shocks` is provided.
 #' @param n_sim Integer; number of Monte Carlo simulations (default 1000).
 #' @param horizon Integer; projection horizon in years (default 5).
 #' @param confidence Numeric vector of quantile levels for fan bands
@@ -46,6 +61,11 @@
 #'   \item{prob_above}{Named list with the probability of debt exceeding
 #'     60 percent, 90 percent, and 120 percent of GDP at the terminal year.}
 #' }
+#'
+#' @references
+#' Celasun, O., Debrun, X. and Ostry, J.D. (2006). "Primary Surplus Behavior
+#'   and Risks to Fiscal Sustainability in Emerging Market Countries: A
+#'   'Fan-Chart' Approach." \emph{IMF Staff Papers}, 53(3), 401--425.
 #'
 #' @examples
 #' set.seed(1)
@@ -98,6 +118,7 @@ dk_fan_chart <- function(debt,
   }
 
   # ---- Resolve shock vcov ----
+  var_coef   <- NULL
   has_shocks <- !is.null(shocks)
   has_vcov   <- !is.null(shock_vcov)
 
@@ -106,6 +127,16 @@ dk_fan_chart <- function(debt,
       cli_abort("{.arg shocks} must be a {.cls dk_shocks} object.")
     }
     vcov_mat <- shocks$vcov
+    var_coef <- shocks$var_coefficients
+    if (!is.null(var_coef)) {
+      root <- max(Mod(eigen(var_coef, only.values = TRUE)$values))
+      if (root >= 1) {
+        cli_warn(c(
+          "The estimated VAR is not stationary (largest root {round(root, 2)}), so shocks grow over time.",
+          "i" = "The bands widen without limit. A longer history or {.code method = \"normal\"} may be more sensible."
+        ))
+      }
+    }
   } else if (has_vcov) {
     if (!is.matrix(shock_vcov) || !all(dim(shock_vcov) == c(3, 3))) {
       cli_abort("{.arg shock_vcov} must be a 3x3 matrix.")
@@ -131,8 +162,7 @@ dk_fan_chart <- function(debt,
     shock_draws <- shocks$residuals[idx, , drop = FALSE]
     dim(shock_draws) <- c(n_sim, horizon, 3)
   } else if (!is.null(vcov_mat)) {
-    # Cholesky decomposition: vcov = L %*% t(L)
-    L <- t(chol(vcov_mat))  # lower triangular
+    L <- shock_factor(vcov_mat)  # vcov = L %*% t(L)
     # Draw standard normal: (n_sim * horizon) x 3
     Z <- matrix(stats::rnorm(n_sim * horizon * 3), nrow = n_sim * horizon, ncol = 3)
     # Transform to correlated shocks
@@ -153,15 +183,15 @@ dk_fan_chart <- function(debt,
   # ---- Simulate ----
   sim_mat <- matrix(NA_real_, nrow = n_sim, ncol = horizon + 1)
   sim_mat[, 1] <- debt
+  dev <- matrix(0, nrow = n_sim, ncol = 3)  # deviations from the baseline
 
   for (t in seq_len(horizon)) {
-    g_shock  <- shock_draws[, t, 1]
-    r_shock  <- shock_draws[, t, 2]
-    pb_shock <- shock_draws[, t, 3]
+    carried <- if (is.null(var_coef)) 0 else dev %*% t(var_coef)
+    dev <- carried + matrix(shock_draws[, t, ], ncol = 3)
 
-    g_t  <- g_path[t]  + g_shock
-    r_t  <- r_path[t]  + r_shock
-    pb_t <- pb_path[t] + pb_shock
+    g_t  <- g_path[t]  + dev[, 1]
+    r_t  <- r_path[t]  + dev[, 2]
+    pb_t <- pb_path[t] + dev[, 3]
 
     sim_mat[, t + 1] <- sim_mat[, t] * (1 + r_t) / (1 + g_t) - pb_t
   }
@@ -194,6 +224,23 @@ dk_fan_chart <- function(debt,
     ),
     class = "dk_fan"
   )
+}
+
+
+# Factor L with vcov = L %*% t(L). chol() needs every shock to vary, so a
+# covariance matrix with a shock switched off goes through its eigenvalues.
+shock_factor <- function(vcov) {
+  if (!all(is.finite(vcov)) || !isSymmetric(unname(vcov))) {
+    cli_abort("The shock covariance matrix must be symmetric, with no missing or infinite values.")
+  }
+  L <- tryCatch(t(chol(vcov)), error = function(e) NULL)
+  if (!is.null(L)) return(L)
+
+  ev <- eigen(vcov, symmetric = TRUE)
+  if (min(ev$values) < -1e-8 * max(abs(ev$values))) {
+    cli_abort("The shock covariance matrix is not valid: it has a negative eigenvalue.")
+  }
+  ev$vectors %*% diag(sqrt(pmax(ev$values, 0)))
 }
 
 

@@ -13,7 +13,8 @@ dk_estimate_shocks(
 )
 }
 \arguments{
-\item{gdp_growth}{Numeric vector of historical real GDP growth rates.}
+\item{gdp_growth}{Numeric vector of historical GDP growth rates: nominal if
+\code{interest_rate} is nominal, real if it is real.}
 
 \item{interest_rate}{Numeric vector of historical nominal (or real)
 interest rates.}
@@ -24,7 +25,9 @@ balance-to-GDP ratios.}
 \item{method}{Character; one of \code{"var"} (default), \code{"bootstrap"}, or
 \code{"normal"}.}
 
-\item{years}{Optional numeric vector of year labels (same length as data).}
+\item{years}{Optional numeric vector of year labels (same length as data).
+If given, the series are put in date order before estimation; otherwise
+they must already run from oldest to newest.}
 }
 \value{
 An S3 object of class \code{dk_shocks} with components:
@@ -35,8 +38,8 @@ An S3 object of class \code{dk_shocks} with components:
 \item{method}{The estimation method used.}
 \item{residuals}{Matrix of residuals (for \code{"var"} and \code{"bootstrap"}) or
 \code{NULL} (for \code{"normal"}).}
-\item{var_coefficients}{VAR(1) coefficient matrix (for \code{"var"}) or
-\code{NULL}.}
+\item{var_coefficients}{VAR(1) coefficient matrix (for \code{"var"} and
+\code{"bootstrap"}), rows are equations, or \code{NULL} (for \code{"normal"}).}
 \item{n_obs}{Number of observations used.}
 }
 }
@@ -49,10 +52,15 @@ bootstrap, and a simple multivariate normal fit.
 \details{
 For \code{method = "var"}, a VAR(1) is estimated equation-by-equation via OLS
 on the lagged system. The residual variance-covariance matrix captures the
-joint shock distribution. For \code{method = "bootstrap"}, the same VAR(1) is
-estimated and residuals are stored for block resampling. For
-\code{method = "normal"}, the sample means and covariance of the raw series are
-used directly.
+joint shock distribution, and the coefficients say how far a shock carries
+over to the next year; \code{\link[=dk_fan_chart]{dk_fan_chart()}} uses both. For
+\code{method = "bootstrap"}, the same VAR(1) is estimated and \code{\link[=dk_fan_chart]{dk_fan_chart()}}
+draws whole years of residuals with replacement. For \code{method = "normal"},
+the sample means and covariance of the raw series are used directly, and
+shocks do not carry over.
+
+The VAR needs at least 6 years of data and series that all vary; \code{"normal"}
+needs 5 years.
 }
 \examples{
 set.seed(1)

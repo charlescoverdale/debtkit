@@ -34,7 +34,7 @@ the shock distribution, or \code{NULL}.}
 
 \item{shock_vcov}{Optional 3x3 variance-covariance matrix (alternative to
 \code{shocks}). Rows/columns ordered: growth, interest_rate, primary_balance.
-Ignored if \code{shocks} is provided.}
+A zero variance switches a shock off. Ignored if \code{shocks} is provided.}
 
 \item{n_sim}{Integer; number of Monte Carlo simulations (default 1000).}
 
@@ -62,11 +62,28 @@ deterministic baseline debt path.}
 }
 \description{
 Projects debt-to-GDP paths via Monte Carlo simulation using the standard
-debt dynamics equation. At each step, correlated shocks to growth, the
-interest rate, and the primary balance are drawn from a multivariate
-normal distribution and added to the baseline paths. The result is a fan
-chart showing the distribution of projected debt paths.
+debt dynamics equation. In each year, correlated shocks to growth, the
+interest rate, and the primary balance are drawn and added to the baseline
+paths. The result is a fan chart showing the distribution of projected debt
+paths.
 }
+\section{Persistence of shocks}{
+
+With shocks from \code{\link[=dk_estimate_shocks]{dk_estimate_shocks()}} by \code{method = "var"} or
+\code{"bootstrap"}, shocks persist as the estimated VAR(1) says they do: the
+deviation from the baseline in year t is
+\deqn{u_t = A u_{t-1} + e_t, \quad u_0 = 0}{u(t) = A u(t-1) + e(t), u(0) = 0}
+where \code{A} is \code{var_coefficients} and \code{e} is a new draw, from a multivariate
+normal distribution or, for \code{"bootstrap"}, from the residuals. This follows
+Celasun, Debrun and Ostry (2006), who draw from the residual covariance
+matrix and let the VAR generate the paths. They differ in centring the paths
+on the VAR's own forecast, not on a baseline you supply, and in taking the
+primary balance from an estimated fiscal reaction function.
+
+With \code{method = "normal"} or \code{shock_vcov}, the draws are independent from
+one year to the next and shocks do not persist.
+}
+
 \section{Random number generation}{
 
 Passing \code{seed} calls \code{\link[=set.seed]{set.seed()}} and does not restore the previous state,
@@ -97,4 +114,9 @@ fan <- dk_fan_chart(
 )
 print(fan)
 
+}
+\references{
+Celasun, O., Debrun, X. and Ostry, J.D. (2006). "Primary Surplus Behavior
+and Risks to Fiscal Sustainability in Emerging Market Countries: A
+'Fan-Chart' Approach." \emph{IMF Staff Papers}, 53(3), 401--425.
 }

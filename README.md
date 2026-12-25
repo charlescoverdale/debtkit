@@ -89,7 +89,7 @@ plot(decomp)  # Stacked bar chart of contributions
 
 ### How wide is the range of possible outcomes?
 
-Estimate the joint distribution of macro shocks from historical data, then simulate 1,000 debt paths. The fan chart shows the 10th to 90th percentile bands.
+Estimate the joint distribution of macro shocks from historical data, and how far a shock carries over to the next year, then simulate 1,000 debt paths. The fan chart shows the 10th to 90th percentile bands.
 
 ```r
 d <- dk_sample_data()
@@ -103,11 +103,11 @@ fan
 #> * Horizon: 10 years
 #> * Initial debt: 90% of GDP
 #> * Baseline terminal debt: 104.7% of GDP
-#> * Median terminal debt: 105.5% of GDP
+#> * Median terminal debt: 105.1% of GDP
 #> * Probability debt exceeds thresholds at horizon:
-#>     60% of GDP: 100%
-#>     90% of GDP: 86.6%
-#>     120% of GDP: 15%
+#>     60% of GDP: 99.9%
+#>     90% of GDP: 82.3%
+#>     120% of GDP: 19.1%
 
 plot(fan)  # Fan chart with percentile bands
 ```
