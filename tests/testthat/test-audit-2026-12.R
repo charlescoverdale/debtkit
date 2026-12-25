@@ -405,3 +405,12 @@ test_that("a stress is a stress whichever sign it is given", {
   expect_equal(f(.01)[["primary_balance"]], path(rep(.03, 5), c(0, 0, .01, .01, .01)))
 })
 
+test_that("a projection prints the stabilising balance for a stated debt level", {
+  p <- dk_project(.5, .06, .02, -.06, horizon = 10)
+  out <- cli::cli_fmt(print(p))
+  now <- (.06 - .02) / 1.02 * .5
+  end <- (.06 - .02) / 1.02 * p$debt_path[11]
+  expect_true(any(grepl(sprintf("at initial debt: %.0f%%", 100 * now), out)))
+  expect_true(any(grepl(sprintf("at terminal debt: %.1f%%", 100 * end), out)))
+})
+

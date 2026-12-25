@@ -113,6 +113,11 @@ decompositions, r minus g, S2 and the stress test paths were correct.
   growth, and terminal debt was 87.6% of GDP against a baseline of 89.4%.
   It is now 91.2%, the same as for -0.01.
 
+* `print()` for a projection gives the debt-stabilising primary balance at
+  initial debt and at terminal debt, and labels both. It printed only the
+  second, unlabelled: for debt going from 50 to 145% of GDP it showed 5.7%,
+  where holding debt at its current level takes 2.0%.
+
 ## Documentation
 
 * README: removed the link to the technical working paper, which was
