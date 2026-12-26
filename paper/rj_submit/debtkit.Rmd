@@ -100,15 +100,15 @@ responds positively to the lagged debt ratio: a government running
 a higher debt must, on average, run a higher primary surplus. The
 statistical test is a regression $pb_t = \alpha + \beta d_{t-1} +
 \gamma' X_t + \varepsilon_t$, where the null of unsustainability is
-$\beta \leq 0$. @mendoza2008international extend the test to a
-cross-country panel and document a positive $\beta$ in most
-advanced economies.
+$\beta \leq 0$. @mendoza2008international extend the test to
+a panel of emerging and advanced economies. They find a positive response
+in both groups, but not where debt is high.
 
 **Stochastic fan charts.** Deterministic projections are a useful
 central case, but the policy question is typically about risk:
 what is the chance that debt exceeds some threshold over a
-five-to-ten-year horizon? @celasun2006primary introduced the
-stochastic debt fan chart, which simulates thousands of debt paths
+five-to-ten-year horizon? @celasun2006primary proposed a
+fan-chart approach, which simulates thousands of debt paths
 under an estimated joint distribution of macroeconomic shocks, and
 reports debt-at-risk quantiles. The IMF DSA template and the
 European Commission Fiscal Sustainability Report both include a
@@ -258,9 +258,9 @@ $pb_t = \alpha + \beta d_{t-1} + \varepsilon_t$ with optional
 Newey-West HAC standard errors. Figure \@ref(fig:bohn) shows the
 raw scatter plus the OLS fit for the US 2004 to 2023 sample. The
 estimated slope is positive but small and statistically imprecise
-on this short sample, consistent with the post-2008 breakdown of
-the pre-crisis fiscal-reaction relationship documented in
-@ghosh2013fiscal.
+on this short sample, which fits
+the "fiscal fatigue" that @ghosh2013fiscal find in advanced economies as
+debt rises, in data that end in 2007.
 
 ```{r bohn, fig.cap = "Bohn (1998) fiscal reaction function, US 2004 to 2023. Points are annual observations, coloured by year (blue 2004, red 2023). Red line: OLS fit with Newey-West standard errors. Dashed line at zero primary balance. The positive slope is consistent with a sustainable fiscal reaction function, but the 2004 to 2023 sample includes two large unprecedented shocks (the 2008 crisis and the 2020 pandemic) that widen the confidence interval around the slope estimate.", fig.alt = "A scatter plot with lagged debt-to-GDP on the horizontal axis and the primary balance on the vertical axis, for US annual observations from 2004 to 2023. Points are coloured on a blue-to-red gradient by year. A red regression line slopes gently upward across the cloud, consistent with a positive but modest reaction coefficient. A horizontal dashed line marks zero primary balance, with most points sitting below it and two very low outliers corresponding to 2009 and 2020."}
 knitr::include_graphics("figures/fig5_bohn.pdf")
