@@ -5,10 +5,10 @@
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
 
-\bibitem[Blanchard(2022)]{blanchard2022fiscal}
+\bibitem[Blanchard(2023)]{blanchard2023fiscal}
 O.~Blanchard.
-\newblock Fiscal policy under low interest rates.
-\newblock 2022.
+\newblock \emph{Fiscal Policy under Low Interest Rates}.
+\newblock MIT Press, Cambridge, MA, 2023.
 
 \bibitem[Blanchard(1990)]{blanchard1990}
 O.~J. Blanchard.
@@ -32,7 +32,7 @@ O.~Celasun, X.~Debrun, and J.~D. Ostry.
 {European Commission}.
 \newblock Debt sustainability monitor 2024.
 \newblock European Economy Institutional Paper 306, European Commission, Directorate-General for Economic and Financial Affairs, 2025.
-\newblock Released March 2025; covers fiscal year 2024.
+\newblock Released March 2025.
 
 \bibitem[Ghosh et~al.(2013)Ghosh, Kim, Mendoza, Ostry, and Qureshi]{ghosh2013fiscal}
 A.~R. Ghosh, J.~I. Kim, E.~G. Mendoza, J.~D. Ostry, and M.~S. Qureshi.
