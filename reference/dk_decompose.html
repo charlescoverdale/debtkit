@@ -70,7 +70,9 @@ same length as <code>debt</code>.</p></dd>
 
 <dt id="arg-years">years<a class="anchor" aria-label="anchor" href="#arg-years"></a></dt>
 <dd><p>Optional integer vector of year labels. Must be the same
-length as <code>debt</code>. If <code>NULL</code> (default), years are numbered sequentially.</p></dd>
+length as <code>debt</code>, without duplicates. The data are put in date order
+first. If <code>NULL</code> (default), the data must run from oldest to newest, and
+years are numbered sequentially.</p></dd>
 
 </dl></div>
     <div class="section level2">

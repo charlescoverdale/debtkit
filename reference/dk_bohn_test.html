@@ -74,7 +74,7 @@ debt-to-GDP, and <code>Z</code> is a matrix of control variables.</p>
 <dt id="arg-controls">controls<a class="anchor" aria-label="anchor" href="#arg-controls"></a></dt>
 <dd><p>Optional data.frame of control variables (same number of
 rows as <code>primary_balance</code>). Each column enters the regression as a
-separate regressor.</p></dd>
+separate regressor. Rows with missing values are left out.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -92,8 +92,9 @@ term to detect fiscal fatigue (Ghosh et al. 2013).</p></dd>
 <dt id="arg-robust-se">robust_se<a class="anchor" aria-label="anchor" href="#arg-robust-se"></a></dt>
 <dd><p>Logical; if <code>TRUE</code>, compute Newey-West HAC standard errors
 using a Bartlett kernel with automatic bandwidth
-<code>floor(4*(n/100)^(2/9))</code>. This corrects for serial correlation in
-fiscal data. Default <code>FALSE</code>.</p></dd>
+<code>floor(4*(n/100)^(2/9))</code>, where <code>n</code> is the number of observations in the
+regression (the window, for <code>method = "rolling"</code>). This corrects for
+serial correlation in fiscal data. Default <code>FALSE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -109,7 +110,9 @@ rolling window).</p></dd>
 <dd><p>p-value for the test H0: rho = 0.</p></dd>
 
 <dt>sustainable</dt>
-<dd><p>Logical; <code>TRUE</code> if <code>rho &gt; 0</code> and <code>rho_pvalue &lt; 0.05</code>.</p></dd>
+<dd><p>Logical; <code>TRUE</code> if <code>rho &gt; 0</code> and <code>rho_pvalue &lt; 0.05</code>.
+For <code>method = "quadratic"</code>, <code>TRUE</code> if <code>response &gt; 0</code> and
+<code>response_pvalue &lt; 0.05</code>.</p></dd>
 
 <dt>model</dt>
 <dd><p>The <code>lm</code> object from the full-sample (OLS/quadratic) or
@@ -120,7 +123,11 @@ last-window (rolling) regression.</p></dd>
 
 <dt>rho_ts</dt>
 <dd><p>A data.frame with columns <code>index</code>, <code>rho</code>, <code>rho_lower</code>,
-<code>rho_upper</code> if <code>method = "rolling"</code>; <code>NULL</code> otherwise.</p></dd>
+<code>rho_upper</code> (95 percent interval, t distribution) if
+<code>method = "rolling"</code>; <code>NULL</code> otherwise.</p></dd>
+
+<dt>n_obs</dt>
+<dd><p>Number of observations used.</p></dd>
 
 <dt>robust_se</dt>
 <dd><p>Logical; whether HAC standard errors were used.</p></dd>
@@ -135,8 +142,16 @@ last-window (rolling) regression.</p></dd>
 <dd><p>p-value for <code>rho2</code> (quadratic only).</p></dd>
 
 <dt>turning_point</dt>
-<dd><p>Debt level where fiscal response peaks,
-<code>-rho/(2*rho2)</code> (quadratic only).</p></dd>
+<dd><p>Debt level where the fiscal response is zero,
+<code>-rho/(2*rho2)</code> (quadratic only). The primary balance peaks there if
+<code>rho2 &lt; 0</code>; at higher debt the response is negative.</p></dd>
+
+<dt>response, response_se, response_pvalue</dt>
+<dd><p>Fiscal response at
+<code>response_debt</code>, its standard error and p-value (quadratic only).</p></dd>
+
+<dt>response_debt</dt>
+<dd><p>The latest debt level (quadratic only).</p></dd>
 
 
 </dl></div>
@@ -145,6 +160,11 @@ last-window (rolling) regression.</p></dd>
     <p>A positive and statistically significant <code>rho</code> indicates that the
 government systematically raises the primary surplus in response to
 rising debt, satisfying a sufficient condition for debt sustainability.</p>
+<p>With <code>method = "quadratic"</code> the regression adds <code>rho2 * d(t-1)^2</code>, so the
+response depends on the level of debt: it is <code>rho + 2 * rho2 * d</code>, and <code>rho</code>
+alone is the response at zero debt. The verdict therefore tests the response
+at the latest debt level, the last value of <code>debt</code>, with a delta-method
+standard error.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

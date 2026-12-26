@@ -72,7 +72,8 @@
 <span><span class="co">#&gt; * Initial debt/GDP: 90%</span></span>
 <span><span class="co">#&gt; * Terminal debt/GDP: 88.7%</span></span>
 <span><span class="co">#&gt; * Change: -1.3 pp</span></span>
-<span><span class="co">#&gt; * Debt-stabilising primary balance: 0.9%</span></span></code></pre></div>
+<span><span class="co">#&gt; * Debt-stabilising primary balance at initial debt: 0.9%</span></span>
+<span><span class="co">#&gt; * Debt-stabilising primary balance at terminal debt: 0.9%</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="why-debt-sustainability-analysis">Why debt sustainability analysis?<a class="anchor" aria-label="anchor" href="#why-debt-sustainability-analysis"></a>
@@ -99,7 +100,8 @@
 <span><span class="co">#&gt; * Initial debt/GDP: 90%</span></span>
 <span><span class="co">#&gt; * Terminal debt/GDP: 88.7%</span></span>
 <span><span class="co">#&gt; * Change: -1.3 pp</span></span>
-<span><span class="co">#&gt; * Debt-stabilising primary balance: 0.9%</span></span>
+<span><span class="co">#&gt; * Debt-stabilising primary balance at initial debt: 0.9%</span></span>
+<span><span class="co">#&gt; * Debt-stabilising primary balance at terminal debt: 0.9%</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">proj</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -125,7 +127,7 @@
 <div class="section level3">
 <h3 id="how-wide-is-the-range-of-possible-outcomes">How wide is the range of possible outcomes?<a class="anchor" aria-label="anchor" href="#how-wide-is-the-range-of-possible-outcomes"></a>
 </h3>
-<p>Estimate the joint distribution of macro shocks from historical data, then simulate 1,000 debt paths. The fan chart shows the 10th to 90th percentile bands.</p>
+<p>Estimate the joint distribution of macro shocks from historical data, and how far a shock carries over to the next year, then simulate 1,000 debt paths. The fan chart shows the 10th to 90th percentile bands.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/dk_sample_data.html">dk_sample_data</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">shocks</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/dk_estimate_shocks.html">dk_estimate_shocks</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">gdp_growth</span>, <span class="va">d</span><span class="op">$</span><span class="va">interest_rate</span>, <span class="va">d</span><span class="op">$</span><span class="va">primary_balance</span><span class="op">)</span></span>
@@ -138,18 +140,18 @@
 <span><span class="co">#&gt; * Horizon: 10 years</span></span>
 <span><span class="co">#&gt; * Initial debt: 90% of GDP</span></span>
 <span><span class="co">#&gt; * Baseline terminal debt: 104.7% of GDP</span></span>
-<span><span class="co">#&gt; * Median terminal debt: 105.5% of GDP</span></span>
+<span><span class="co">#&gt; * Median terminal debt: 105.1% of GDP</span></span>
 <span><span class="co">#&gt; * Probability debt exceeds thresholds at horizon:</span></span>
-<span><span class="co">#&gt;     60% of GDP: 100%</span></span>
-<span><span class="co">#&gt;     90% of GDP: 86.6%</span></span>
-<span><span class="co">#&gt;     120% of GDP: 15%</span></span>
+<span><span class="co">#&gt;     60% of GDP: 99.9%</span></span>
+<span><span class="co">#&gt;     90% of GDP: 82.3%</span></span>
+<span><span class="co">#&gt;     120% of GDP: 19.1%</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fan</span><span class="op">)</span>  <span class="co"># Fan chart with percentile bands</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="what-if-things-go-wrong">What if things go wrong?<a class="anchor" aria-label="anchor" href="#what-if-things-go-wrong"></a>
 </h3>
-<p>Run six standardised IMF stress-test scenarios: growth shock, interest rate shock, exchange rate shock, primary balance shock, a combined shock, and contingent liabilities materialising.</p>
+<p>Run six stress-test scenarios based on the IMF’s: growth shock, interest rate shock, exchange rate shock, primary balance shock, a combined shock, and contingent liabilities materialising.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stress</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/dk_stress_test.html">dk_stress_test</a></span><span class="op">(</span>debt <span class="op">=</span> <span class="fl">0.90</span>, interest_rate <span class="op">=</span> <span class="fl">0.04</span>,</span>
 <span>                         gdp_growth <span class="op">=</span> <span class="fl">0.03</span>, primary_balance <span class="op">=</span> <span class="fl">0.01</span>,</span>
@@ -206,10 +208,10 @@
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; -- S1 Indicator --</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; * Required PB adjustment: 4.3 pp</span></span>
+<span><span class="co">#&gt; * Required PB adjustment: 5.3 pp</span></span>
 <span><span class="co">#&gt; * Required structural PB: 2.3%</span></span>
 <span><span class="co">#&gt; * Target debt/GDP: 60% in 20 years</span></span>
-<span><span class="co">#&gt;   Risk: MEDIUM</span></span>
+<span><span class="co">#&gt;   Risk: HIGH</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; -- S2 Indicator --</span></span>
@@ -280,30 +282,33 @@
 <div class="section level3">
 <h3 id="option-3-pull-data-from-a-source">Option 3: Pull data from a source<a class="anchor" aria-label="anchor" href="#option-3-pull-data-from-a-source"></a>
 </h3>
-<p>Here is a complete example using OECD data for any of 38 member countries:</p>
+<p>Here is a complete example using the IMF World Economic Outlook, which covers more than 190 countries:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 1. Install the data package (one time)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"readoecd"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"readimf"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 2. Download fiscal data for France</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/readoecd/" class="external-link">readoecd</a></span><span class="op">)</span></span>
-<span><span class="va">debt</span> <span class="op">&lt;-</span> <span class="fu">oecd_series</span><span class="op">(</span><span class="st">"GGDEBT"</span>, <span class="st">"FRA"</span><span class="op">)</span>          <span class="co"># General government debt (% of GDP)</span></span>
-<span><span class="va">growth</span> <span class="op">&lt;-</span> <span class="fu">oecd_series</span><span class="op">(</span><span class="st">"NGDP_RPCH"</span>, <span class="st">"FRA"</span><span class="op">)</span>      <span class="co"># Real GDP growth (%)</span></span>
-<span><span class="va">balance</span> <span class="op">&lt;-</span> <span class="fu">oecd_series</span><span class="op">(</span><span class="st">"GGXONLB_NGDP"</span>, <span class="st">"FRA"</span><span class="op">)</span>  <span class="co"># Primary balance (% of GDP)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/charlescoverdale/readimf" class="external-link">readimf</a></span><span class="op">)</span></span>
+<span><span class="va">weo</span> <span class="op">&lt;-</span> <span class="fu">imf_weo</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GGXWDG_NGDP"</span>,    <span class="co"># General government gross debt (% of GDP)</span></span>
+<span>                 <span class="st">"NGDP"</span>,           <span class="co"># GDP in current prices, national currency</span></span>
+<span>                 <span class="st">"GGXONLB_NGDP"</span><span class="op">)</span>,  <span class="co"># Primary balance (% of GDP)</span></span>
+<span>               country <span class="op">=</span> <span class="st">"FRA"</span>, start <span class="op">=</span> <span class="fl">2023</span>, end <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span>
+<span><span class="va">get</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">code</span><span class="op">)</span> <span class="va">weo</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">weo</span><span class="op">$</span><span class="va">indicator</span> <span class="op">==</span> <span class="va">code</span><span class="op">]</span></span>
 <span></span>
-<span><span class="co"># 3. Convert from percent to decimal and feed into debtkit</span></span>
+<span><span class="co"># 3. Convert to decimals and feed into debtkit</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/debtkit/">debtkit</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/dk_project.html">dk_project</a></span><span class="op">(</span></span>
-<span>  debt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">debt</span><span class="op">$</span><span class="va">value</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="fl">100</span>,</span>
-<span>  interest_rate <span class="op">=</span> <span class="fl">0.03</span>,                         <span class="co"># Use latest effective rate estimate</span></span>
-<span>  gdp_growth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">growth</span><span class="op">$</span><span class="va">value</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="fl">100</span>,</span>
-<span>  primary_balance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">balance</span><span class="op">$</span><span class="va">value</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="fl">100</span>,</span>
+<span>  debt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/get.html" class="external-link">get</a></span><span class="op">(</span><span class="st">"GGXWDG_NGDP"</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">/</span> <span class="fl">100</span>,</span>
+<span>  interest_rate <span class="op">=</span> <span class="fl">0.03</span>,                          <span class="co"># Your estimate of the effective nominal rate</span></span>
+<span>  gdp_growth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/get.html" class="external-link">get</a></span><span class="op">(</span><span class="st">"NGDP"</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/get.html" class="external-link">get</a></span><span class="op">(</span><span class="st">"NGDP"</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span>,  <span class="co"># Nominal GDP growth</span></span>
+<span>  primary_balance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/get.html" class="external-link">get</a></span><span class="op">(</span><span class="st">"GGXONLB_NGDP"</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">/</span> <span class="fl">100</span>,</span>
 <span>  horizon <span class="op">=</span> <span class="fl">10</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="where-to-find-fiscal-data">Where to find fiscal data<a class="anchor" aria-label="anchor" href="#where-to-find-fiscal-data"></a>
 </h3>
+<p>Use nominal GDP growth with a nominal interest rate. Real growth leaves out inflation and makes debt look worse: with debt of 90% of GDP, a 3% interest rate, 1% real growth, 2% inflation and a balanced primary budget, debt after 10 years is 89.8% of GDP with nominal growth and 109.5% with real growth. The sources below give the level of nominal GDP; its yearly change is the growth rate.</p>
 <table class="table">
 <colgroup>
 <col width="15%">
@@ -319,37 +324,38 @@
 </tr></thead>
 <tbody>
 <tr>
-<td>OECD</td>
-<td>38 countries</td>
-<td>GGDEBT, NGDP_RPCH, GGXONLB_NGDP</td>
-<td><a href="https://cran.r-project.org/package=readoecd" class="external-link">readoecd</a></td>
-</tr>
-<tr>
 <td>IMF WEO</td>
 <td>190+ countries</td>
-<td>GGXWDG_NGDP, NGDP_RPCH, GGXONLB_NGDP</td>
-<td>Download CSV from imf.org</td>
+<td>GGXWDG_NGDP, NGDP, GGXONLB_NGDP</td>
+<td><a href="https://cran.r-project.org/package=readimf" class="external-link">readimf</a></td>
+</tr>
+<tr>
+<td>OECD Economic Outlook</td>
+<td>38 members and others</td>
+<td>GGFLQ, GDP, NLGXQ</td>
+<td>Download from data-explorer.oecd.org</td>
 </tr>
 <tr>
 <td>FRED (US)</td>
 <td>United States</td>
-<td>GFDEGDQ188S, GDPC1, FYFSGDA188S</td>
+<td>GFDEGDQ188S, GDPA, FYFSGDA188S plus FYOIGDA188S (see below)</td>
 <td><a href="https://cran.r-project.org/package=fred" class="external-link">fred</a></td>
 </tr>
 <tr>
 <td>Eurostat</td>
 <td>EU members</td>
-<td>gov_10dd_edpt1, nama_10_gdp</td>
+<td>gov_10dd_edpt1, nama_10_gdp (current prices)</td>
 <td>eurostat package</td>
 </tr>
 <tr>
 <td>World Bank</td>
 <td>200+ countries</td>
-<td>GC.DOD.TOTL.GD.ZS, NY.GDP.MKTP.KD.ZG</td>
+<td>GC.DOD.TOTL.GD.ZS, NY.GDP.MKTP.CN</td>
 <td>WDI package</td>
 </tr>
 </tbody>
 </table>
+<p>FYFSGDA188S is the overall US federal balance, which includes interest. Add interest payments (FYOIGDA188S) to get the primary balance.</p>
 </div>
 </div>
 <div class="section level2">
@@ -391,7 +397,7 @@
 </tr>
 <tr>
 <td><code><a href="reference/dk_stress_test.html">dk_stress_test()</a></code></td>
-<td>Six IMF standardised stress tests (fixed or data-driven calibration)</td>
+<td>Six IMF-style stress tests (fixed or data-driven calibration)</td>
 </tr>
 <tr>
 <td><code><a href="reference/dk_heat_map.html">dk_heat_map()</a></code></td>
@@ -415,7 +421,7 @@
 </tr>
 </tbody>
 </table>
-<p>All objects returned by <code><a href="reference/dk_project.html">dk_project()</a></code>, <code><a href="reference/dk_decompose.html">dk_decompose()</a></code>, <code><a href="reference/dk_fan_chart.html">dk_fan_chart()</a></code>, <code><a href="reference/dk_stress_test.html">dk_stress_test()</a></code>, <code><a href="reference/dk_bohn_test.html">dk_bohn_test()</a></code>, and <code><a href="reference/dk_compare.html">dk_compare()</a></code> have <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods.</p>
+<p>All objects returned by <code><a href="reference/dk_project.html">dk_project()</a></code>, <code><a href="reference/dk_decompose.html">dk_decompose()</a></code>, <code><a href="reference/dk_fan_chart.html">dk_fan_chart()</a></code>, <code><a href="reference/dk_stress_test.html">dk_stress_test()</a></code>, <code><a href="reference/dk_bohn_test.html">dk_bohn_test()</a></code>, <code><a href="reference/dk_compare.html">dk_compare()</a></code>, and <code><a href="reference/dk_gfn.html">dk_gfn()</a></code> have <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods. Projections and decompositions also have a <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> method.</p>
 </div>
 <div class="section level2">
 <h2 id="academic-references">Academic references<a class="anchor" aria-label="anchor" href="#academic-references"></a>
@@ -428,7 +434,7 @@
 <li>Ghosh, A.R., Kim, J.I., Mendoza, E.G., Ostry, J.D. and Qureshi, M.S. (2013). “Fiscal Fatigue, Fiscal Space and Debt Sustainability in Advanced Economies.” <em>The Economic Journal</em>, 123(566), F4-F30.</li>
 <li>IMF (2013). <em>Staff Guidance Note for Public Debt Sustainability Analysis in Market-Access Countries</em>. IMF Policy Paper.</li>
 <li>IMF (2022). <em>Staff Guidance Note on the Sovereign Risk and Debt Sustainability Framework for Market Access Countries</em>. IMF Policy Paper.</li>
-<li>European Commission (2024). <em>Fiscal Sustainability Report</em>. Institutional Paper 291.</li>
+<li>European Commission (2012). <em>Fiscal Sustainability Report 2012</em>. European Economy 8/2012.</li>
 </ul>
 </div>
 <div class="section level2">

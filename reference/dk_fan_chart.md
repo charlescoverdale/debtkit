@@ -1,10 +1,10 @@
 # Stochastic Debt Fan Chart
 
 Projects debt-to-GDP paths via Monte Carlo simulation using the standard
-debt dynamics equation. At each step, correlated shocks to growth, the
-interest rate, and the primary balance are drawn from a multivariate
-normal distribution and added to the baseline paths. The result is a fan
-chart showing the distribution of projected debt paths.
+debt dynamics equation. In each year, correlated shocks to growth, the
+interest rate, and the primary balance are drawn and added to the
+baseline paths. The result is a fan chart showing the distribution of
+projected debt paths.
 
 ## Usage
 
@@ -53,8 +53,8 @@ dk_fan_chart(
 - shock_vcov:
 
   Optional 3x3 variance-covariance matrix (alternative to `shocks`).
-  Rows/columns ordered: growth, interest_rate, primary_balance. Ignored
-  if `shocks` is provided.
+  Rows/columns ordered: growth, interest_rate, primary_balance. A zero
+  variance switches a shock off. Ignored if `shocks` is provided.
 
 - n_sim:
 
@@ -105,6 +105,23 @@ An S3 object of class `dk_fan` with components:
   Named list with the probability of debt exceeding 60 percent, 90
   percent, and 120 percent of GDP at the terminal year.
 
+## Persistence of shocks
+
+With shocks from
+[`dk_estimate_shocks()`](https://charlescoverdale.github.io/debtkit/reference/dk_estimate_shocks.md)
+by `method = "var"` or `"bootstrap"`, shocks persist as the estimated
+VAR(1) says they do: the deviation from the baseline in year t is
+\$\$u_t = A u\_{t-1} + e_t, \quad u_0 = 0\$\$ where `A` is
+`var_coefficients` and `e` is a new draw, from a multivariate normal
+distribution or, for `"bootstrap"`, from the residuals. This follows
+Celasun, Debrun and Ostry (2006), who draw from the residual covariance
+matrix and let the VAR generate the paths. They differ in centring the
+paths on the VAR's own forecast, not on a baseline you supply, and in
+taking the primary balance from an estimated fiscal reaction function.
+
+With `method = "normal"` or `shock_vcov`, the draws are independent from
+one year to the next and shocks do not persist.
+
 ## Random number generation
 
 Passing `seed` calls [`set.seed()`](https://rdrr.io/r/base/Random.html)
@@ -114,6 +131,12 @@ implementation was removed at CRAN's request in 0.1.2 because it
 manipulated `.GlobalEnv`. If you need to continue a reproducible stream
 afterwards, call [`set.seed()`](https://rdrr.io/r/base/Random.html)
 again yourself, or omit `seed` and seed the surrounding script instead.
+
+## References
+
+Celasun, O., Debrun, X. and Ostry, J.D. (2006). "Primary Surplus
+Behavior and Risks to Fiscal Sustainability in Emerging Market
+Countries: A 'Fan-Chart' Approach." *IMF Staff Papers*, 53(3), 401–425.
 
 ## Examples
 
@@ -142,9 +165,9 @@ print(fan)
 #> • Horizon: 10 years
 #> • Initial debt: 90% of GDP
 #> • Baseline terminal debt: 120.1% of GDP
-#> • Median terminal debt: 120.3% of GDP
+#> • Median terminal debt: 120.5% of GDP
 #> • Probability debt exceeds thresholds at horizon:
 #>     60% of GDP: 100%
 #>     90% of GDP: 100%
-#>     120% of GDP: 51.6%
+#>     120% of GDP: 53.8%
 ```

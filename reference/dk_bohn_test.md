@@ -33,7 +33,7 @@ dk_bohn_test(
 
   Optional data.frame of control variables (same number of rows as
   `primary_balance`). Each column enters the regression as a separate
-  regressor.
+  regressor. Rows with missing values are left out.
 
 - method:
 
@@ -50,8 +50,10 @@ dk_bohn_test(
 - robust_se:
 
   Logical; if `TRUE`, compute Newey-West HAC standard errors using a
-  Bartlett kernel with automatic bandwidth `floor(4*(n/100)^(2/9))`.
-  This corrects for serial correlation in fiscal data. Default `FALSE`.
+  Bartlett kernel with automatic bandwidth `floor(4*(n/100)^(2/9))`,
+  where `n` is the number of observations in the regression (the window,
+  for `method = "rolling"`). This corrects for serial correlation in
+  fiscal data. Default `FALSE`.
 
 ## Value
 
@@ -72,7 +74,9 @@ An S3 object of class `dk_bohn` with components:
 
 - sustainable:
 
-  Logical; `TRUE` if `rho > 0` and `rho_pvalue < 0.05`.
+  Logical; `TRUE` if `rho > 0` and `rho_pvalue < 0.05`. For
+  `method = "quadratic"`, `TRUE` if `response > 0` and
+  `response_pvalue < 0.05`.
 
 - model:
 
@@ -85,8 +89,13 @@ An S3 object of class `dk_bohn` with components:
 
 - rho_ts:
 
-  A data.frame with columns `index`, `rho`, `rho_lower`, `rho_upper` if
-  `method = "rolling"`; `NULL` otherwise.
+  A data.frame with columns `index`, `rho`, `rho_lower`, `rho_upper` (95
+  percent interval, t distribution) if `method = "rolling"`; `NULL`
+  otherwise.
+
+- n_obs:
+
+  Number of observations used.
 
 - robust_se:
 
@@ -106,14 +115,30 @@ An S3 object of class `dk_bohn` with components:
 
 - turning_point:
 
-  Debt level where fiscal response peaks, `-rho/(2*rho2)` (quadratic
-  only).
+  Debt level where the fiscal response is zero, `-rho/(2*rho2)`
+  (quadratic only). The primary balance peaks there if `rho2 < 0`; at
+  higher debt the response is negative.
+
+- response, response_se, response_pvalue:
+
+  Fiscal response at `response_debt`, its standard error and p-value
+  (quadratic only).
+
+- response_debt:
+
+  The latest debt level (quadratic only).
 
 ## Details
 
 A positive and statistically significant `rho` indicates that the
 government systematically raises the primary surplus in response to
 rising debt, satisfying a sufficient condition for debt sustainability.
+
+With `method = "quadratic"` the regression adds `rho2 * d(t-1)^2`, so
+the response depends on the level of debt: it is `rho + 2 * rho2 * d`,
+and `rho` alone is the response at zero debt. The verdict therefore
+tests the response at the latest debt level, the last value of `debt`,
+with a delta-method standard error.
 
 ## References
 

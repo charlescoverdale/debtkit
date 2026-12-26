@@ -48,8 +48,8 @@ dk_heat_map(
 
   change_st_debt
 
-  :   Year-on-year change in the share of short-term debt (in percentage
-      points of GDP).
+  :   Year-on-year change in the share of short-term debt in total debt
+      (`0.01` for a rise of 1 percentage point).
 
 - country_type:
 
@@ -63,7 +63,7 @@ An S3 object of class `dk_heatmap` containing:
 - ratings:
 
   Named list of risk ratings (`"low"`, `"medium"`, or `"high"`) for each
-  indicator.
+  indicator, `NA` where there is no benchmark.
 
 - overall:
 
@@ -82,6 +82,24 @@ An S3 object of class `dk_heatmap` containing:
 
   The country type used.
 
+## Details
+
+The debt-profile benchmarks are the lower and upper early warning
+benchmarks in Tables 5a and 5b of the guidance note, in per cent of
+total debt:
+
+|                     |                    |                  |
+|---------------------|--------------------|------------------|
+| Indicator           | Advanced economies | Emerging markets |
+| `nonresident_share` | 30 and 45          | 15 and 45        |
+| `fx_share`          | none               | 20 and 60        |
+| `change_st_debt`    | 1 and 1.5          | 0.5 and 1        |
+
+The IMF sets no foreign-currency benchmark for advanced economies, so
+`fx_share` is reported but not rated for them. It also has none for
+`share_st_debt` or `bank_share`: those thresholds (10 and 15 per cent,
+and 15 and 25 per cent) are this package's own.
+
 ## References
 
 International Monetary Fund (2013). *Staff Guidance Note for Public Debt
@@ -97,7 +115,7 @@ Countries*. IMF Policy Paper.
 hm <- dk_heat_map(
   debt = 0.90,
   gross_financing_needs = 0.18,
-  debt_profile = list(fx_share = 0.30, share_st_debt = 0.15),
+  debt_profile = list(nonresident_share = 0.35, share_st_debt = 0.12),
   country_type = "ae"
 )
 hm
@@ -106,8 +124,8 @@ hm
 #> 
 #>   Debt / GDP                          90%    HIGH
 #>   Gross financing needs / GDP         18%    MEDIUM
-#>   Short-term debt share               15%    HIGH
-#>   Foreign currency share              30%    HIGH
+#>   Short-term debt share               12%    MEDIUM
+#>   Non-resident share                  35%    MEDIUM
 #> 
 #> ────────────────────────────────────────────────────────────────────────────────
 #>   Overall risk:                             HIGH

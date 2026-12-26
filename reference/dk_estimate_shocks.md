@@ -21,7 +21,8 @@ dk_estimate_shocks(
 
 - gdp_growth:
 
-  Numeric vector of historical real GDP growth rates.
+  Numeric vector of historical GDP growth rates: nominal if
+  `interest_rate` is nominal, real if it is real.
 
 - interest_rate:
 
@@ -37,7 +38,9 @@ dk_estimate_shocks(
 
 - years:
 
-  Optional numeric vector of year labels (same length as data).
+  Optional numeric vector of year labels (same length as data). If
+  given, the series are put in date order before estimation; otherwise
+  they must already run from oldest to newest.
 
 ## Value
 
@@ -63,7 +66,8 @@ An S3 object of class `dk_shocks` with components:
 
 - var_coefficients:
 
-  VAR(1) coefficient matrix (for `"var"`) or `NULL`.
+  VAR(1) coefficient matrix (for `"var"` and `"bootstrap"`), rows are
+  equations, or `NULL` (for `"normal"`).
 
 - n_obs:
 
@@ -73,10 +77,17 @@ An S3 object of class `dk_shocks` with components:
 
 For `method = "var"`, a VAR(1) is estimated equation-by-equation via OLS
 on the lagged system. The residual variance-covariance matrix captures
-the joint shock distribution. For `method = "bootstrap"`, the same
-VAR(1) is estimated and residuals are stored for block resampling. For
+the joint shock distribution, and the coefficients say how far a shock
+carries over to the next year;
+[`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md)
+uses both. For `method = "bootstrap"`, the same VAR(1) is estimated and
+[`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md)
+draws whole years of residuals with replacement. For
 `method = "normal"`, the sample means and covariance of the raw series
-are used directly.
+are used directly, and shocks do not carry over.
+
+The VAR needs at least 6 years of data and series that all vary;
+`"normal"` needs 5 years.
 
 ## Examples
 

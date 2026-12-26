@@ -62,7 +62,8 @@ bootstrap, and a simple multivariate normal fit.</p>
 
 
 <dl><dt id="arg-gdp-growth">gdp_growth<a class="anchor" aria-label="anchor" href="#arg-gdp-growth"></a></dt>
-<dd><p>Numeric vector of historical real GDP growth rates.</p></dd>
+<dd><p>Numeric vector of historical GDP growth rates: nominal if
+<code>interest_rate</code> is nominal, real if it is real.</p></dd>
 
 
 <dt id="arg-interest-rate">interest_rate<a class="anchor" aria-label="anchor" href="#arg-interest-rate"></a></dt>
@@ -81,7 +82,9 @@ balance-to-GDP ratios.</p></dd>
 
 
 <dt id="arg-years">years<a class="anchor" aria-label="anchor" href="#arg-years"></a></dt>
-<dd><p>Optional numeric vector of year labels (same length as data).</p></dd>
+<dd><p>Optional numeric vector of year labels (same length as data).
+If given, the series are put in date order before estimation; otherwise
+they must already run from oldest to newest.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -101,8 +104,8 @@ balance-to-GDP ratios.</p></dd>
 <code>NULL</code> (for <code>"normal"</code>).</p></dd>
 
 <dt>var_coefficients</dt>
-<dd><p>VAR(1) coefficient matrix (for <code>"var"</code>) or
-<code>NULL</code>.</p></dd>
+<dd><p>VAR(1) coefficient matrix (for <code>"var"</code> and
+<code>"bootstrap"</code>), rows are equations, or <code>NULL</code> (for <code>"normal"</code>).</p></dd>
 
 <dt>n_obs</dt>
 <dd><p>Number of observations used.</p></dd>
@@ -113,10 +116,14 @@ balance-to-GDP ratios.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>For <code>method = "var"</code>, a VAR(1) is estimated equation-by-equation via OLS
 on the lagged system. The residual variance-covariance matrix captures the
-joint shock distribution. For <code>method = "bootstrap"</code>, the same VAR(1) is
-estimated and residuals are stored for block resampling. For
-<code>method = "normal"</code>, the sample means and covariance of the raw series are
-used directly.</p>
+joint shock distribution, and the coefficients say how far a shock carries
+over to the next year; <code><a href="dk_fan_chart.html">dk_fan_chart()</a></code> uses both. For
+<code>method = "bootstrap"</code>, the same VAR(1) is estimated and <code><a href="dk_fan_chart.html">dk_fan_chart()</a></code>
+draws whole years of residuals with replacement. For <code>method = "normal"</code>,
+the sample means and covariance of the raw series are used directly, and
+shocks do not carry over.</p>
+<p>The VAR needs at least 6 years of data and series that all vary; <code>"normal"</code>
+needs 5 years.</p>
     </div>
 
     <div class="section level2">

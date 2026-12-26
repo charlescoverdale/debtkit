@@ -33,7 +33,9 @@ dk_decompose(debt, interest_rate, gdp_growth, primary_balance, years = NULL)
 - years:
 
   Optional integer vector of year labels. Must be the same length as
-  `debt`. If `NULL` (default), years are numbered sequentially.
+  `debt`, without duplicates. The data are put in date order first. If
+  `NULL` (default), the data must run from oldest to newest, and years
+  are numbered sequentially.
 
 ## Value
 

@@ -79,7 +79,8 @@ An S3 object of class `dk_sgap` containing:
 
 - required_pb:
 
-  The required structural primary balance implied by S1.
+  The structural primary balance needed to reach the target, after
+  paying for ageing costs.
 
 - current_pb:
 
@@ -94,13 +95,24 @@ An S3 object of class `dk_sgap` containing:
 **S1** measures the permanent adjustment in the structural primary
 balance needed to bring the debt-to-GDP ratio to `target_debt` in
 `target_year` years, taking into account projected increases in
-age-related expenditure.
+age-related expenditure. The adjustment is made in full in the first
+year. The Commission phases it in, which adds a cost of delay that is
+not included here.
 
 **S2** measures the permanent adjustment needed to stabilise the
 debt-to-GDP ratio over an infinite horizon, including the cost of future
-increases in age-related spending. That cost enters as the annuity value
-of their net present value, which for the permanent step increase
-assumed here equals `ageing_costs`.
+increases in age-related spending.
+
+**Ageing costs** enter both indicators as the average increase in
+spending over the period, weighted by the accumulated interest-growth
+factor (equations 4 and 8 in Annex 8.1 of the 2012 report). Both assume
+that spending rises by `ageing_costs` at once and stays there, so the
+average is `ageing_costs` itself. If the increase builds up in a
+straight line over `target_year` years, use about half of it for S1.
+
+**Risk ratings** use the thresholds in the 2012 report. S1 is low below
+0, medium from 0 to 3 and high above 3 percentage points of GDP. S2 is
+low below 2, medium from 2 to 6 and high above 6.
 
 ## References
 
@@ -128,10 +140,10 @@ dk_sustainability_gap(
 #> 
 #> ── S1 Indicator ──
 #> 
-#> • Required PB adjustment: 4.3 pp
+#> • Required PB adjustment: 5.3 pp
 #> • Required structural PB: 2.3%
 #> • Target debt/GDP: 60% in 20 years
-#>   Risk: MEDIUM
+#>   Risk: HIGH
 #> 
 #> 
 #> ── S2 Indicator ──

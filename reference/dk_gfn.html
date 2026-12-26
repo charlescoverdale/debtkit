@@ -48,7 +48,15 @@ maturing debt:</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">dk_gfn</span><span class="op">(</span><span class="va">debt</span>, <span class="va">interest_rate</span>, <span class="va">maturity_profile</span>, <span class="va">primary_balance</span>, horizon <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">dk_gfn</span><span class="op">(</span></span>
+<span>  <span class="va">debt</span>,</span>
+<span>  <span class="va">interest_rate</span>,</span>
+<span>  <span class="va">maturity_profile</span>,</span>
+<span>  <span class="va">primary_balance</span>,</span>
+<span>  horizon <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>  gdp_growth <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  average_maturity <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -68,7 +76,11 @@ nominal interest rate on government debt.</p></dd>
 <dd><p>Numeric vector or scalar. If a vector, gives the
 share of GDP maturing in each year of the horizon. If a scalar, interpreted
 as the average maturity in years; debt is assumed to mature uniformly at
-<code>debt / maturity_profile</code> per year.</p></dd>
+<code>debt / maturity_profile</code> per year. With <code>horizon = 1</code> a single value could
+mean either. A value below 1 and no larger than <code>debt</code> is then read as the
+share of GDP maturing, with a message; a value of 1 or more and larger than
+<code>debt</code> as an average maturity; anything else is an error. Use
+<code>average_maturity</code> to avoid the question.</p></dd>
 
 
 <dt id="arg-primary-balance">primary_balance<a class="anchor" aria-label="anchor" href="#arg-primary-balance"></a></dt>
@@ -78,6 +90,16 @@ balance as a share of GDP (positive = surplus).</p></dd>
 
 <dt id="arg-horizon">horizon<a class="anchor" aria-label="anchor" href="#arg-horizon"></a></dt>
 <dd><p>Integer scalar. Projection horizon in years. Default <code>5</code>.</p></dd>
+
+
+<dt id="arg-gdp-growth">gdp_growth<a class="anchor" aria-label="anchor" href="#arg-gdp-growth"></a></dt>
+<dd><p>Numeric scalar or vector of length <code>horizon</code>. Nominal GDP
+growth rate. If <code>NULL</code> (default), GDP is assumed not to grow.</p></dd>
+
+
+<dt id="arg-average-maturity">average_maturity<a class="anchor" aria-label="anchor" href="#arg-average-maturity"></a></dt>
+<dd><p>Numeric scalar. Average maturity of the debt in years,
+given instead of <code>maturity_profile</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -101,10 +123,16 @@ balance as a share of GDP (positive = surplus).</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>$$GFN_t = -pb_t + r_t \cdot d_t + m_t$$</p>
+    <p>$$GFN_t = -pb_t + \frac{r_t}{1 + g_t} d_{t-1} + m_t$$</p>
 <p>where \(pb\) is the primary balance (positive = surplus), \(r\) is the
-effective interest rate, \(d\) is debt-to-GDP, and \(m\) is maturing
-debt as a share of GDP.</p>
+effective interest rate, \(g\) is nominal GDP growth, \(d_{t-1}\)
+is debt-to-GDP at the end of the previous year, and \(m\) is maturing debt
+as a share of GDP. Interest is paid on last year's debt but divided by this
+year's GDP, hence the \(1 + g_t\). Debt follows the same equation
+as in <code><a href="dk_project.html">dk_project()</a></code>, without a stock-flow adjustment, so interest here equals
+the interest effect in <code><a href="dk_project.html">dk_project()</a></code> and <code><a href="dk_decompose.html">dk_decompose()</a></code>.</p>
+<p>Without <code>gdp_growth</code>, GDP is assumed not to grow (\(g = 0\)). If GDP does
+grow, that overstates interest, and by more each year, so a message says so.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -116,32 +144,33 @@ Sustainability Analysis in Market-Access Countries</em>. IMF Policy Paper.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Scalar average maturity of 7 years</span></span></span>
 <span class="r-in"><span><span class="fu">dk_gfn</span><span class="op">(</span>debt <span class="op">=</span> <span class="fl">0.90</span>, interest_rate <span class="op">=</span> <span class="fl">0.03</span>,</span></span>
-<span class="r-in"><span>       maturity_profile <span class="op">=</span> <span class="fl">7</span>, primary_balance <span class="op">=</span> <span class="op">-</span><span class="fl">0.02</span><span class="op">)</span></span></span>
+<span class="r-in"><span>       maturity_profile <span class="op">=</span> <span class="fl">7</span>, primary_balance <span class="op">=</span> <span class="op">-</span><span class="fl">0.02</span>,</span></span>
+<span class="r-in"><span>       gdp_growth <span class="op">=</span> <span class="fl">0.04</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── Gross Financing Needs (% of GDP) </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Year      Deficit   Interest   Maturing        GFN </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------- </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   1            2.0%       2.7%      12.9%      17.6%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   2            2.0%       2.8%      12.9%      17.7%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   3            2.0%       3.0%      12.9%      17.8%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   4            2.0%       3.1%      12.9%      18.0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   5            2.0%       3.3%      12.9%      18.1%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   1            2.0%       2.6%      12.9%      17.5%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2            2.0%       2.6%      12.9%      17.5%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   3            2.0%       2.7%      12.9%      17.5%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   4            2.0%       2.7%      12.9%      17.6%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   5            2.0%       2.7%      12.9%      17.6%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Explicit maturity profile</span></span></span>
 <span class="r-in"><span><span class="fu">dk_gfn</span><span class="op">(</span>debt <span class="op">=</span> <span class="fl">0.90</span>, interest_rate <span class="op">=</span> <span class="fl">0.03</span>,</span></span>
 <span class="r-in"><span>       maturity_profile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.15</span>, <span class="fl">0.12</span>, <span class="fl">0.10</span>, <span class="fl">0.08</span>, <span class="fl">0.05</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>       primary_balance <span class="op">=</span> <span class="op">-</span><span class="fl">0.02</span><span class="op">)</span></span></span>
+<span class="r-in"><span>       primary_balance <span class="op">=</span> <span class="op">-</span><span class="fl">0.02</span>, gdp_growth <span class="op">=</span> <span class="fl">0.04</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── Gross Financing Needs (% of GDP) </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Year      Deficit   Interest   Maturing        GFN </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------- </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   1            2.0%       2.7%      15.0%      19.7%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   2            2.0%       2.8%      12.0%      16.8%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   3            2.0%       3.0%      10.0%      15.0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   4            2.0%       3.1%       8.0%      13.1%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   5            2.0%       3.3%       5.0%      10.3%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   1            2.0%       2.6%      15.0%      19.6%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2            2.0%       2.6%      12.0%      16.6%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   3            2.0%       2.7%      10.0%      14.7%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   4            2.0%       2.7%       8.0%      12.7%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   5            2.0%       2.7%       5.0%       9.7%</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

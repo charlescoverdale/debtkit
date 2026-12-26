@@ -30,7 +30,7 @@ Bohn test, gaps, and decomposition
 IMF-style macro stress tests
 
 - [`dk_stress_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_stress_test.md)
-  : IMF Standardised Stress Tests
+  : IMF-Style Stress Tests
 - [`dk_compare()`](https://charlescoverdale.github.io/debtkit/reference/dk_compare.md)
   : Compare Debt Projections
 

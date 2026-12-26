@@ -2,6 +2,177 @@
 
 ## debtkit (development version)
 
+### Bug fixes
+
+These came from an audit of every exported function against independent
+calculations and the sources the help pages cite. Projections,
+decompositions of data in date order, r minus g, S2 and the default
+stress tests were correct.
+
+- [`dk_gfn()`](https://charlescoverdale.github.io/debtkit/reference/dk_gfn.md)
+  has a `gdp_growth` argument. It rolled debt forward as a share of GDP
+  without growth, so interest was overstated, by more each year.
+  **Results change** when you pass `gdp_growth`: with debt of 90% of
+  GDP, interest and growth both 5% and a balanced primary budget,
+  interest in year 5 was 5.47% of GDP and is now 4.29%, the same as
+  [`dk_project()`](https://charlescoverdale.github.io/debtkit/reference/dk_project.md).
+  Without `gdp_growth` the numbers are as before, and a message says
+  that GDP is assumed not to grow.
+
+- [`dk_gfn()`](https://charlescoverdale.github.io/debtkit/reference/dk_gfn.md)
+  with `horizon = 1` no longer reads a one-year maturity profile as an
+  average maturity. **Results change**: 15% of GDP maturing gave 600%
+  and now gives 15%, with a message. A value that could mean either is
+  an error. The new `average_maturity` argument states the meaning.
+
+- The
+  [`dk_gfn()`](https://charlescoverdale.github.io/debtkit/reference/dk_gfn.md)
+  chart stacks a primary surplus below zero and marks the total. A
+  surplus of 2% of GDP used to hide 2 points of the interest bar.
+
+- [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md)
+  uses the debt-profile benchmarks in the IMF’s 2013 guidance note
+  (Tables 5a and 5b), as its help page said. **Results change**, as
+  shares of total debt, medium and high: held by non-residents, 30 and
+  45% for advanced economies (was 45 and 65) and 15 and 45% for emerging
+  markets (was 30 and 45); in foreign currency, 20 and 60% for emerging
+  markets (was 30 and 45); yearly change in the short-term share, high
+  at 1.5 points for advanced economies (was 2). An emerging market with
+  half its debt in foreign currency was high and is now medium. The IMF
+  has no foreign-currency benchmark for advanced economies, so that
+  indicator is shown as not rated (was 15 and 25%). The help page says
+  that the thresholds for `share_st_debt` and `bank_share` are the
+  package’s own.
+
+- [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md)
+  stops when `debt_profile` has no names. It ignored the list. The help
+  page now says that `change_st_debt` is a change in the share of total
+  debt.
+
+- `dk_bohn_test(method = "quadratic")` bases its verdict on the response
+  of the primary balance at the latest debt level, `rho + 2 * rho2 * d`,
+  with a delta-method standard error. **Results change**: it used `rho`
+  alone, the response at zero debt, and could print “Sustainable” when
+  the response was negative at every debt level in the data. With debt
+  of 80 to 140% of GDP, `rho` = 0.30 and `rho2` = -0.25, the response at
+  the latest debt is -0.40 and the condition is now not met. New fields:
+  `response`, `response_se`, `response_pvalue` and `response_debt`. The
+  plot shows this response too, and the help page now says that it is
+  zero at `turning_point`, where the primary balance peaks.
+
+- `dk_bohn_test(method = "rolling")` uses `robust_se = TRUE`, which it
+  ignored without a warning. **Results change**: in one simulated
+  example the standard error was 0.0349 and is now 0.0376.
+
+- The rolling 95% band uses the t distribution, as the p-values do, not
+  1.96. **Results change**: with a window of 10 the band covered the
+  true value 92% of the time and now does so 95% of the time.
+
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for a Bohn
+  test with `robust_se = TRUE` draws the interval from the robust
+  standard error it prints. It drew the ordinary one, which could
+  exclude zero when the printed p-value was above 5%.
+
+- [`dk_bohn_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_bohn_test.md)
+  reports the observations used when `controls` has missing values, and
+  no longer fails with `robust_se = TRUE`. Debt that does not vary gives
+  a clear error.
+
+- [`dk_compare()`](https://charlescoverdale.github.io/debtkit/reference/dk_compare.md)
+  lines scenarios up on their own calendar years. It gave every scenario
+  the years of the first. **Results change** when start dates differ: a
+  scenario starting at 80% in 2026 was shown at 80% in 2024. Years a
+  scenario does not cover are `NA`. Projections with and without a
+  `date` cannot be mixed, and two scenarios with the same name are an
+  error; the first used to be dropped and a terminal value of 0
+  returned.
+
+- [`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md)
+  lets shocks persist as the estimated VAR says they do.
+  [`dk_estimate_shocks()`](https://charlescoverdale.github.io/debtkit/reference/dk_estimate_shocks.md)
+  with `method = "var"` or `"bootstrap"` measures how far a shock
+  carries over to the next year, and the fan chart ignored it and drew
+  each year afresh. **Results change**: bands are wider when shocks
+  persist. For simulated data with persistence of 0.6 to 0.85, the 10 to
+  90% band after 10 years was 84 to 96% of GDP and is now 76 to 107%.
+  For the built-in sample data, as in the README, the probability of
+  debt above 120% of GDP goes from 13.7% to 16.4% (200,000 simulations).
+  This follows Celasun, Debrun and Ostry (2006). Bands are the same as
+  before for a VAR without persistence, `method = "normal"` and
+  `shock_vcov`. A VAR whose shocks grow over time gives a warning.
+
+- [`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md)
+  accepts a shock with zero variance in `shock_vcov`, and says what is
+  wrong with an invalid matrix, such as one that is not symmetric.
+
+- [`dk_estimate_shocks()`](https://charlescoverdale.github.io/debtkit/reference/dk_estimate_shocks.md)
+  stops with an explanation when a VAR has too few years (it needs 6) or
+  a constant series. Five years gave infinite variances. `years`, which
+  was unused, now puts the series in date order.
+
+- [`dk_sustainability_gap()`](https://charlescoverdale.github.io/debtkit/reference/dk_sustainability_gap.md)
+  rates S1 with the S1 thresholds in the Commission’s 2012 report, 0 and
+  3 points of GDP. It used 2 and 6, which are for S2. **Results
+  change**: an S1 of 1 point was low and is now medium, and an S1 of 4
+  points was medium and is now high.
+
+- [`dk_sustainability_gap()`](https://charlescoverdale.github.io/debtkit/reference/dk_sustainability_gap.md)
+  counts `ageing_costs` in full in S1, as in S2. It counted half,
+  without saying so. The Commission uses the same path of costs in both
+  indicators, and the path assumed here is a step up at once. **Results
+  change** when `ageing_costs` is not zero: in the README example S1 was
+  4.3 points and medium, and is now 5.3 points and high. For costs that
+  build up gradually, use about half of the final increase for S1.
+
+- [`dk_sustainability_gap()`](https://charlescoverdale.github.io/debtkit/reference/dk_sustainability_gap.md)
+  stops when `gdp_growth` is -1 or less, instead of returning `NaN` or
+  `Inf`.
+
+- [`dk_stress_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_stress_test.md)
+  treats `growth_shock` and `pb_shock` as the size of a reduction,
+  whatever their sign, as their help described. **Results change** for
+  positive values: a growth shock entered as 0.01 raised growth, and
+  terminal debt was 87.6% of GDP against a baseline of 89.4%. It is now
+  91.2%, the same as for -0.01.
+
+- [`print()`](https://rdrr.io/r/base/print.html) for a projection gives
+  the debt-stabilising primary balance at initial debt and at terminal
+  debt, and labels both. It printed only the second, unlabelled: for
+  debt going from 50 to 145% of GDP it showed 5.7%, where holding debt
+  at its current level takes 2.0%.
+
+- [`dk_decompose()`](https://charlescoverdale.github.io/debtkit/reference/dk_decompose.md)
+  puts the data in date order when `years` is given, and stops on
+  duplicate years. **Results change** for data given newest first, which
+  was decomposed backwards: a rise in debt of 24 points was reported as
+  a fall of 24.
+
+- [`dk_estimate_shocks()`](https://charlescoverdale.github.io/debtkit/reference/dk_estimate_shocks.md)
+  help asks for growth on the same basis as the interest rate, nominal
+  or real. It asked for real growth even with a nominal rate.
+
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods take
+  a `main` title. It failed with “matched by multiple actual arguments”.
+
+### Documentation
+
+- README: the data sources give nominal GDP, not real growth, to go with
+  a nominal interest rate. With a 3% rate, 1% real growth and 2%
+  inflation, real growth puts debt of 90% of GDP at 109.5% after 10
+  years, against 89.8% with nominal growth. The worked example used a
+  function that does not exist and now uses `readimf`. The US row gives
+  the series needed for a primary balance. Only projections and
+  decompositions have a
+  [`summary()`](https://rdrr.io/r/base/summary.html) method. The
+  European Commission reference is the 2012 report that the package
+  follows.
+
+- [`dk_stress_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_stress_test.md)
+  help and README describe the scenarios as based on the IMF’s, not as
+  the IMF’s own. The combined shock uses half of two shocks, where the
+  IMF’s uses the largest effect of all of them, so results here are
+  usually milder. The numbers have not changed.
+
 - README: removed the link to the technical working paper, which was
   withdrawn from charlescoverdale.github.io on 5 December 2026 and now
   returns HTTP 404.

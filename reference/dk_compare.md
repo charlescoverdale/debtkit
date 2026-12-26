@@ -14,7 +14,8 @@ dk_compare(..., metric = "debt")
 - ...:
 
   Named `dk_projection` objects to compare. Names are used as scenario
-  labels.
+  labels and must be unique. Projections made with a `date` are aligned
+  on calendar years, so give a `date` to all of them or to none.
 
 - metric:
 
@@ -28,11 +29,13 @@ An S3 object of class `dk_comparison` containing:
 - paths:
 
   A `data.frame` with a `year` column and one column per scenario,
-  giving the debt-to-GDP path.
+  giving the debt-to-GDP path. `NA` in years that a scenario does not
+  cover.
 
 - terminal:
 
-  Named numeric vector of terminal debt-to-GDP ratios.
+  Named numeric vector of debt-to-GDP ratios in the last year of each
+  scenario.
 
 ## Examples
 

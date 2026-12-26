@@ -51,7 +51,8 @@ aligning them by year and computing terminal values.</p>
 
 <dl><dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Named <code>dk_projection</code> objects to compare. Names are used as
-scenario labels.</p></dd>
+scenario labels and must be unique. Projections made with a <code>date</code> are
+aligned on calendar years, so give a <code>date</code> to all of them or to none.</p></dd>
 
 
 <dt id="arg-metric">metric<a class="anchor" aria-label="anchor" href="#arg-metric"></a></dt>
@@ -63,10 +64,12 @@ is supported. Default <code>"debt"</code>.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An S3 object of class <code>dk_comparison</code> containing:</p><dl><dt>paths</dt>
 <dd><p>A <code>data.frame</code> with a <code>year</code> column and one column per
-scenario, giving the debt-to-GDP path.</p></dd>
+scenario, giving the debt-to-GDP path. <code>NA</code> in years that a scenario
+does not cover.</p></dd>
 
 <dt>terminal</dt>
-<dd><p>Named numeric vector of terminal debt-to-GDP ratios.</p></dd>
+<dd><p>Named numeric vector of debt-to-GDP ratios in the last
+year of each scenario.</p></dd>
 
 
 </dl></div>

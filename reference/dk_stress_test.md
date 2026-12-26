@@ -1,7 +1,8 @@
-# IMF Standardised Stress Tests
+# IMF-Style Stress Tests
 
-Applies six standardised IMF stress-test scenarios to a baseline debt
-projection using the debt dynamics equation:
+Applies six stress-test scenarios, based on those in the IMF's debt
+sustainability framework, to a baseline debt projection using the debt
+dynamics equation:
 
 ## Usage
 
@@ -49,8 +50,9 @@ dk_stress_test(
 
 - growth_shock:
 
-  Numeric scalar. Percentage-point reduction in GDP growth applied in
-  the first two years. Default `-0.01` (1 pp lower growth).
+  Numeric scalar. Size of the reduction in GDP growth applied in the
+  first two years. The sign is ignored: `-0.01` (default) and `0.01`
+  both mean 1 pp lower growth.
 
 - interest_shock:
 
@@ -69,8 +71,9 @@ dk_stress_test(
 
 - pb_shock:
 
-  Numeric scalar. Percentage-point deterioration in primary balance in
-  the first two years. Default `-0.01`.
+  Numeric scalar. Size of the deterioration in the primary balance in
+  the first two years. The sign is ignored: `-0.01` (default) and `0.01`
+  both mean a primary balance 1 pp of GDP lower.
 
 - contingent_shock:
 
@@ -127,6 +130,16 @@ The six scenarios are:
 
 6.  **Contingent liabilities**: one-off debt increase of
     `contingent_shock` in year 1.
+
+These are simpler and usually milder than the IMF's own tests. The IMF's
+combined shock applies the largest effect of the individual shocks to
+every variable, while the one here applies half of the growth and
+interest rate shocks and leaves the others out. In the IMF's tests a
+worse deficit also raises the interest rate, and lower growth also
+worsens the primary balance; here each shock moves only its own
+variable. To include such effects, run
+[`dk_project()`](https://charlescoverdale.github.io/debtkit/reference/dk_project.md)
+on paths of your own.
 
 ## References
 
