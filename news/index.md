@@ -152,7 +152,9 @@ stress tests were correct.
   or real. It asked for real growth even with a nominal rate.
 
 - [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods take
-  a `main` title. It failed with “matched by multiple actual arguments”.
+  `main`, `xlab`, `ylab`, `xlim`, `ylim` and the other settings of
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html). They failed
+  with “matched by multiple actual arguments”.
 
 A second reading, with every argument tried on wrong and unusual input:
 
