@@ -4,7 +4,8 @@ Computes the interest rate-growth differential (\\r - g\\), a key
 indicator of debt sustainability. When \\r \> g\\, debt grows faster
 than the economy (the "snowball effect" is adverse) and a primary
 surplus is needed to stabilise the debt ratio. When \\r \< g\\, the
-government can run a primary deficit and still see the debt ratio fall.
+government can run a small enough primary deficit and still see the debt
+ratio fall.
 
 ## Usage
 

@@ -39,8 +39,9 @@ dk_estimate_shocks(
 - years:
 
   Optional numeric vector of year labels (same length as data). If
-  given, the series are put in date order before estimation; otherwise
-  they must already run from oldest to newest.
+  given, the series are put in date order before estimation and gaps are
+  an error; otherwise they must already run from oldest to newest,
+  without gaps.
 
 ## Value
 
@@ -82,9 +83,11 @@ carries over to the next year;
 [`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md)
 uses both. For `method = "bootstrap"`, the same VAR(1) is estimated and
 [`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md)
-draws whole years of residuals with replacement. For
-`method = "normal"`, the sample means and covariance of the raw series
-are used directly, and shocks do not carry over.
+draws whole years of residuals with replacement, scaled up so that their
+variance is the one in `vcov`: least-squares residuals are smaller than
+the shocks behind them. For `method = "normal"`, the sample means and
+covariance of the raw series are used directly, and shocks do not carry
+over.
 
 The VAR needs at least 6 years of data and series that all vary;
 `"normal"` needs 5 years.

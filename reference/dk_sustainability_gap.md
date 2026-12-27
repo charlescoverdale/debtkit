@@ -32,11 +32,13 @@ dk_sustainability_gap(
 
 - gdp_growth:
 
-  Numeric scalar. Real GDP growth rate.
+  Numeric scalar. GDP growth rate, real or nominal.
 
 - interest_rate:
 
-  Numeric scalar. Real interest rate.
+  Numeric scalar. Interest rate on government debt: real if `gdp_growth`
+  is real, nominal if it is nominal. Real rates give the same answer as
+  nominal ones with the same inflation in both.
 
 - ageing_costs:
 
@@ -101,7 +103,10 @@ not included here.
 
 **S2** measures the permanent adjustment needed to stabilise the
 debt-to-GDP ratio over an infinite horizon, including the cost of future
-increases in age-related spending.
+increases in age-related spending. It is defined only if the interest
+rate is above growth: otherwise debt can be rolled over for ever and the
+infinite sum behind it does not converge (Annex 8.1 of the report). You
+get the balance that stabilises debt all the same, with a warning.
 
 **Ageing costs** enter both indicators as the average increase in
 spending over the period, weighted by the accumulated interest-growth

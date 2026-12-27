@@ -48,7 +48,8 @@ dk_fan_chart(
 
   A `dk_shocks` object (from
   [`dk_estimate_shocks()`](https://charlescoverdale.github.io/debtkit/reference/dk_estimate_shocks.md))
-  providing the shock distribution, or `NULL`.
+  providing the shock distribution. With neither `shocks` nor
+  `shock_vcov` every path is the baseline, and a warning says so.
 
 - shock_vcov:
 
@@ -113,11 +114,12 @@ by `method = "var"` or `"bootstrap"`, shocks persist as the estimated
 VAR(1) says they do: the deviation from the baseline in year t is
 \$\$u_t = A u\_{t-1} + e_t, \quad u_0 = 0\$\$ where `A` is
 `var_coefficients` and `e` is a new draw, from a multivariate normal
-distribution or, for `"bootstrap"`, from the residuals. This follows
-Celasun, Debrun and Ostry (2006), who draw from the residual covariance
-matrix and let the VAR generate the paths. They differ in centring the
-paths on the VAR's own forecast, not on a baseline you supply, and in
-taking the primary balance from an estimated fiscal reaction function.
+distribution or, for `"bootstrap"`, from the residuals, scaled to have
+that same covariance matrix. This follows Celasun, Debrun and Ostry
+(2006), who draw from the residual covariance matrix and let the VAR
+generate the paths. They differ in centring the paths on the VAR's own
+forecast, not on a baseline you supply, and in taking the primary
+balance from an estimated fiscal reaction function.
 
 With `method = "normal"` or `shock_vcov`, the draws are independent from
 one year to the next and shocks do not persist.

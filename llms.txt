@@ -1,8 +1,8 @@
 # debtkit
 
-**Analyse whether a government’s debt is on a sustainable path, using
-the same frameworks that the IMF and European Commission use in their
-country assessments.**
+**Analyse whether a government’s debt is on a sustainable path, with
+simple versions of the methods that the IMF and European Commission
+use.**
 
 ## Installation
 
@@ -13,23 +13,6 @@ install.packages("debtkit")
 # Or install the development version from GitHub
 # install.packages("devtools")
 devtools::install_github("charlescoverdale/debtkit")
-```
-
-``` r
-
-library(debtkit)
-
-# Project debt forward 10 years
-proj <- dk_project(debt = 0.90, interest_rate = 0.04,
-                   gdp_growth = 0.03, primary_balance = 0.01, horizon = 10)
-proj
-#> -- Debt Sustainability Projection ----------------------------------------------
-#> * Horizon: 10 years
-#> * Initial debt/GDP: 90%
-#> * Terminal debt/GDP: 88.7%
-#> * Change: -1.3 pp
-#> * Debt-stabilising primary balance at initial debt: 0.9%
-#> * Debt-stabilising primary balance at terminal debt: 0.9%
 ```
 
 ## Why debt sustainability analysis?
@@ -44,9 +27,10 @@ central banks all use it.
 The core idea is simple. Next year’s debt-to-GDP ratio depends on four
 things: this year’s debt, the interest rate on that debt, how fast the
 economy is growing, and whether the government is running a surplus or
-deficit (excluding interest payments). When interest rates exceed GDP
-growth, debt snowballs. When growth exceeds interest rates, debt
-stabilises more easily.
+deficit (excluding interest payments). When the interest rate is above
+GDP growth, the debt ratio rises unless the government runs a primary
+surplus. When growth is above the interest rate, it can fall even with a
+small primary deficit.
 
 In practice, a full DSA combines several analyses: deterministic
 projections under baseline assumptions, historical decompositions of
@@ -74,6 +58,7 @@ library(debtkit)
 proj <- dk_project(debt = 0.90, interest_rate = 0.04,
                    gdp_growth = 0.03, primary_balance = 0.01, horizon = 10)
 proj
+#> 
 #> -- Debt Sustainability Projection ----------------------------------------------
 #> * Horizon: 10 years
 #> * Initial debt/GDP: 90%
@@ -84,6 +69,9 @@ proj
 
 plot(proj)
 ```
+
+![Chart drawn by the code
+above](reference/figures/README-unnamed-chunk-2-1.png)
 
 ### What drove debt changes in the past?
 
@@ -97,6 +85,7 @@ d <- dk_sample_data()
 decomp <- dk_decompose(d$debt, d$interest_rate, d$gdp_growth,
                         d$primary_balance, years = d$years)
 decomp
+#> 
 #> -- Debt Decomposition ----------------------------------------------------------
 #> * Periods: 19 (2005–2023)
 #> * Cumulative change: 24 pp
@@ -105,14 +94,17 @@ decomp
 #> *  Primary balance: 20.9 pp
 #> *  Stock-flow adj.: 12.8 pp
 
-plot(decomp)  # Stacked bar chart of contributions
+plot(decomp)
 ```
+
+![Chart drawn by the code
+above](reference/figures/README-unnamed-chunk-3-1.png)
 
 ### How wide is the range of possible outcomes?
 
 Estimate the joint distribution of macro shocks from historical data,
 and how far a shock carries over to the next year, then simulate 1,000
-debt paths. The fan chart shows the 10th to 90th percentile bands.
+debt paths. The fan chart shows how widely they spread.
 
 ``` r
 
@@ -122,6 +114,7 @@ fan <- dk_fan_chart(debt = 0.90, interest_rate = 0.035, gdp_growth = 0.03,
                     primary_balance = -0.01, shocks = shocks,
                     n_sim = 1000, horizon = 10, seed = 42)
 fan
+#> 
 #> -- Stochastic Debt Fan Chart ---------------------------------------------------
 #> * Simulations: 1000
 #> * Horizon: 10 years
@@ -133,14 +126,18 @@ fan
 #>     90% of GDP: 82.3%
 #>     120% of GDP: 19.1%
 
-plot(fan)  # Fan chart with percentile bands
+plot(fan)
 ```
+
+![Chart drawn by the code
+above](reference/figures/README-unnamed-chunk-4-1.png)
 
 ### What if things go wrong?
 
-Run six stress-test scenarios based on the IMF’s: growth shock, interest
-rate shock, exchange rate shock, primary balance shock, a combined
-shock, and contingent liabilities materialising.
+Run six stress-test scenarios, simpler than the IMF’s own but based on
+them: growth shock, interest rate shock, exchange rate shock, primary
+balance shock, a combined shock, and contingent liabilities
+materialising.
 
 ``` r
 
@@ -148,7 +145,8 @@ stress <- dk_stress_test(debt = 0.90, interest_rate = 0.04,
                          gdp_growth = 0.03, primary_balance = 0.01,
                          fx_share = 0.20)
 stress
-#> -- IMF Stress Test Scenarios ---------------------------------------------------
+#> 
+#> -- IMF-Style Stress Test Scenarios ---------------------------------------------
 #> * Horizon: 5 years
 #> * Initial debt/GDP: 90%
 #> 
@@ -166,6 +164,9 @@ stress
 plot(stress)
 ```
 
+![Chart drawn by the code
+above](reference/figures/README-unnamed-chunk-5-1.png)
+
 ### Does the government respond to rising debt?
 
 Estimate Bohn’s (1998) fiscal reaction function. A positive,
@@ -179,6 +180,7 @@ d <- dk_sample_data()
 # Regress this year's primary balance on last year's debt
 bohn <- dk_bohn_test(d$primary_balance[-1], head(d$debt, -1), robust_se = TRUE)
 bohn
+#> 
 #> -- Bohn Fiscal Reaction Function -----------------------------------------------
 #> * Method: ols (HAC)
 #> * Observations: 19
@@ -189,10 +191,10 @@ bohn
 
 ### How much fiscal adjustment is needed?
 
-Compute the European Commission’s S1 and S2 sustainability gap
-indicators. S1 measures the adjustment needed to reach 60% debt in 20
-years. S2 measures the adjustment needed to stabilise debt over an
-infinite horizon, accounting for ageing costs.
+Compute the S1 and S2 sustainability gap indicators from the European
+Commission’s 2012 report. S1 measures the adjustment needed to reach 60%
+debt in 20 years. S2 measures the adjustment needed to stabilise debt
+over an infinite horizon, accounting for ageing costs.
 
 ``` r
 
@@ -200,12 +202,12 @@ dk_sustainability_gap(
   debt = 0.90, structural_balance = -0.01,
   gdp_growth = 0.015, interest_rate = 0.025, ageing_costs = 0.02
 )
+#> 
 #> -- Sustainability Gap Indicators -----------------------------------------------
 #> * Current debt/GDP: 90%
 #> * Current structural PB: -1%
 #> * Interest rate: 2.5%
 #> * GDP growth: 1.5%
-#> 
 #> 
 #> -- S1 Indicator --
 #> 
@@ -213,7 +215,6 @@ dk_sustainability_gap(
 #> * Required structural PB: 2.3%
 #> * Target debt/GDP: 60% in 20 years
 #>   Risk: HIGH
-#> 
 #> 
 #> -- S2 Indicator --
 #> 
@@ -224,13 +225,13 @@ dk_sustainability_gap(
 
 ## What data do I need?
 
-Every function in `debtkit` takes the same four inputs, all as decimals
-(0.90 = 90% of GDP):
+The functions work from the same four series, all as decimals (0.90 =
+90% of GDP). Typing 4 for 4% gives a warning.
 
 | Input | What it is |
 |----|----|
 | `debt` | Debt-to-GDP ratio (0.90 = 90%) |
-| `interest_rate` | Interest rate on government debt (0.04 = 4%) |
+| `interest_rate` | Average interest rate paid on government debt (0.04 = 4%) |
 | `gdp_growth` | Nominal GDP growth (0.03 = 3%) |
 | `primary_balance` | Revenue minus non-interest spending (0.01 = 1% surplus, negative = deficit) |
 
@@ -247,9 +248,17 @@ textbook exercise), just type them:
 
 library(debtkit)
 
-# Italy-like scenario: high debt, low growth, small deficit
+# High debt, low growth, small primary surplus
 dk_project(debt = 1.40, interest_rate = 0.035, gdp_growth = 0.02,
            primary_balance = 0.015, horizon = 10)
+#> 
+#> -- Debt Sustainability Projection ----------------------------------------------
+#> * Horizon: 10 years
+#> * Initial debt/GDP: 140%
+#> * Terminal debt/GDP: 146%
+#> * Change: 6 pp
+#> * Debt-stabilising primary balance at initial debt: 2.1%
+#> * Debt-stabilising primary balance at terminal debt: 2.1%
 ```
 
 ### Option 2: Use the built-in sample data
@@ -262,17 +271,16 @@ immediately:
 d <- dk_sample_data()
 str(d)
 #> List of 5
-#>  $ years          : int [1:20] 2004 2005 2006 ... 2023
-#>  $ debt           : num [1:20] 0.45 0.44 0.42 ... 0.69
-#>  $ interest_rate  : num [1:20] 0.045 0.043 0.042 ... 0.038
-#>  $ gdp_growth     : num [1:20] 0.055 0.050 0.060 ... 0.040
-#>  $ primary_balance: num [1:20] 0.010 0.012 0.015 ... -0.005
+#>  $ years          : int [1:20] 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 ...
+#>  $ debt           : num [1:20] 0.45 0.44 0.42 0.41 0.55 0.6 0.62 0.6 0.58 0.56 ...
+#>  $ interest_rate  : num [1:20] 0.045 0.043 0.042 0.044 0.04 0.035 0.033 0.03 0.028 0.025 ...
+#>  $ gdp_growth     : num [1:20] 0.055 0.05 0.06 0.045 -0.02 0.03 0.035 0.04 0.038 0.042 ...
+#>  $ primary_balance: num [1:20] 0.01 0.012 0.015 0.008 -0.04 -0.035 -0.025 -0.015 -0.01 -0.005 ...
 ```
 
 ### Option 3: Pull data from a source
 
-Here is a complete example using the IMF World Economic Outlook, which
-covers more than 190 countries:
+Here is a complete example using the IMF World Economic Outlook:
 
 ``` r
 
@@ -311,12 +319,18 @@ GDP; its yearly change is the growth rate.
 |----|----|----|----|
 | IMF WEO | 190+ countries | GGXWDG_NGDP, NGDP, GGXONLB_NGDP | [readimf](https://cran.r-project.org/package=readimf) |
 | OECD Economic Outlook | 38 members and others | GGFLQ, GDP, NLGXQ | Download from data-explorer.oecd.org |
-| FRED (US) | United States | GFDEGDQ188S, GDPA, FYFSGDA188S plus FYOIGDA188S (see below) | [fred](https://cran.r-project.org/package=fred) |
+| FRED (US) | United States | FYPUGDA188S, GDPA, FYFSGDA188S (see below) | [fred](https://cran.r-project.org/package=fred) |
 | Eurostat | EU members | gov_10dd_edpt1, nama_10_gdp (current prices) | eurostat package |
-| World Bank | 200+ countries | GC.DOD.TOTL.GD.ZS, NY.GDP.MKTP.CN | WDI package |
+| World Bank | Central government debt only, about 40 to 60 countries a year | GC.DOD.TOTL.GD.ZS, NY.GDP.MKTP.CN | WDI package |
 
 FYFSGDA188S is the overall US federal balance, which includes interest.
-Add interest payments (FYOIGDA188S) to get the primary balance.
+To get the primary balance, add net interest from Table 3.1 of the
+[Historical
+Tables](https://www.whitehouse.gov/omb/information-resources/budget/historical-tables/)
+of the US budget. Do not use FYOIGDA188S on FRED for this: it is net
+interest up to 2014 and gross interest, which counts what the government
+pays to its own accounts, from 2015. For 2025 that is USD 1,216bn,
+against net interest of USD 970bn.
 
 ## Functions
 

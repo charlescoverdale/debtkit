@@ -39,13 +39,15 @@ dk_bohn_test(
 
   Character; `"ols"` (default) for a single OLS regression over the full
   sample, `"rolling"` for rolling-window regressions, or `"quadratic"`
-  for a non-linear specification that includes a squared debt term to
-  detect fiscal fatigue (Ghosh et al. 2013).
+  for a non-linear specification that includes a squared debt term, a
+  simple check for fiscal fatigue: a response that weakens as debt
+  rises. Ghosh et al. (2013), who coined the term, fit a cubic.
 
 - window:
 
   Integer; rolling window size. Required when `method = "rolling"`,
-  ignored otherwise.
+  ignored otherwise. At least one more than the number of coefficients
+  (3 without controls).
 
 - robust_se:
 

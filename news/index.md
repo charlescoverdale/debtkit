@@ -154,7 +154,70 @@ stress tests were correct.
 - [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods take
   a `main` title. It failed with “matched by multiple actual arguments”.
 
+A second reading, with every argument tried on wrong and unusual input:
+
+- Every function warns when a rate or a balance of 1 or more, or debt of
+  10 or more, looks like a percentage. `interest_rate = 4` for 4% gave
+  impossible results without a word.
+
+- [`dk_decompose()`](https://charlescoverdale.github.io/debtkit/reference/dk_decompose.md)
+  and
+  [`dk_estimate_shocks()`](https://charlescoverdale.github.io/debtkit/reference/dk_estimate_shocks.md)
+  stop when `years` has a gap or a missing value. A change over several
+  years was treated as the change in one.
+
+- [`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md)
+  with `method = "bootstrap"` shocks scales the residuals up for the
+  coefficients estimated. **Results change**: bands were too narrow, by
+  about a tenth with 20 years of data.
+
+- [`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md)
+  warns when it has neither `shocks` nor `shock_vcov`. Every path was
+  the baseline, and the chart looked certain. Confidence levels are
+  sorted and used once each. The chart is in per cent of GDP, and its
+  legend names the bands and only the lines that are drawn.
+
+- [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md)
+  rates a value exactly on the upper benchmark as medium, as the IMF
+  does. **Results change** for such values, for example debt of 85% of
+  GDP in an advanced economy. The help page gives the benchmarks and
+  says that the overall rating is the package’s own: the IMF’s heat map
+  has none.
+
+- [`dk_sustainability_gap()`](https://charlescoverdale.github.io/debtkit/reference/dk_sustainability_gap.md)
+  warns that S2 has no meaning when the interest rate is not above
+  growth. The value then is the adjustment that keeps debt at its
+  current ratio.
+
+- [`dk_stress_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_stress_test.md)
+  says when the exchange rate test does nothing because `fx_share` is 0,
+  which is the default.
+
+- `dk_bohn_test(method = "rolling")` needs a window at least one longer
+  than the number of coefficients.
+
+- Growth of -100% or less is an error in every function.
+
+- Chart legends move to the corner where they hide least.
+
 ### Documentation
+
+- The package description and titles no longer say that the package
+  follows the IMF’s 2022 framework, or that it runs the IMF’s own stress
+  tests. It has simple versions of the 2013 ones.
+
+- README: the US row pointed to an interest series on FRED
+  (`FYOIGDA188S`) that is net interest only up to 2014. From 2015 it is
+  gross interest, about USD 250bn a year more in 2025. It now points to
+  the budget’s own tables. The World Bank’s debt series covers 40 to 60
+  countries a year, not 200. The README is now built by running its
+  code.
+
+- The draft paper and slides in the source repository have been
+  rewritten. The US example used the yield on UK government bonds as the
+  American interest rate and a guess of 2.5% of GDP for interest
+  payments. It also described the response of the primary balance to
+  debt since 2004 as positive, when its own data gave a negative one.
 
 - README: the data sources give nominal GDP, not real growth, to go with
   a nominal interest rate. With a 3% rate, 1% real growth and 2%

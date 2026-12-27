@@ -61,8 +61,10 @@ dk_stress_test(
 
 - exchange_shock:
 
-  Numeric scalar. Depreciation fraction applied to foreign-currency
-  debt. Default `0.15` (15 per cent depreciation).
+  Numeric scalar. Depreciation applied to foreign-currency debt,
+  measured as the IMF does: the rise in the local-currency price of
+  foreign currency. Default `0.15` (foreign currency costs 15 per cent
+  more).
 
 - fx_share:
 
@@ -120,7 +122,8 @@ The six scenarios are:
 
 3.  **Exchange rate shock**: debt increases by
     `debt * fx_share * exchange_shock` in year 1 (one-off stock-flow
-    adjustment from currency depreciation).
+    adjustment from currency depreciation). With the default
+    `fx_share = 0` it does nothing.
 
 4.  **Primary balance shock**: primary balance reduced by `pb_shock` for
     the first two years.
@@ -140,6 +143,10 @@ worsens the primary balance; here each shock moves only its own
 variable. To include such effects, run
 [`dk_project()`](https://charlescoverdale.github.io/debtkit/reference/dk_project.md)
 on paths of your own.
+
+The IMF replaced this framework in 2022 with the Sovereign Risk and Debt
+Sustainability Framework, which works differently and is not implemented
+here.
 
 ## References
 
@@ -162,7 +169,7 @@ st <- dk_stress_test(
 )
 st
 #> 
-#> ── IMF Stress Test Scenarios ───────────────────────────────────────────────────
+#> ── IMF-Style Stress Test Scenarios ─────────────────────────────────────────────
 #> • Horizon: 5 years
 #> • Initial debt/GDP: 90%
 #> 

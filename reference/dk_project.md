@@ -21,8 +21,8 @@ dk_project(
 
 - debt:
 
-  Numeric scalar. Initial debt-to-GDP ratio (e.g., `0.90` for 90 per
-  cent of GDP).
+  Numeric scalar. Initial debt-to-GDP ratio. This and the other inputs
+  are decimals: `0.90` for 90 per cent of GDP, `0.04` for 4 per cent.
 
 - interest_rate:
 
@@ -50,8 +50,9 @@ dk_project(
 
 - date:
 
-  Optional `Date`. If supplied, the projection is anchored to this date
-  (stored in the output for labelling purposes).
+  Optional `Date` of the starting debt ratio. If supplied, the
+  projection is labelled with calendar years: the first projected year
+  is the one after it.
 
 ## Value
 
