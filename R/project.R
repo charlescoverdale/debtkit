@@ -216,7 +216,8 @@ plot.dk_projection <- function(x, main = "Debt-to-GDP Projection", ...) {
   }
 
   debt_pct <- x$debt_path * 100
-  y_min <- min(0, min(debt_pct) - 5)
+  # Room for the 60 and 90 per cent lines, not for everything down to zero
+  y_min <- min(55, min(debt_pct) - 5)
   y_max <- max(100, max(debt_pct) + 10)
 
   old_par <- par(mar = c(4, 4.5, 3, 1))

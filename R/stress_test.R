@@ -299,8 +299,11 @@ plot.dk_stress <- function(x, main = "IMF-Style Stress Test Scenarios", ...) {
   paths <- as.matrix(sc[, -1])
   debt_pct <- paths * 100
 
-  y_min <- min(0, min(debt_pct) - 5)
-  y_max <- max(debt_pct) + 10
+  # From just below the lowest path, so that the paths can be told apart, with
+  # a third of the height above them for the legend
+  spread <- max(diff(range(debt_pct)), 1)
+  y_min <- min(debt_pct) - 0.05 * spread
+  y_max <- max(debt_pct) + 0.5 * spread
 
   cols <- c(
     "black", "firebrick", "steelblue", "darkorange",
@@ -333,13 +336,14 @@ plot.dk_stress <- function(x, main = "IMF-Style Stress Test Scenarios", ...) {
   }
 
   legend(
-    legend_corner(debt_pct, c(y_min, y_max), "left"),
+    "top",
     legend = labels,
     col = cols,
     lty = c(1, rep(2, 6)),
     lwd = c(2.5, rep(1.5, 6)),
-    bg = "white",
-    cex = 0.7
+    ncol = 3,
+    bty = "n",
+    cex = 0.8
   )
 
   invisible(x)

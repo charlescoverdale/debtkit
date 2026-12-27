@@ -10,6 +10,10 @@ tests were correct.
 * `rlang` is now installed with the package. On a computer without it, every
   error message was replaced by "there is no package called 'rlang'".
 
+* `plot()` for a projection or a set of stress tests no longer starts the axis at
+  zero, which pressed the lines together at the top of the chart. Set `ylim`
+  for another range.
+
 * `dk_gfn()` has a `gdp_growth` argument. It rolled debt forward as a share
   of GDP without growth, so interest was overstated, by more each year.
   **Results change** when you pass `gdp_growth`: with debt of 90% of GDP,
