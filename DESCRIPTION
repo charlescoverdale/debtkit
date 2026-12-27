@@ -25,7 +25,8 @@ Imports:
     cli (>= 3.6.0),
     grDevices,
     graphics,
-    stats
+    stats,
+    utils
 Suggests:
     testthat (>= 3.0.0)
 Config/testthat/edition: 3

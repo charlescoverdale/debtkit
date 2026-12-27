@@ -199,7 +199,7 @@ plot.dk_gfn <- function(x, main = "Gross Financing Needs", ...) {
   neg <- pmin(parts, 0)
   ylim <- c(min(colSums(neg)), max(colSums(pos))) * 1.3
 
-  mids <- barplot(
+  mids <- do.call(barplot, utils::modifyList(list(
     pos,
     beside = FALSE,
     names.arg = x$year,
@@ -208,9 +208,8 @@ plot.dk_gfn <- function(x, main = "Gross Financing Needs", ...) {
     ylab = "% of GDP",
     xlab = "Year",
     main = main,
-    border = NA,
-    ...
-  )
+    border = NA
+  ), list(...)))
   if (any(neg < 0)) {
     barplot(neg, beside = FALSE, col = cols, border = NA, add = TRUE, axes = FALSE)
     abline(h = 0)

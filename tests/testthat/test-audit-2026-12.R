@@ -445,4 +445,10 @@ test_that("every plot method takes a title", {
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
   for (x in objects) expect_no_error(plot(x, main = "My title"))
+  for (x in objects) {
+    expect_no_error(plot(x, xlab = "X", ylab = "Y", ylim = c(-1, 2), lwd = 1))
+  }
+  # The setting is used, not just accepted
+  plot(objects[[1]], ylim = c(0, 200), yaxs = "i")
+  expect_equal(par("usr")[3:4], c(0, 200))
 })

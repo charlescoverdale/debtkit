@@ -357,15 +357,14 @@ plot.dk_bohn <- function(x, main = NULL, ...) {
     y_pad <- diff(y_range) * 0.1
     y_lim <- c(y_range[1] - y_pad, y_range[2] + y_pad)
 
-    plot(
+    do.call(plot, utils::modifyList(list(
       ts$index, ts$rho,
       type = "n",
       xlab = "End of window (observation index)",
       ylab = expression(hat(rho)),
       ylim = y_lim,
-      main = main,
-      ...
-    )
+      main = main
+    ), list(...)))
     grid(col = "grey90")
 
     polygon(
@@ -395,7 +394,7 @@ plot.dk_bohn <- function(x, main = NULL, ...) {
     old_par <- par(mar = c(4, 4.5, 3, 1))
     on.exit(par(old_par))
 
-    plot(
+    do.call(plot, utils::modifyList(list(
       1, rho,
       xlim = c(0.5, 1.5),
       ylim = range(c(ci, 0)) * c(1.2, 1.2),
@@ -404,9 +403,8 @@ plot.dk_bohn <- function(x, main = NULL, ...) {
       xaxt = "n",
       xlab = "",
       ylab = if (quadratic) "Response to debt" else expression(hat(rho)),
-      main = main,
-      ...
-    )
+      main = main
+    ), list(...)))
     grid(col = "grey90")
     arrows(1, ci[1], 1, ci[2], angle = 90, code = 3, length = 0.15,
            col = "steelblue", lwd = 2)

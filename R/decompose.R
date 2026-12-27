@@ -236,16 +236,15 @@ plot.dk_decomposition <- function(x, main = "Decomposition of Debt Changes", ...
   on.exit(par(old_par))
 
   # Create blank plot
-  plot(
+  do.call(plot, utils::modifyList(list(
     NULL,
     xlim = c(0.5, n + 0.5),
     ylim = c(y_min, y_max),
     xlab = "Year",
     ylab = "Contribution (pp of GDP)",
     main = main,
-    xaxt = "n",
-    ...
-  )
+    xaxt = "n"
+  ), list(...)))
 
   grid(lty = 3, col = "grey80")
   abline(h = 0, col = "black", lwd = 1)

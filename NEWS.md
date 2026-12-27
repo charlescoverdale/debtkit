@@ -128,8 +128,9 @@ tests were correct.
   interest rate, nominal or real. It asked for real growth even with a
   nominal rate.
 
-* `plot()` methods take a `main` title. It failed with "matched by multiple
-  actual arguments".
+* `plot()` methods take `main`, `xlab`, `ylab`, `xlim`, `ylim` and the other
+  settings of `plot()`. They failed with "matched by multiple actual
+  arguments".
 
 A second reading, with every argument tried on wrong and unusual input:
 

@@ -300,16 +300,15 @@ plot.dk_fan <- function(x, main = "Stochastic Debt Projection", ...) {
   y_pad <- diff(y_range) * 0.05
   y_lim <- c(y_range[1] - y_pad, y_range[2] + y_pad)
 
-  plot(
+  do.call(plot, utils::modifyList(list(
     tt, baseline,
     type = "n",
     xlab = "Year",
     ylab = "Debt / GDP (%)",
     ylim = y_lim,
     main = main,
-    xaxt = "n",
-    ...
-  )
+    xaxt = "n"
+  ), list(...)))
   axis(1, at = tt)
   grid(col = "grey90")
 

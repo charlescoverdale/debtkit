@@ -136,15 +136,14 @@ plot.dk_comparison <- function(x, main = "Debt Projection Comparison", ...) {
   old_par <- par(mar = c(4, 4.5, 3, 1))
   on.exit(par(old_par))
 
-  plot(
+  do.call(plot, utils::modifyList(list(
     years, rep(NA, length(years)),
     type = "n",
     xlab = "Year",
     ylab = "Debt / GDP (%)",
     ylim = c(y_min, y_max),
-    main = main,
-    ...
-  )
+    main = main
+  ), list(...)))
 
   grid(lty = 3, col = "grey80")
 
