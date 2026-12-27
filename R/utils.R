@@ -46,12 +46,51 @@ recycle_input <- function(x, n, name) {
   x
 }
 
-# Order that puts observations labelled by `years` oldest first
+# Order that puts observations labelled by `years` oldest first. Both callers
+# compare each row with the one before, so a missing year would be read as a
+# one-year change.
 order_years <- function(years) {
+  validate_numeric_vector(years, "years")
   if (anyDuplicated(years) > 0) {
     cli_abort("{.arg years} must not contain duplicates.")
   }
-  order(years)
+  o <- order(years)
+  step <- diff(years[o])
+  if (length(step) && any(abs(step - min(step)) > 1e-8)) {
+    gap <- which(step - min(step) > 1e-8)[1]
+    cli_abort(c(
+      "{.arg years} must be evenly spaced.",
+      "x" = "There is a gap between {years[o][gap]} and {years[o][gap + 1]}.",
+      "i" = "Analyse the years on each side of it separately."
+    ))
+  }
+  o
+}
+
+validate_growth <- function(x) {
+  validate_numeric_vector(x, "gdp_growth")
+  if (any(x <= -1)) {
+    cli_abort("{.arg gdp_growth} must be greater than -1 (100% contraction).")
+  }
+}
+
+# Everything is a decimal. Typing 4 for 4% gives a debt path that looks like an
+# answer. Inflation can carry growth past 100% a year, so this only warns.
+warn_if_percent <- function(...) {
+  x <- list(...)
+  limit <- ifelse(names(x) == "debt", 10, 1)
+  big <- names(x)[mapply(function(v, l) any(abs(v) >= l), x, limit)]
+  if (length(big)) {
+    cli_warn(c(
+      "{.arg {big}} {?looks/look} like {?a percentage/percentages}.",
+      "i" = "Enter decimals: {.code 0.04} for 4%, {.code 0.90} for 90% of GDP."
+    ))
+  }
+}
+
+# Corner of a line chart that starts at zero where a legend hides least
+legend_corner <- function(y, y_lim, side) {
+  paste0(if (min(y) > mean(y_lim)) "bottom" else "top", side)
 }
 
 # Format a ratio as percentage string

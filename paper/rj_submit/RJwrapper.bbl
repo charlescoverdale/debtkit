@@ -1,14 +1,9 @@
-\begin{thebibliography}{11}
+\begin{thebibliography}{10}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
-
-\bibitem[Blanchard(2023)]{blanchard2023fiscal}
-O.~Blanchard.
-\newblock \emph{Fiscal Policy under Low Interest Rates}.
-\newblock MIT Press, Cambridge, MA, 2023.
 
 \bibitem[Blanchard(1990)]{blanchard1990}
 O.~J. Blanchard.
@@ -32,12 +27,6 @@ O.~Celasun, X.~Debrun, and J.~D. Ostry.
 \newblock Debt sustainability monitor 2024.
 \newblock European Economy Institutional Paper 306, European Commission, Directorate-General for Economic and Financial Affairs, 2025.
 
-\bibitem[Furman and Summers(2020)]{furman2020reconsideration}
-J.~Furman and L.~H. Summers.
-\newblock A reconsideration of fiscal policy in the era of low interest rates.
-\newblock Discussion draft, Brookings Institution, 2020.
-\newblock URL \url{https://www.brookings.edu/wp-content/uploads/2020/11/furman-summers-fiscal-reconsideration-discussion-draft.pdf}.
-
 \bibitem[Ghosh et~al.(2013)Ghosh, Kim, Mendoza, Ostry, and Qureshi]{ghosh2013fiscal}
 A.~R. Ghosh, J.~I. Kim, E.~G. Mendoza, J.~D. Ostry, and M.~S. Qureshi.
 \newblock Fiscal fatigue, fiscal space and debt sustainability in advanced economies.
@@ -59,6 +48,12 @@ E.~G. Mendoza and J.~D. Ostry.
 \newblock International evidence on fiscal solvency: Is fiscal policy `responsible'?
 \newblock \emph{Journal of Monetary Economics}, 55\penalty0 (6):\penalty0 1081--1093, 2008.
 \newblock \doi{10.1016/j.jmoneco.2008.06.003}.
+
+\bibitem[{Office of Management and Budget}(2026)]{omb2026}
+{Office of Management and Budget}.
+\newblock Historical tables, budget of the {United States} government, fiscal year 2027, 2026.
+\newblock URL \url{https://www.whitehouse.gov/omb/information-resources/budget/historical-tables/}.
+\newblock Tables 1.1, 3.1, 7.1 and 10.1.
 
 \bibitem[Stock and Watson(2007)]{stock2007why}
 J.~H. Stock and M.~W. Watson.

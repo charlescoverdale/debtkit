@@ -40,8 +40,8 @@ test_that("quantiles matrix has correct dimensions", {
 })
 
 test_that("baseline has correct length", {
-  fan <- dk_fan_chart(0.90, 0.03, 0.02, -0.02, n_sim = 50, horizon = 8,
-                      seed = 42)
+  fan <- dk_fan_chart(0.90, 0.03, 0.02, -0.02, shock_vcov = diag(3) * 1e-4,
+                      n_sim = 50, horizon = 8, seed = 42)
   expect_length(fan$baseline, 9)
 })
 
@@ -59,17 +59,12 @@ test_that("with seed, results are reproducible", {
   expect_equal(fan1$simulations, fan2$simulations)
 })
 
-test_that("with no shocks provided, all paths equal baseline (zero variance)", {
-  fan <- dk_fan_chart(0.90, 0.03, 0.02, -0.02, shocks = NULL,
-                      shock_vcov = NULL, n_sim = 50, horizon = 5, seed = 42)
-  for (i in seq_len(50)) {
-    expect_equal(fan$simulations[i, ], fan$baseline, tolerance = 1e-10)
-  }
-})
-
-test_that("with no shocks at all, all paths equal baseline", {
-  fan <- dk_fan_chart(0.90, 0.03, 0.02, -0.02,
-                      n_sim = 50, horizon = 5, seed = 42)
+test_that("with no shocks, all paths equal the baseline and a warning says so", {
+  expect_warning(
+    fan <- dk_fan_chart(0.90, 0.03, 0.02, -0.02,
+                        n_sim = 50, horizon = 5, seed = 42),
+    "every simulated path is the baseline"
+  )
   for (i in seq_len(50)) {
     expect_equal(fan$simulations[i, ], fan$baseline, tolerance = 1e-10)
   }
@@ -103,14 +98,14 @@ test_that("all simulations start at initial debt", {
 })
 
 test_that("baseline starts at initial debt", {
-  fan <- dk_fan_chart(0.60, 0.03, 0.02, -0.02, n_sim = 10, horizon = 5,
-                      seed = 42)
+  fan <- dk_fan_chart(0.60, 0.03, 0.02, -0.02, shock_vcov = diag(3) * 1e-4,
+                      n_sim = 10, horizon = 5, seed = 42)
   expect_equal(fan$baseline[1], 0.60)
 })
 
 test_that("print runs without error", {
-  fan <- dk_fan_chart(0.90, 0.03, 0.02, -0.02, n_sim = 50, horizon = 5,
-                      seed = 42)
+  fan <- dk_fan_chart(0.90, 0.03, 0.02, -0.02, shock_vcov = diag(3) * 1e-4,
+                      n_sim = 50, horizon = 5, seed = 42)
   expect_no_error(print(fan))
 })
 

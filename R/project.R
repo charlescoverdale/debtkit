@@ -11,8 +11,8 @@
 #' and \eqn{sfa} captures stock-flow adjustments (e.g. privatisation receipts,
 #' exchange-rate valuation changes, below-the-line operations).
 #'
-#' @param debt Numeric scalar. Initial debt-to-GDP ratio (e.g., `0.90` for
-#'   90 per cent of GDP).
+#' @param debt Numeric scalar. Initial debt-to-GDP ratio. This and the other
+#'   inputs are decimals: `0.90` for 90 per cent of GDP, `0.04` for 4 per cent.
 #' @param interest_rate Numeric scalar or vector of length `horizon`. Nominal
 #'   effective interest rate on government debt.
 #' @param gdp_growth Numeric scalar or vector of length `horizon`. Nominal GDP
@@ -24,8 +24,9 @@
 #'   adjustment as a share of GDP. Default `0`.
 #' @param horizon Integer scalar. Number of years to project forward. Default
 #'   `10`.
-#' @param date Optional `Date`. If supplied, the projection is anchored to
-#'   this date (stored in the output for labelling purposes).
+#' @param date Optional `Date` of the starting debt ratio. If supplied, the
+#'   projection is labelled with calendar years: the first projected year is the
+#'   one after it.
 #'
 #' @return An S3 object of class `dk_projection` containing:
 #' \describe{
@@ -70,9 +71,12 @@ dk_project <- function(debt,
   validate_scalar(debt, "debt")
   validate_positive_integer(horizon, "horizon")
   validate_numeric_vector(interest_rate, "interest_rate")
-  validate_numeric_vector(gdp_growth, "gdp_growth")
+  validate_growth(gdp_growth)
   validate_numeric_vector(primary_balance, "primary_balance")
   validate_numeric_vector(sfa, "sfa")
+  warn_if_percent(debt = debt, interest_rate = interest_rate,
+                  gdp_growth = gdp_growth, primary_balance = primary_balance,
+                  sfa = sfa)
 
   if (!is.null(date) && !inherits(date, "Date")) {
     cli_abort("{.arg date} must be a {.cls Date} or {.val NULL}.")
@@ -84,12 +88,6 @@ dk_project <- function(debt,
   g  <- recycle_input(gdp_growth, horizon, "gdp_growth")
   pb <- recycle_input(primary_balance, horizon, "primary_balance")
   sf <- recycle_input(sfa, horizon, "sfa")
-
-
-  # -- Check for pathological growth rates ------------------------------------
-  if (any(g <= -1)) {
-    cli_abort("{.arg gdp_growth} must be greater than -1 (100% contraction).")
-  }
 
 
   # -- Project debt path ------------------------------------------------------
@@ -244,7 +242,7 @@ plot.dk_projection <- function(x, main = "Debt-to-GDP Projection", ...) {
   points(years, debt_pct, pch = 19, col = "black", cex = 0.8)
 
   legend(
-    "topright",
+    legend_corner(debt_pct, c(y_min, y_max), "right"),
     legend = c("Debt path", "60% reference", "90% reference"),
     col = c("black", "steelblue", "firebrick"),
     lty = c(1, 2, 2),

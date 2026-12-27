@@ -161,7 +161,7 @@ plot.dk_comparison <- function(x, main = "Debt Projection Comparison", ...) {
   }
 
   legend(
-    "topleft",
+    legend_corner(all_vals, c(y_min, y_max), "left"),
     legend = scenario_names,
     col = cols[seq_len(n)],
     lwd = 2,

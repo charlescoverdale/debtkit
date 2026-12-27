@@ -1,6 +1,6 @@
 # debtkit: full API reference
 
-> Analyses government debt sustainability using the standard debt dynamics framework from Blanchard (1990) and the IMF Debt Sustainability Analysis methodology (IMF, 2013) and the Sovereign Risk and Debt Sustainability Framework (IMF, 2022).
+> Analyses government debt sustainability using the standard debt dynamics framework from Blanchard (1990) and simplified versions of the tools in the International Monetary Fund's 2013 guidance note on debt sustainability analysis.
 
 - Version: 0.1.4.9000
 - Install: `install.packages("debtkit")`
@@ -36,10 +36,10 @@ dk_bohn_test(
 
 - `primary_balance`: Numeric vector of primary balance-to-GDP ratios.
 - `debt`: Numeric vector of lagged debt-to-GDP ratios (same length as `primary_balance`).
-- `controls`: Optional data.frame of control variables (same number of rows as `primary_balance`). Each column enters the regression as a separate regressor.
-- `method`: Character; `"ols"` (default) for a single OLS regression over the full sample, `"rolling"` for rolling-window regressions, or `"quadratic"` for a non-linear specification that includes a squared debt term to detect fiscal fatigue (Ghosh et al. 2013).
-- `window`: Integer; rolling window size. Required when `method = "rolling"`, ignored otherwise.
-- `robust_se`: Logical; if `TRUE`, compute Newey-West HAC standard errors using a Bartlett kernel with automatic bandwidth `floor(4*(n/100)^(2/9))`. This corrects for serial correlation in fiscal data. Default `FALSE`.
+- `controls`: Optional data.frame of control variables (same number of rows as `primary_balance`). Each column enters the regression as a separate regressor. Rows with missing values are left out.
+- `method`: Character; `"ols"` (default) for a single OLS regression over the full sample, `"rolling"` for rolling-window regressions, or `"quadratic"` for a non-linear specification that includes a squared debt term, a simple check for fiscal fatigue: a response that weakens as debt rises. Ghosh et al. (2013), who coined the term, fit a cubic.
+- `window`: Integer; rolling window size. Required when `method = "rolling"`, ignored otherwise. At least one more than the number of coefficients (3 without controls).
+- `robust_se`: Logical; if `TRUE`, compute Newey-West HAC standard errors using a Bartlett kernel with automatic bandwidth `floor(4*(n/100)^(2/9))`, where `n` is the number of observations in the regression (the window, for `method = "rolling"`). This corrects for serial correlation in fiscal data. Default `FALSE`.
 
 **Returns**
 
@@ -48,15 +48,18 @@ An S3 object of class `dk_bohn` with components:
 - `rho`: Estimated fiscal response coefficient (full sample or last rolling window).
 - `rho_se`: Standard error of `rho`.
 - `rho_pvalue`: p-value for the test H0: rho = 0.
-- `sustainable`: Logical; `TRUE` if `rho > 0` and `rho_pvalue < 0.05`.
+- `sustainable`: Logical; `TRUE` if `rho > 0` and `rho_pvalue < 0.05`. For `method = "quadratic"`, `TRUE` if `response > 0` and `response_pvalue < 0.05`.
 - `model`: The `lm` object from the full-sample (OLS/quadratic) or last-window (rolling) regression.
 - `method`: The method used (`"ols"`, `"rolling"`, or `"quadratic"`).
-- `rho_ts`: A data.frame with columns `index`, `rho`, `rho_lower`, `rho_upper` if `method = "rolling"`; `NULL` otherwise.
+- `rho_ts`: A data.frame with columns `index`, `rho`, `rho_lower`, `rho_upper` (95 percent interval, t distribution) if `method = "rolling"`; `NULL` otherwise.
+- `n_obs`: Number of observations used.
 - `robust_se`: Logical; whether HAC standard errors were used.
 - `rho2`: Coefficient on debt squared (only for `method = "quadratic"`).
 - `rho2_se`: Standard error of `rho2` (quadratic only).
 - `rho2_pvalue`: p-value for `rho2` (quadratic only).
-- `turning_point`: Debt level where fiscal response peaks, `-rho/(2*rho2)` (quadratic only).
+- `turning_point`: Debt level where the fiscal response is zero, `-rho/(2*rho2)` (quadratic only). The primary balance peaks there if `rho2 < 0`; at higher debt the response is negative.
+- `response, response_se, response_pvalue`: Fiscal response at `response_debt`, its standard error and p-value (quadratic only).
+- `response_debt`: The latest debt level (quadratic only).
 
 **Example**
 
@@ -86,15 +89,15 @@ dk_compare(..., metric = "debt")
 
 **Arguments**
 
-- `...`: Named `dk_projection` objects to compare. Names are used as scenario labels.
+- `...`: Named `dk_projection` objects to compare. Names are used as scenario labels and must be unique. Projections made with a `date` are aligned on calendar years, so give a `date` to all of them or to none.
 - `metric`: Character. The metric to compare. Currently only `"debt"` is supported. Default `"debt"`.
 
 **Returns**
 
 An S3 object of class `dk_comparison` containing:
 
-- `paths`: A `data.frame` with a `year` column and one column per scenario, giving the debt-to-GDP path.
-- `terminal`: Named numeric vector of terminal debt-to-GDP ratios.
+- `paths`: A `data.frame` with a `year` column and one column per scenario, giving the debt-to-GDP path. `NA` in years that a scenario does not cover.
+- `terminal`: Named numeric vector of debt-to-GDP ratios in the last year of each scenario.
 
 **Example**
 
@@ -133,7 +136,7 @@ dk_decompose(debt, interest_rate, gdp_growth, primary_balance, years = NULL)
 - `interest_rate`: Numeric vector of effective interest rates on government debt. Must be the same length as `debt`.
 - `gdp_growth`: Numeric vector of nominal GDP growth rates. Must be the same length as `debt`.
 - `primary_balance`: Numeric vector of primary balance-to-GDP ratios (positive = surplus). Must be the same length as `debt`.
-- `years`: Optional integer vector of year labels. Must be the same length as `debt`. If `NULL` (default), years are numbered sequentially.
+- `years`: Optional integer vector of year labels. Must be the same length as `debt`, without duplicates or gaps. The data are put in date order first. If `NULL` (default), the data must run from oldest to newest, and years are numbered sequentially.
 
 **Returns**
 
@@ -179,11 +182,11 @@ dk_estimate_shocks(
 
 **Arguments**
 
-- `gdp_growth`: Numeric vector of historical real GDP growth rates.
+- `gdp_growth`: Numeric vector of historical GDP growth rates: nominal if `interest_rate` is nominal, real if it is real.
 - `interest_rate`: Numeric vector of historical nominal (or real) interest rates.
 - `primary_balance`: Numeric vector of historical primary balance-to-GDP ratios.
 - `method`: Character; one of `"var"` (default), `"bootstrap"`, or `"normal"`.
-- `years`: Optional numeric vector of year labels (same length as data).
+- `years`: Optional numeric vector of year labels (same length as data). If given, the series are put in date order before estimation and gaps are an error; otherwise they must already run from oldest to newest, without gaps.
 
 **Returns**
 
@@ -193,7 +196,7 @@ An S3 object of class `dk_shocks` with components:
 - `means`: Named numeric vector of variable means.
 - `method`: The estimation method used.
 - `residuals`: Matrix of residuals (for `"var"` and `"bootstrap"`) or `NULL` (for `"normal"`).
-- `var_coefficients`: VAR(1) coefficient matrix (for `"var"`) or `NULL`.
+- `var_coefficients`: VAR(1) coefficient matrix (for `"var"` and `"bootstrap"`), rows are equations, or `NULL` (for `"normal"`).
 - `n_obs`: Number of observations used.
 
 **Example**
@@ -214,7 +217,7 @@ print(shocks)
 
 **Stochastic Debt Fan Chart**
 
-Projects debt-to-GDP paths via Monte Carlo simulation using the standard debt dynamics equation. At each step, correlated shocks to growth, the interest rate, and the primary balance are drawn from a multivariate normal distribution and added to the baseline paths. The result is a fan chart showing the distribution of projected debt paths.
+Projects debt-to-GDP paths via Monte Carlo simulation using the standard debt dynamics equation. In each year, correlated shocks to growth, the interest rate, and the primary balance are drawn and added to the baseline paths. The result is a fan chart showing the distribution of projected debt paths.
 
 **Usage**
 
@@ -239,8 +242,8 @@ dk_fan_chart(
 - `interest_rate`: Numeric scalar or vector of length `horizon`; baseline interest rate path.
 - `gdp_growth`: Numeric scalar or vector of length `horizon`; baseline GDP growth path.
 - `primary_balance`: Numeric scalar or vector of length `horizon`; baseline primary balance-to-GDP path.
-- `shocks`: A `dk_shocks` object (from `dk_estimate_shocks()`) providing the shock distribution, or `NULL`.
-- `shock_vcov`: Optional 3x3 variance-covariance matrix (alternative to `shocks`). Rows/columns ordered: growth, interest_rate, primary_balance. Ignored if `shocks` is provided.
+- `shocks`: A `dk_shocks` object (from `dk_estimate_shocks()`) providing the shock distribution. With neither `shocks` nor `shock_vcov` every path is the baseline, and a warning says so.
+- `shock_vcov`: Optional 3x3 variance-covariance matrix (alternative to `shocks`). Rows/columns ordered: growth, interest_rate, primary_balance. A zero variance switches a shock off. Ignored if `shocks` is provided.
 - `n_sim`: Integer; number of Monte Carlo simulations (default 1000).
 - `horizon`: Integer; projection horizon in years (default 5).
 - `confidence`: Numeric vector of quantile levels for fan bands (default `c(0.10, 0.25, 0.50, 0.75, 0.90)`).
@@ -291,16 +294,26 @@ Computes gross financing needs (GFN) as a share of GDP over a projection horizon
 **Usage**
 
 ```r
-dk_gfn(debt, interest_rate, maturity_profile, primary_balance, horizon = 5)
+dk_gfn(
+  debt,
+  interest_rate,
+  maturity_profile,
+  primary_balance,
+  horizon = 5,
+  gdp_growth = NULL,
+  average_maturity = NULL
+)
 ```
 
 **Arguments**
 
 - `debt`: Numeric scalar. Initial debt-to-GDP ratio.
 - `interest_rate`: Numeric scalar or vector of length `horizon`. Effective nominal interest rate on government debt.
-- `maturity_profile`: Numeric vector or scalar. If a vector, gives the share of GDP maturing in each year of the horizon. If a scalar, interpreted as the average maturity in years; debt is assumed to mature uniformly at `debt / maturity_profile` per year.
+- `maturity_profile`: Numeric vector or scalar. If a vector, gives the share of GDP maturing in each year of the horizon. If a scalar, interpreted as the average maturity in years; debt is assumed to mature uniformly at `debt / maturity_profile` per year. With `horizon = 1` a single value could mean either. A value below 1 and no larger than `debt` is then read as the share of GDP maturing, with a message; a value of 1 or more and larger than `debt` as an average maturity; anything else is an error. Use `average_maturity` to avoid the question.
 - `primary_balance`: Numeric scalar or vector of length `horizon`. Primary balance as a share of GDP (positive = surplus).
 - `horizon`: Integer scalar. Projection horizon in years. Default `5`.
+- `gdp_growth`: Numeric scalar or vector of length `horizon`. Nominal GDP growth rate. If `NULL` (default), GDP is assumed not to grow.
+- `average_maturity`: Numeric scalar. Average maturity of the debt in years, given instead of `maturity_profile`.
 
 **Returns**
 
@@ -317,12 +330,13 @@ A `data.frame` with columns:
 ```r
 # Scalar average maturity of 7 years
 dk_gfn(debt = 0.90, interest_rate = 0.03,
-       maturity_profile = 7, primary_balance = -0.02)
+       maturity_profile = 7, primary_balance = -0.02,
+       gdp_growth = 0.04)
 
 # Explicit maturity profile
 dk_gfn(debt = 0.90, interest_rate = 0.03,
        maturity_profile = c(0.15, 0.12, 0.10, 0.08, 0.05),
-       primary_balance = -0.02)
+       primary_balance = -0.02, gdp_growth = 0.04)
 ```
 
 ---
@@ -331,7 +345,7 @@ dk_gfn(debt = 0.90, interest_rate = 0.03,
 
 **IMF-Style Risk Heat Map**
 
-Classifies sovereign debt risk as low, medium, or high based on IMF (2013) thresholds for debt-to-GDP, gross financing needs, and optional debt-profile indicators. Advanced economies and emerging markets use different thresholds.
+Classifies sovereign debt risk as low, medium, or high from debt-to-GDP, gross financing needs, and optional debt-profile indicators, using thresholds in the IMF's 2013 guidance note. Advanced economies and emerging markets use different thresholds. A value is low below the first threshold, high above the second and medium in between.
 
 **Usage**
 
@@ -353,14 +367,14 @@ dk_heat_map(
   - `fx_share`: Share of foreign-currency-denominated debt.
   - `nonresident_share`: Share of debt held by non-residents.
   - `bank_share`: Share of debt held by domestic banks.
-  - `change_st_debt`: Year-on-year change in the share of short-term debt (in percentage points of GDP).
+  - `change_st_debt`: Year-on-year change in the share of short-term debt in total debt (`0.01` for a rise of 1 percentage point).
 - `country_type`: Character. Either `"ae"` (advanced economy, default) or `"em"` (emerging market).
 
 **Returns**
 
 An S3 object of class `dk_heatmap` containing:
 
-- `ratings`: Named list of risk ratings (`"low"`, `"medium"`, or `"high"`) for each indicator.
+- `ratings`: Named list of risk ratings (`"low"`, `"medium"`, or `"high"`) for each indicator, `NA` where there is no benchmark.
 - `overall`: Character. Overall risk level: `"high"` if any indicator is high, `"medium"` if any is medium, otherwise `"low"`.
 - `values`: Named list of input values.
 - `thresholds`: The thresholds used for classification.
@@ -372,7 +386,7 @@ An S3 object of class `dk_heatmap` containing:
 hm <- dk_heat_map(
   debt = 0.90,
   gross_financing_needs = 0.18,
-  debt_profile = list(fx_share = 0.30, share_st_debt = 0.15),
+  debt_profile = list(nonresident_share = 0.35, share_st_debt = 0.12),
   country_type = "ae"
 )
 hm
@@ -402,13 +416,13 @@ dk_project(
 
 **Arguments**
 
-- `debt`: Numeric scalar. Initial debt-to-GDP ratio (e.g., `0.90` for 90 per cent of GDP).
+- `debt`: Numeric scalar. Initial debt-to-GDP ratio. This and the other inputs are decimals: `0.90` for 90 per cent of GDP, `0.04` for 4 per cent.
 - `interest_rate`: Numeric scalar or vector of length `horizon`. Nominal effective interest rate on government debt.
 - `gdp_growth`: Numeric scalar or vector of length `horizon`. Nominal GDP growth rate.
 - `primary_balance`: Numeric scalar or vector of length `horizon`. Primary balance as a share of GDP. Positive values denote a surplus; negative values a deficit.
 - `sfa`: Numeric scalar or vector of length `horizon`. Stock-flow adjustment as a share of GDP. Default `0`.
 - `horizon`: Integer scalar. Number of years to project forward. Default `10`.
-- `date`: Optional `Date`. If supplied, the projection is anchored to this date (stored in the output for labelling purposes).
+- `date`: Optional `Date` of the starting debt ratio. If supplied, the projection is labelled with calendar years: the first projected year is the one after it.
 
 **Returns**
 
@@ -439,7 +453,7 @@ plot(proj)
 
 **Interest Rate-Growth Differential and Debt-Stabilising Primary Balance**
 
-Computes the interest rate-growth differential (r - g), a key indicator of debt sustainability. When r > g, debt grows faster than the economy (the "snowball effect" is adverse) and a primary surplus is needed to stabilise the debt ratio. When r < g, the government can run a primary deficit and still see the debt ratio fall.
+Computes the interest rate-growth differential (r - g), a key indicator of debt sustainability. When r > g, debt grows faster than the economy (the "snowball effect" is adverse) and a primary surplus is needed to stabilise the debt ratio. When r < g, the government can run a small enough primary deficit and still see the debt ratio fall.
 
 **Usage**
 
@@ -523,9 +537,9 @@ d$years
 
 ## `dk_stress_test()`
 
-**IMF Standardised Stress Tests**
+**IMF-Style Stress Tests**
 
-Applies six standardised IMF stress-test scenarios to a baseline debt projection using the debt dynamics equation:
+Applies six stress-test scenarios, based on those in the IMF's debt sustainability framework, to a baseline debt projection using the debt dynamics equation:
 
 **Usage**
 
@@ -553,11 +567,11 @@ dk_stress_test(
 - `gdp_growth`: Numeric scalar or vector of length `horizon`. Baseline nominal GDP growth rate.
 - `primary_balance`: Numeric scalar or vector of length `horizon`. Baseline primary balance as a share of GDP (positive = surplus).
 - `horizon`: Integer scalar. Projection horizon in years. Default `5`.
-- `growth_shock`: Numeric scalar. Percentage-point reduction in GDP growth applied in the first two years. Default `-0.01` (1 pp lower growth).
+- `growth_shock`: Numeric scalar. Size of the reduction in GDP growth applied in the first two years. The sign is ignored: `-0.01` (default) and `0.01` both mean 1 pp lower growth.
 - `interest_shock`: Numeric scalar. Percentage-point increase in the interest rate. Default `0.02` (200 basis points).
-- `exchange_shock`: Numeric scalar. Depreciation fraction applied to foreign-currency debt. Default `0.15` (15 per cent depreciation).
+- `exchange_shock`: Numeric scalar. Depreciation applied to foreign-currency debt, measured as the IMF does: the rise in the local-currency price of foreign currency. Default `0.15` (foreign currency costs 15 per cent more).
 - `fx_share`: Numeric scalar. Share of debt denominated in foreign currency. Default `0`.
-- `pb_shock`: Numeric scalar. Percentage-point deterioration in primary balance in the first two years. Default `-0.01`.
+- `pb_shock`: Numeric scalar. Size of the deterioration in the primary balance in the first two years. The sign is ignored: `-0.01` (default) and `0.01` both mean a primary balance 1 pp of GDP lower.
 - `contingent_shock`: Numeric scalar. One-off increase in debt-to-GDP from contingent liabilities materialising. Default `0.10`.
 - `calibrate`: Optional named list for data-driven shock calibration. Should contain numeric vectors `gdp_growth_hist`, `interest_rate_hist`, and `primary_balance_hist`. When provided, shock sizes are computed as one standard deviation of each historical series, replacing the fixed defaults. When `NULL` (default), the fixed defaults are used.
 
@@ -610,8 +624,8 @@ dk_sustainability_gap(
 
 - `debt`: Numeric scalar. Current debt-to-GDP ratio.
 - `structural_balance`: Numeric scalar. Current structural primary balance as a share of GDP (positive = surplus).
-- `gdp_growth`: Numeric scalar. Real GDP growth rate.
-- `interest_rate`: Numeric scalar. Real interest rate.
+- `gdp_growth`: Numeric scalar. GDP growth rate, real or nominal.
+- `interest_rate`: Numeric scalar. Interest rate on government debt: real if `gdp_growth` is real, nominal if it is nominal. Real rates give the same answer as nominal ones with the same inflation in both.
 - `ageing_costs`: Numeric scalar. Projected increase in age-related expenditure as percentage points of GDP. Default `0`.
 - `target_debt`: Numeric scalar. Target debt-to-GDP ratio for S1. Default `0.60`.
 - `target_year`: Integer scalar. Number of years to reach the target debt ratio. Default `20`.
@@ -625,7 +639,7 @@ An S3 object of class `dk_sgap` containing:
 - `S2`: The S2 sustainability gap (or `NA` if not requested).
 - `risk_S1`: Risk classification for S1: `"low"`, `"medium"`, or `"high"`.
 - `risk_S2`: Risk classification for S2: `"low"`, `"medium"`, or `"high"`.
-- `required_pb`: The required structural primary balance implied by S1.
+- `required_pb`: The structural primary balance needed to reach the target, after paying for ageing costs.
 - `current_pb`: The current structural primary balance.
 - `inputs`: A list storing all input parameters.
 

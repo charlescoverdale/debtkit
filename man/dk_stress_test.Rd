@@ -40,8 +40,10 @@ applied in the first two years. The sign is ignored: \code{-0.01} (default) and
 \item{interest_shock}{Numeric scalar. Percentage-point increase in the
 interest rate. Default \code{0.02} (200 basis points).}
 
-\item{exchange_shock}{Numeric scalar. Depreciation fraction applied to
-foreign-currency debt. Default \code{0.15} (15 per cent depreciation).}
+\item{exchange_shock}{Numeric scalar. Depreciation applied to
+foreign-currency debt, measured as the IMF does: the rise in the
+local-currency price of foreign currency. Default \code{0.15} (foreign currency
+costs 15 per cent more).}
 
 \item{fx_share}{Numeric scalar. Share of debt denominated in foreign
 currency. Default \code{0}.}
@@ -86,7 +88,8 @@ two years.
 for the full horizon.
 \item \strong{Exchange rate shock}: debt increases by
 \code{debt * fx_share * exchange_shock} in year 1 (one-off stock-flow
-adjustment from currency depreciation).
+adjustment from currency depreciation). With the default \code{fx_share = 0}
+it does nothing.
 \item \strong{Primary balance shock}: primary balance reduced by \code{pb_shock} for
 the first two years.
 \item \strong{Combined shock}: simultaneous growth shock of \code{growth_shock / 2}
@@ -102,6 +105,9 @@ shocks and leaves the others out. In the IMF's tests a worse deficit also
 raises the interest rate, and lower growth also worsens the primary balance;
 here each shock moves only its own variable. To include such effects, run
 \code{\link[=dk_project]{dk_project()}} on paths of your own.
+
+The IMF replaced this framework in 2022 with the Sovereign Risk and Debt
+Sustainability Framework, which works differently and is not implemented here.
 }
 \examples{
 st <- dk_stress_test(

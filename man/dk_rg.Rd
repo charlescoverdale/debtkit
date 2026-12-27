@@ -37,7 +37,7 @@ Computes the interest rate-growth differential (\eqn{r - g}), a key
 indicator of debt sustainability. When \eqn{r > g}, debt grows faster than
 the economy (the "snowball effect" is adverse) and a primary surplus is
 needed to stabilise the debt ratio. When \eqn{r < g}, the government can
-run a primary deficit and still see the debt ratio fall.
+run a small enough primary deficit and still see the debt ratio fall.
 }
 \details{
 If \code{debt} is supplied, the function also computes the \strong{debt-stabilising

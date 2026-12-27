@@ -82,10 +82,9 @@ dk_gfn <- function(debt,
     ))
     gdp_growth <- 0
   }
-  validate_numeric_vector(gdp_growth, "gdp_growth")
-  if (any(gdp_growth <= -1)) {
-    cli_abort("{.arg gdp_growth} must be greater than -1 (100% contraction).")
-  }
+  validate_growth(gdp_growth)
+  warn_if_percent(debt = debt, interest_rate = interest_rate,
+                  gdp_growth = gdp_growth, primary_balance = primary_balance)
 
   # -- Recycle to horizon length ----------------------------------------------
   r  <- recycle_input(interest_rate, horizon, "interest_rate")

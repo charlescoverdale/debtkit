@@ -14,7 +14,8 @@
 #'     for the full horizon.
 #'   \item **Exchange rate shock**: debt increases by
 #'     `debt * fx_share * exchange_shock` in year 1 (one-off stock-flow
-#'     adjustment from currency depreciation).
+#'     adjustment from currency depreciation). With the default `fx_share = 0`
+#'     it does nothing.
 #'   \item **Primary balance shock**: primary balance reduced by `pb_shock` for
 #'     the first two years.
 #'   \item **Combined shock**: simultaneous growth shock of `growth_shock / 2`
@@ -31,6 +32,9 @@
 #' here each shock moves only its own variable. To include such effects, run
 #' [dk_project()] on paths of your own.
 #'
+#' The IMF replaced this framework in 2022 with the Sovereign Risk and Debt
+#' Sustainability Framework, which works differently and is not implemented here.
+#'
 #' @param debt Numeric scalar. Initial debt-to-GDP ratio.
 #' @param interest_rate Numeric scalar or vector of length `horizon`. Baseline
 #'   nominal effective interest rate.
@@ -44,8 +48,10 @@
 #'   `0.01` both mean 1 pp lower growth.
 #' @param interest_shock Numeric scalar. Percentage-point increase in the
 #'   interest rate. Default `0.02` (200 basis points).
-#' @param exchange_shock Numeric scalar. Depreciation fraction applied to
-#'   foreign-currency debt. Default `0.15` (15 per cent depreciation).
+#' @param exchange_shock Numeric scalar. Depreciation applied to
+#'   foreign-currency debt, measured as the IMF does: the rise in the
+#'   local-currency price of foreign currency. Default `0.15` (foreign currency
+#'   costs 15 per cent more).
 #' @param fx_share Numeric scalar. Share of debt denominated in foreign
 #'   currency. Default `0`.
 #' @param pb_shock Numeric scalar. Size of the deterioration in the primary
@@ -106,7 +112,7 @@ dk_stress_test <- function(debt,
   validate_scalar(debt, "debt")
   validate_positive_integer(horizon, "horizon")
   validate_numeric_vector(interest_rate, "interest_rate")
-  validate_numeric_vector(gdp_growth, "gdp_growth")
+  validate_growth(gdp_growth)
   validate_numeric_vector(primary_balance, "primary_balance")
   validate_scalar(growth_shock, "growth_shock")
   validate_scalar(interest_shock, "interest_shock")
@@ -114,6 +120,11 @@ dk_stress_test <- function(debt,
   validate_scalar(fx_share, "fx_share")
   validate_scalar(pb_shock, "pb_shock")
   validate_scalar(contingent_shock, "contingent_shock")
+
+  warn_if_percent(debt = debt, interest_rate = interest_rate,
+                  gdp_growth = gdp_growth, primary_balance = primary_balance,
+                  growth_shock = growth_shock, interest_shock = interest_shock,
+                  pb_shock = pb_shock)
 
   # Both are documented as reductions, so 0.01 must not raise growth
   growth_shock <- -abs(growth_shock)
@@ -246,7 +257,7 @@ dk_stress_test <- function(debt,
 
 #' @export
 print.dk_stress <- function(x, ...) {
-  cli_h1("IMF Stress Test Scenarios")
+  cli_h1("IMF-Style Stress Test Scenarios")
   cli_bullets(c(
     "*" = "Horizon: {x$inputs$horizon} year{?s}",
     "*" = "Initial debt/GDP: {fmt_pct(x$inputs$debt)}"
@@ -269,6 +280,9 @@ print.dk_stress <- function(x, ...) {
     stringsAsFactors = FALSE
   )
   print(tbl, row.names = FALSE, right = FALSE)
+  if (x$inputs$fx_share == 0) {
+    cat("\nThe exchange rate shock has no effect because fx_share is 0.\n")
+  }
 
   invisible(x)
 }
@@ -277,7 +291,7 @@ print.dk_stress <- function(x, ...) {
 # -- plot method --------------------------------------------------------------
 
 #' @export
-plot.dk_stress <- function(x, main = "IMF Stress Test Scenarios", ...) {
+plot.dk_stress <- function(x, main = "IMF-Style Stress Test Scenarios", ...) {
   sc <- x$scenarios
   years <- sc$year
 
@@ -320,7 +334,7 @@ plot.dk_stress <- function(x, main = "IMF Stress Test Scenarios", ...) {
   }
 
   legend(
-    "topleft",
+    legend_corner(debt_pct, c(y_min, y_max), "left"),
     legend = labels,
     col = cols,
     lty = c(1, rep(2, 6)),

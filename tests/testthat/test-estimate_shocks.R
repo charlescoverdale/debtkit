@@ -80,7 +80,7 @@ test_that("normal method vcov matches sample covariance", {
 
 test_that("rejects mismatched lengths", {
   expect_error(
-    dk_estimate_shocks(rnorm(30), rnorm(25), rnorm(30)),
+    dk_estimate_shocks(rnorm(30, 0, .01), rnorm(25, 0, .01), rnorm(30, 0, .01)),
     "interest_rate"
   )
 })

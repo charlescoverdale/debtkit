@@ -26,10 +26,12 @@ separate regressor. Rows with missing values are left out.}
 \item{method}{Character; \code{"ols"} (default) for a single OLS regression over
 the full sample, \code{"rolling"} for rolling-window regressions, or
 \code{"quadratic"} for a non-linear specification that includes a squared debt
-term to detect fiscal fatigue (Ghosh et al. 2013).}
+term, a simple check for fiscal fatigue: a response that weakens as debt
+rises. Ghosh et al. (2013), who coined the term, fit a cubic.}
 
 \item{window}{Integer; rolling window size. Required when
-\code{method = "rolling"}, ignored otherwise.}
+\code{method = "rolling"}, ignored otherwise. At least one more than the number
+of coefficients (3 without controls).}
 
 \item{robust_se}{Logical; if \code{TRUE}, compute Newey-West HAC standard errors
 using a Bartlett kernel with automatic bandwidth

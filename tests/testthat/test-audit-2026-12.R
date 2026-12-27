@@ -364,7 +364,7 @@ test_that("dk_estimate_shocks() uses years to order the data", {
 test_that("S1 is rated with its own thresholds from the 2012 report", {
   # r = g and debt on target, so both gaps are minus the structural balance
   rate <- function(gap) {
-    z <- dk_sustainability_gap(.6, -gap, .02, .02)
+    z <- suppressWarnings(dk_sustainability_gap(.6, -gap, .02, .02))
     expect_equal(c(z$S1, z$S2), c(gap, gap))
     c(z$risk_S1, z$risk_S2)
   }
@@ -379,7 +379,7 @@ test_that("S1 is rated with its own thresholds from the 2012 report", {
 test_that("S1 reaches the target when ageing costs step up as S2 assumes", {
   for (r in c(.01, .03, .05)) {
     z <- dk_sustainability_gap(.9, -.01, .03, r, ageing_costs = .03,
-                               target_debt = .6, target_year = 10)
+                               target_debt = .6, target_year = 10, indicator = "S1")
     d <- .9
     for (t in 1:10) d <- d * (1 + r) / 1.03 - (-.01 + z$S1 - .03)
     expect_equal(d, .6)
@@ -436,7 +436,7 @@ test_that("every plot method takes a title", {
   objects <- list(
     proj,
     dk_decompose(s$debt, s$interest_rate, s$gdp_growth, s$primary_balance, s$years),
-    dk_fan_chart(.9, .03, .04, 0, n_sim = 10),
+    dk_fan_chart(.9, .03, .04, 0, shock_vcov = diag(3) * 1e-4, n_sim = 10),
     dk_stress_test(.9, .03, .04, .01),
     dk_compare(A = proj),
     dk_gfn(.9, .03, 7, -.02, gdp_growth = .04),

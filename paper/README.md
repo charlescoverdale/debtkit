@@ -1,7 +1,8 @@
 # Paper and slides
 
 - `rj_submit/debtkit.Rmd` is the current paper, and `slides/slides.qmd` the
-  current slides. Both use the figures drawn by `make_figures.R`.
+  current slides.
+- `get_data.R` downloads the data, `make_figures.R` draws the figures and saves
+  every number the paper quotes.
 - `rj/` is a draft from April 2026, kept for the record. Its numbers and its
-  descriptions of other papers predate the corrections of December 2026, so
-  do not quote it.
+  descriptions of other papers are wrong in places, so do not quote it.

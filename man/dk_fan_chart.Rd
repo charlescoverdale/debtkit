@@ -30,7 +30,8 @@ baseline GDP growth path.}
 baseline primary balance-to-GDP path.}
 
 \item{shocks}{A \code{dk_shocks} object (from \code{\link[=dk_estimate_shocks]{dk_estimate_shocks()}}) providing
-the shock distribution, or \code{NULL}.}
+the shock distribution. With neither \code{shocks} nor \code{shock_vcov} every path is
+the baseline, and a warning says so.}
 
 \item{shock_vcov}{Optional 3x3 variance-covariance matrix (alternative to
 \code{shocks}). Rows/columns ordered: growth, interest_rate, primary_balance.
@@ -74,7 +75,8 @@ With shocks from \code{\link[=dk_estimate_shocks]{dk_estimate_shocks()}} by \cod
 deviation from the baseline in year t is
 \deqn{u_t = A u_{t-1} + e_t, \quad u_0 = 0}{u(t) = A u(t-1) + e(t), u(0) = 0}
 where \code{A} is \code{var_coefficients} and \code{e} is a new draw, from a multivariate
-normal distribution or, for \code{"bootstrap"}, from the residuals. This follows
+normal distribution or, for \code{"bootstrap"}, from the residuals, scaled to have
+that same covariance matrix. This follows
 Celasun, Debrun and Ostry (2006), who draw from the residual covariance
 matrix and let the VAR generate the paths. They differ in centring the paths
 on the VAR's own forecast, not on a baseline you supply, and in taking the

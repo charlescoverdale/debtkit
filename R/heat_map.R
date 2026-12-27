@@ -1,8 +1,20 @@
 #' IMF-Style Risk Heat Map
 #'
-#' Classifies sovereign debt risk as low, medium, or high based on IMF (2013)
-#' thresholds for debt-to-GDP, gross financing needs, and optional debt-profile
-#' indicators. Advanced economies and emerging markets use different thresholds.
+#' Classifies sovereign debt risk as low, medium, or high from debt-to-GDP, gross
+#' financing needs, and optional debt-profile indicators, using thresholds in the
+#' IMF's 2013 guidance note. Advanced economies and emerging markets use
+#' different thresholds. A value is low below the first threshold, high above the
+#' second and medium in between.
+#'
+#' For debt and gross financing needs, in per cent of GDP, the first threshold is
+#' the level above which the note asks for a deeper analysis (paragraph 7) and the
+#' second is its debt burden benchmark (Table 7):
+#'
+#' \tabular{lll}{
+#'   Indicator \tab Advanced economies \tab Emerging markets \cr
+#'   Debt \tab 60 and 85 \tab 50 and 70 \cr
+#'   Gross financing needs \tab 15 and 20 \tab 10 and 15
+#' }
 #'
 #' The debt-profile benchmarks are the lower and upper early warning benchmarks
 #' in Tables 5a and 5b of the guidance note, in per cent of total debt:
@@ -18,6 +30,14 @@
 #' `fx_share` is reported but not rated for them. It also has none for
 #' `share_st_debt` or `bank_share`: those thresholds (10 and 15 per cent, and 15
 #' and 25 per cent) are this package's own.
+#'
+#' The IMF's heat map is built differently. It rates debt and financing needs by
+#' whether they pass the benchmark in the baseline (high) or only in a stress test
+#' (medium), and it gives no overall rating. The overall rating here is this
+#' package's own.
+#'
+#' The IMF replaced this framework in 2022 with the Sovereign Risk and Debt
+#' Sustainability Framework, which works differently and is not implemented here.
 #'
 #' @param debt Numeric scalar. Debt-to-GDP ratio.
 #' @param gross_financing_needs Numeric scalar. Gross financing needs as a share
@@ -87,6 +107,12 @@ dk_heat_map <- function(debt,
       validate_scalar(debt_profile[[nm]], paste0("debt_profile$", nm))
     }
   }
+  do.call(warn_if_percent, c(
+    list(debt = debt, gross_financing_needs = gross_financing_needs),
+    debt_profile[intersect(names(debt_profile), c("share_st_debt", "fx_share",
+                                                 "nonresident_share", "bank_share",
+                                                 "change_st_debt"))]
+  ))
 
   # -- Define thresholds ------------------------------------------------------
   if (country_type == "ae") {
@@ -118,7 +144,7 @@ dk_heat_map <- function(debt,
   # -- Classification helper --------------------------------------------------
   classify <- function(value, thresh) {
     if (anyNA(thresh)) return(NA_character_)
-    if (value >= thresh["high"]) return("high")
+    if (value > thresh["high"]) return("high")
     if (value >= thresh["medium"]) return("medium")
     "low"
   }
@@ -175,7 +201,7 @@ print.dk_heatmap <- function(x, ...) {
   type_label <- if (x$country_type == "ae") "Advanced Economy" else
     "Emerging Market"
 
-  cli_h1("IMF Risk Heat Map ({type_label})")
+  cli_h1("IMF-Style Risk Heat Map ({type_label})")
 
   # Colour-coded risk labels
   colour_rating <- function(rating) {

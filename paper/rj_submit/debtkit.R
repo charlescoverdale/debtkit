@@ -5,41 +5,83 @@
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE,
                       fig.align = "center", out.width = "100%",
                       fig.pos = "H", out.extra = "")
+# Every number below comes from paper/make_figures.R, which also checks the
+# sentences that describe them in words.
+N <- readRDS("numbers.rds")
+f1 <- function(x) formatC(x, format = "f", digits = 1)
+f3 <- function(x) formatC(x, format = "f", digits = 3)
+part <- function(year, col) 100 * N$decomp[[col]][N$decomp$year == year]
+share <- function(col) 100 * N$last[[col]]
+us_debt <- function(year) f1(100 * N$us$debt[N$us$year == year])
 
 
-## ----decompose, fig.cap = "Annual contributions to the change in US federal debt/GDP, 2004 to 2023. Components: interest effect (red), growth effect (green, negative), primary deficit (orange, plotted positive so that a deficit adds to debt), stock-flow adjustment (grey). Dots mark the observed annual change in the debt ratio. The global financial crisis (2008 to 2010) shows a large positive interest and primary-deficit contribution. The 2020 pandemic year shows the largest single-year jump, driven by primary-deficit contribution. Source: FRED \\texttt{GFDEGDQ188S}, \\texttt{FYFSGDA188S}, \\texttt{IRLTLT01USM156N}, and \\texttt{A091RC1Q027SBEA}.", fig.alt = "A stacked column chart of annual contributions to the change in the US federal debt-to-GDP ratio from 2004 to 2023. Each year has four coloured bars: interest (red), growth (green, usually negative), primary deficit (orange), and stock-flow adjustment (grey). Black dots mark the total observed annual change in the debt ratio. Two periods stand out: 2008 to 2010 shows large positive interest and primary-deficit contributions, and 2020 shows the largest single-year jump, dominated by a very large positive orange bar."----
+## ----functions----------------------------------------------------------------
+tab <- data.frame(
+  Function = c("dk_project()", "dk_compare()", "dk_rg()", "dk_decompose()",
+               "dk_estimate_shocks()", "dk_fan_chart()", "dk_stress_test()",
+               "dk_bohn_test()", "dk_gfn()", "dk_heat_map()",
+               "dk_sustainability_gap()", "dk_sample_data()"),
+  Purpose = c("Project the debt ratio under given assumptions",
+              "Compare several projections",
+              "Interest-growth differential and debt-stabilising balance",
+              "Split past changes into their causes",
+              "Joint distribution of past shocks",
+              "Simulated debt paths and their quantiles",
+              "Six stress tests",
+              "Response of the primary balance to debt",
+              "Gross financing needs: deficits plus maturing debt",
+              "Debt and financing needs against IMF benchmarks",
+              "S1 and S2 indicators",
+              "Invented data for examples"))
+stopifnot(nrow(tab) == 12)
+if (knitr::is_latex_output()) {
+  tab$Function <- paste0("\\texttt{", gsub("_", "\\_", tab$Function, fixed = TRUE), "}")
+}
+knitr::kable(tab, booktabs = TRUE, escape = FALSE,
+             caption = "Functions in debtkit.")
+
+
+## ----example, eval = FALSE, echo = TRUE---------------------------------------
+# library(debtkit)
+# d <- dk_sample_data()
+# dk_decompose(d$debt, d$interest_rate, d$gdp_growth, d$primary_balance,
+#              years = d$years)
+# shocks <- dk_estimate_shocks(d$gdp_growth, d$interest_rate,
+#                              d$primary_balance)
+# dk_fan_chart(debt = 0.90, interest_rate = 0.04, gdp_growth = 0.03,
+#              primary_balance = -0.01, shocks = shocks, seed = 42)
+# dk_stress_test(debt = 0.90, interest_rate = 0.04, gdp_growth = 0.03,
+#                primary_balance = -0.01)
+
+
+## ----decompose, fig.cap = "Contributions to the yearly change in US federal debt held by the public, fiscal years 2004 to 2025, in percentage points of GDP. Dots mark the total change. Source: calculated from the Historical Tables of the US federal budget.", fig.alt = "A stacked column chart for 2004 to 2025. The primary deficit is the largest part in most years, with peaks in 2009 and 2020. Growth is below zero in every year but 2009. Black dots mark the total, which reaches almost 20 points in 2020."----
 knitr::include_graphics("figures/fig1_decompose.pdf")
 
 
-## ----cross-country, fig.cap = "Gross government debt, percentage of GDP, 1990 to 2023. Data: FRED series \\texttt{GFDEGDQ188S} (United States, aggregated to annual), \\texttt{GGGDTAGBA188N} (United Kingdom), \\texttt{DEBTTLJPA188A} (Japan). Japan reached roughly 240 per cent of GDP by 2022 and remains the outlier. The United Kingdom and the United States converged to roughly 100 per cent of GDP after the 2020 pandemic from starting points near 40 per cent in 1990.", fig.alt = "A line chart showing three time series of gross government debt as a percentage of GDP from 1990 to 2023 for Japan, the United States, and the United Kingdom. Japan rises from about 60 per cent in 1990 to roughly 240 per cent by the early 2020s and stays well above the other two countries throughout. The United States and the United Kingdom both start near 30 to 40 per cent in 1990 and rise gradually, with level jumps after 2008 and 2020, ending close to 100 to 120 per cent of GDP."----
+## ----crosscountry, fig.cap = "General government gross debt, per cent of GDP, 1990 to 2025 (United States from 2001, the first year in the database). Latest values may be IMF estimates. Source: IMF World Economic Outlook database, retrieved on 27 December 2026.", fig.alt = "A line chart of three countries. Japan rises from about 55 per cent in 1990 to about 230 per cent in 2020 and then falls to about 205. The United States rises from about 53 per cent in 2001 to about 124. The United Kingdom rises from about 28 per cent in 1990 to about 102."----
 knitr::include_graphics("figures/fig2_cross_country.pdf")
 
 
-## ----fan, fig.cap = "Stochastic fan chart for US federal debt held by the public, 2023 to 2033, 2000 Monte Carlo simulations. The shaded bands show simulation quantiles: the inner band is the 50 per cent interval (25th to 75th percentile), the outer band the 80 per cent interval (10th to 90th). The solid blue line is the simulation median; the red dashed line is the deterministic baseline that holds macro conditions fixed at their 2023 values. Shocks are drawn from a first-order VAR fitted to 2004 to 2023 residuals on growth, interest rate, and primary balance.", fig.alt = "A fan chart projecting US federal debt held by the public from 2023 to 2033. A dark blue solid line traces the simulation median, rising gently over time. A red dashed line marks the deterministic baseline. Two concentric shaded blue bands show the 50 per cent and 80 per cent uncertainty intervals, widening steadily from 2023 onward to span a broad range by 2033."----
+## ----countries----------------------------------------------------------------
+x <- N$imf
+with_year <- function(value, year) sprintf("%s (%d)", f1(value), year)
+knitr::kable(
+  data.frame(Country = x$Country, First = with_year(x$first, x$first_year),
+             Highest = with_year(x$peak, x$peak_year),
+             Latest = with_year(x$last, x$last_year)),
+  booktabs = TRUE, row.names = FALSE, align = "lrrr",
+  caption = "General government gross debt, per cent of GDP, with the year in brackets. Source: IMF World Economic Outlook database."
+)
+
+
+## ----fan, fig.cap = "Simulated paths of US federal debt held by the public, 2025 to 2035. 2,000 simulations with shocks from a first-order vector autoregression on fiscal years 2003 to 2025. The baseline keeps the 2025 interest rate, growth and primary balance.", fig.alt = "A fan chart. The baseline and the median rise together from about 99 to about 113 per cent of GDP. The 80 per cent band widens to between about 98 and 128 per cent in 2035."----
 knitr::include_graphics("figures/fig3_fan.pdf")
 
 
-## ----stress, fig.cap = "US federal debt/GDP under IMF standardised stress tests, five-year horizon from 2023. Baseline (grey) plus six alternatives: a one percentage-point growth shock, a two percentage-point interest shock, a one percentage-point primary-balance shock, a combined macro shock, an exchange-rate shock (US dollar debt, so effectively no impact), and a contingent-liability realisation. The interest shock is the most adverse single scenario for an advanced economy with rising near-term refinancing needs.", fig.alt = "A line chart showing seven five-year debt-to-GDP projections starting from 2023. A thick grey baseline rises modestly over five years. Six coloured scenario lines diverge from the baseline: the interest-rate shock climbs the fastest and sits well above the baseline by year five, the combined macro and contingent-liability shocks also rise well above baseline, the growth and primary-balance shocks sit moderately above, and the exchange-rate line tracks the baseline closely because US debt is dollar denominated."----
+## ----stress, fig.cap = "US federal debt held by the public under the six stress tests, 2025 to 2030, with default shock sizes.", fig.alt = "A line chart of six paths from about 99 per cent of GDP in 2025. The contingent liability path jumps to about 111 per cent in 2026. By 2030 the interest rate path is highest at about 116, just above contingent liabilities. The combined path reaches about 112, the growth and primary balance paths about 108 and the baseline about 106."----
 knitr::include_graphics("figures/fig4_stress.pdf")
 
 
-## ----bohn, fig.cap = "Bohn (1998) fiscal reaction function, US 2004 to 2023. Points are annual observations, coloured by year (blue 2004, red 2023). Red line: OLS fit with Newey-West standard errors. Dashed line at zero primary balance. The positive slope is consistent with a sustainable fiscal reaction function, but the 2004 to 2023 sample includes two large unprecedented shocks (the 2008 crisis and the 2020 pandemic) that widen the confidence interval around the slope estimate.", fig.alt = "A scatter plot with lagged debt-to-GDP on the horizontal axis and the primary balance on the vertical axis, for US annual observations from 2004 to 2023. Points are coloured on a blue-to-red gradient by year. A red regression line slopes gently upward across the cloud, consistent with a positive but modest reaction coefficient. A horizontal dashed line marks zero primary balance, with most points sitting below it and two very low outliers corresponding to 2009 and 2020."----
+## ----bohn, fig.cap = "US federal primary balance and debt held by the public at the end of the year before, fiscal years 1948 to 1995 and 2004 to 2025, with least squares lines.", fig.alt = "A scatter plot with two groups of points. For 1948 to 1995 the fitted line slopes upwards. For 2004 to 2025 it slopes downwards, and the lowest points are primary deficits of about 13, 11 and 8 per cent of GDP."----
 knitr::include_graphics("figures/fig5_bohn.pdf")
-
-
-## ----debt-panel---------------------------------------------------------------
-debt_panel <- data.frame(
-  Country = c("United States", "United Kingdom"),
-  `Debt/GDP (first)` = c("63.2% (1990)", "35.5% (1990)"),
-  `Debt/GDP (latest)` = c("122.3% (2024)", "103.1% (2024)"),
-  `Peak (year)` = c("133.9% (2020)", "104.1% (2020)"),
-  Change = c("+59.1 pp", "+67.6 pp"),
-  check.names = FALSE,
-  stringsAsFactors = FALSE
-)
-knitr::kable(
-  debt_panel,
-  caption = "General government gross debt, two advanced economies: first and latest observations plus peak. Data: IMF Fiscal Monitor (April 2024), general government gross debt as a percentage of GDP. The United Kingdom and the United States each rose from the 35 to 65 per cent range in 1990 to above 100 per cent by 2020.",
-  booktabs = TRUE
-)
 

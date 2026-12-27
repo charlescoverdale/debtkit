@@ -24,9 +24,11 @@
 #' @param method Character; `"ols"` (default) for a single OLS regression over
 #'   the full sample, `"rolling"` for rolling-window regressions, or
 #'   `"quadratic"` for a non-linear specification that includes a squared debt
-#'   term to detect fiscal fatigue (Ghosh et al. 2013).
+#'   term, a simple check for fiscal fatigue: a response that weakens as debt
+#'   rises. Ghosh et al. (2013), who coined the term, fit a cubic.
 #' @param window Integer; rolling window size. Required when
-#'   `method = "rolling"`, ignored otherwise.
+#'   `method = "rolling"`, ignored otherwise. At least one more than the number
+#'   of coefficients (3 without controls).
 #' @param robust_se Logical; if `TRUE`, compute Newey-West HAC standard errors
 #'   using a Bartlett kernel with automatic bandwidth
 #'   `floor(4*(n/100)^(2/9))`, where `n` is the number of observations in the
@@ -117,6 +119,10 @@ dk_bohn_test <- function(primary_balance,
     validate_positive_integer(window, "window")
     if (window > n) {
       cli_abort("{.arg window} ({window}) must not exceed sample size ({n}).")
+    }
+    n_coef <- 2L + NCOL(controls) * !is.null(controls)
+    if (window <= n_coef) {
+      cli_abort("{.arg window} must be at least {n_coef + 1} to estimate {n_coef} coefficients and their standard errors.")
     }
     if (window < 5) {
       cli_warn("{.arg window} is very small ({window}); estimates may be unreliable.")
@@ -317,7 +323,7 @@ print.dk_bohn <- function(x, ...) {
       "*" = "Response at latest debt ({round(x$response_debt, 3)}): {round(x$response, 4)} (SE = {round(x$response_se, 4)}, p = {format.pval(x$response_pvalue, digits = 3)})"
     ))
     if (x$rho2 < 0 && x$rho2_pvalue < 0.05) {
-      cli_bullets(c("!" = "Fiscal fatigue detected: negative and significant rho2."))
+      cli_bullets(c("!" = "rho2 is negative and significant: the response weakens as debt rises, a sign of fiscal fatigue."))
     }
   }
   quadratic <- x$method == "quadratic"

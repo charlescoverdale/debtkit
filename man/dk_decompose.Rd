@@ -19,7 +19,7 @@ same length as \code{debt}.}
 (positive = surplus). Must be the same length as \code{debt}.}
 
 \item{years}{Optional integer vector of year labels. Must be the same
-length as \code{debt}, without duplicates. The data are put in date order
+length as \code{debt}, without duplicates or gaps. The data are put in date order
 first. If \code{NULL} (default), the data must run from oldest to newest, and
 years are numbered sequentially.}
 }

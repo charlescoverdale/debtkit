@@ -26,8 +26,8 @@ balance-to-GDP ratios.}
 \code{"normal"}.}
 
 \item{years}{Optional numeric vector of year labels (same length as data).
-If given, the series are put in date order before estimation; otherwise
-they must already run from oldest to newest.}
+If given, the series are put in date order before estimation and gaps are an
+error; otherwise they must already run from oldest to newest, without gaps.}
 }
 \value{
 An S3 object of class \code{dk_shocks} with components:
@@ -55,7 +55,9 @@ on the lagged system. The residual variance-covariance matrix captures the
 joint shock distribution, and the coefficients say how far a shock carries
 over to the next year; \code{\link[=dk_fan_chart]{dk_fan_chart()}} uses both. For
 \code{method = "bootstrap"}, the same VAR(1) is estimated and \code{\link[=dk_fan_chart]{dk_fan_chart()}}
-draws whole years of residuals with replacement. For \code{method = "normal"},
+draws whole years of residuals with replacement, scaled up so that their
+variance is the one in \code{vcov}: least-squares residuals are smaller than the
+shocks behind them. For \code{method = "normal"},
 the sample means and covariance of the raw series are used directly, and
 shocks do not carry over.
 

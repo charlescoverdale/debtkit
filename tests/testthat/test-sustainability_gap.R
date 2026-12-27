@@ -27,10 +27,10 @@ test_that("S1 and S2 are numeric scalars", {
 })
 
 test_that("when current pb is very large surplus, gaps are negative", {
-  sg <- dk_sustainability_gap(
+  sg <- suppressWarnings(dk_sustainability_gap(
     debt = 0.30, structural_balance = 0.10,
     gdp_growth = 0.03, interest_rate = 0.02
-  )
+  ))
   # With very low debt, high surplus, and r < g, gaps should be negative
   expect_true(sg$S1 < 0)
   expect_true(sg$S2 < 0)
@@ -39,7 +39,7 @@ test_that("when current pb is very large surplus, gaps are negative", {
 test_that("risk classification: a negative S1 is low", {
   sg <- dk_sustainability_gap(
     debt = 0.30, structural_balance = 0.05,
-    gdp_growth = 0.03, interest_rate = 0.02
+    gdp_growth = 0.03, interest_rate = 0.02, indicator = "S1"
   )
   # With low debt and surplus, S1 should be below zero
   expect_equal(sg$risk_S1, "low")
@@ -108,12 +108,16 @@ test_that("S2 adds ageing costs as a flow, not their present value", {
   expect_lt(sg$S2, 0.10)
 })
 
-test_that("S2 stays finite and increasing in ageing costs when r <= g", {
+test_that("S2 warns and stays finite and increasing in ageing costs when r <= g", {
   for (r in c(0.01, 0.02)) {
-    base <- dk_sustainability_gap(0.90, -0.01, gdp_growth = 0.02,
-                                  interest_rate = r, ageing_costs = 0)
-    aged <- dk_sustainability_gap(0.90, -0.01, gdp_growth = 0.02,
-                                  interest_rate = r, ageing_costs = 0.02)
+    expect_warning(
+      base <- dk_sustainability_gap(0.90, -0.01, gdp_growth = 0.02,
+                                    interest_rate = r, ageing_costs = 0),
+      "S2 assumes an interest rate above GDP growth"
+    )
+    aged <- suppressWarnings(
+      dk_sustainability_gap(0.90, -0.01, gdp_growth = 0.02,
+                            interest_rate = r, ageing_costs = 0.02))
     expect_true(is.finite(aged$S2))
     expect_equal(aged$S2 - base$S2, 0.02)
   }

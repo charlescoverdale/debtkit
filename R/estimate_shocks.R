@@ -10,7 +10,9 @@
 #' joint shock distribution, and the coefficients say how far a shock carries
 #' over to the next year; [dk_fan_chart()] uses both. For
 #' `method = "bootstrap"`, the same VAR(1) is estimated and [dk_fan_chart()]
-#' draws whole years of residuals with replacement. For `method = "normal"`,
+#' draws whole years of residuals with replacement, scaled up so that their
+#' variance is the one in `vcov`: least-squares residuals are smaller than the
+#' shocks behind them. For `method = "normal"`,
 #' the sample means and covariance of the raw series are used directly, and
 #' shocks do not carry over.
 #'
@@ -26,8 +28,8 @@
 #' @param method Character; one of `"var"` (default), `"bootstrap"`, or
 #'   `"normal"`.
 #' @param years Optional numeric vector of year labels (same length as data).
-#'   If given, the series are put in date order before estimation; otherwise
-#'   they must already run from oldest to newest.
+#'   If given, the series are put in date order before estimation and gaps are an
+#'   error; otherwise they must already run from oldest to newest, without gaps.
 #'
 #' @return An S3 object of class `dk_shocks` with components:
 #' \describe{
@@ -63,6 +65,9 @@ dk_estimate_shocks <- function(gdp_growth,
   validate_numeric_vector(gdp_growth, "gdp_growth", min_length = 5)
   validate_numeric_vector(interest_rate, "interest_rate", min_length = 5)
   validate_numeric_vector(primary_balance, "primary_balance", min_length = 5)
+
+  warn_if_percent(gdp_growth = gdp_growth, interest_rate = interest_rate,
+                  primary_balance = primary_balance)
 
   n <- length(gdp_growth)
   if (length(interest_rate) != n) {

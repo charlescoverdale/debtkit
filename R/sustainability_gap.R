@@ -12,7 +12,10 @@
 #'
 #' **S2** measures the permanent adjustment needed to stabilise the debt-to-GDP
 #' ratio over an infinite horizon, including the cost of future increases in
-#' age-related spending.
+#' age-related spending. It is defined only if the interest rate is above growth:
+#' otherwise debt can be rolled over for ever and the infinite sum behind it does
+#' not converge (Annex 8.1 of the report). You get the balance that stabilises
+#' debt all the same, with a warning.
 #'
 #' **Ageing costs** enter both indicators as the average increase in spending
 #' over the period, weighted by the accumulated interest-growth factor
@@ -28,8 +31,10 @@
 #' @param debt Numeric scalar. Current debt-to-GDP ratio.
 #' @param structural_balance Numeric scalar. Current structural primary
 #'   balance as a share of GDP (positive = surplus).
-#' @param gdp_growth Numeric scalar. Real GDP growth rate.
-#' @param interest_rate Numeric scalar. Real interest rate.
+#' @param gdp_growth Numeric scalar. GDP growth rate, real or nominal.
+#' @param interest_rate Numeric scalar. Interest rate on government debt: real if
+#'   `gdp_growth` is real, nominal if it is nominal. Real rates give the same
+#'   answer as nominal ones with the same inflation in both.
 #' @param ageing_costs Numeric scalar. Projected increase in age-related
 #'   expenditure as percentage points of GDP. Default `0`.
 #' @param target_debt Numeric scalar. Target debt-to-GDP ratio for S1.
@@ -83,11 +88,18 @@ dk_sustainability_gap <- function(debt,
   validate_scalar(ageing_costs, "ageing_costs")
   validate_scalar(target_debt, "target_debt")
   validate_positive_integer(target_year, "target_year")
-  if (gdp_growth <= -1) {
-    cli_abort("{.arg gdp_growth} must be greater than -1 (100% contraction).")
-  }
+  validate_growth(gdp_growth)
+  warn_if_percent(debt = debt, structural_balance = structural_balance,
+                  gdp_growth = gdp_growth, interest_rate = interest_rate,
+                  ageing_costs = ageing_costs, target_debt = target_debt)
 
   indicator <- match.arg(indicator)
+  if (indicator != "S1" && interest_rate <= gdp_growth) {
+    cli_warn(c(
+      "S2 assumes an interest rate above GDP growth, and here it is not.",
+      "i" = "The value returned is the adjustment that keeps debt at its current ratio."
+    ))
+  }
 
   # -- Interest-growth differential -------------------------------------------
   r <- interest_rate

@@ -21,9 +21,11 @@ dk_sustainability_gap(
 \item{structural_balance}{Numeric scalar. Current structural primary
 balance as a share of GDP (positive = surplus).}
 
-\item{gdp_growth}{Numeric scalar. Real GDP growth rate.}
+\item{gdp_growth}{Numeric scalar. GDP growth rate, real or nominal.}
 
-\item{interest_rate}{Numeric scalar. Real interest rate.}
+\item{interest_rate}{Numeric scalar. Interest rate on government debt: real if
+\code{gdp_growth} is real, nominal if it is nominal. Real rates give the same
+answer as nominal ones with the same inflation in both.}
 
 \item{ageing_costs}{Numeric scalar. Projected increase in age-related
 expenditure as percentage points of GDP. Default \code{0}.}
@@ -66,7 +68,10 @@ in, which adds a cost of delay that is not included here.
 
 \strong{S2} measures the permanent adjustment needed to stabilise the debt-to-GDP
 ratio over an infinite horizon, including the cost of future increases in
-age-related spending.
+age-related spending. It is defined only if the interest rate is above growth:
+otherwise debt can be rolled over for ever and the infinite sum behind it does
+not converge (Annex 8.1 of the report). You get the balance that stabilises
+debt all the same, with a warning.
 
 \strong{Ageing costs} enter both indicators as the average increase in spending
 over the period, weighted by the accumulated interest-growth factor

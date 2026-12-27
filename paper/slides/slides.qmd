@@ -3,7 +3,7 @@ title: "debtkit"
 subtitle: "Debt sustainability analysis in R"
 author: "Charles Coverdale"
 institute: "London, United Kingdom"
-date: "2026-04-01"
+date: "2026-12-27"
 date-format: "MMMM YYYY"
 format:
   beamer:
@@ -29,79 +29,83 @@ format:
 
 \begin{center}
 \Large\bfseries\color{econblue}
-How should we run the standard IMF and EC debt sustainability\\[0.1em]
-analysis workflow in a single reproducible R interface?
+Can a government keep servicing its debt\\[0.1em]
+on its present course?
 \end{center}
 
 \vspace{1em}
 
 \begin{center}
 \normalsize\itshape
-Twelve functions, one uniform schema, deterministic to stochastic in five lines.
+The usual steps of a debt sustainability analysis, as twelve R functions.
 \end{center}
 
 ::: notes
-Open with the question, not the package. Debt sustainability analysis
-is a core activity at every finance ministry and IFI, but the R
-ecosystem delivers it piecemeal. We need a single package that matches
-the way fiscal analysts actually work.
+Open with the question, not the package. The official answers come as
+spreadsheets and reports. The aim here is to run the same steps from a
+script, so they can be repeated and checked.
 :::
 
 
-## Why it matters
+## Who does this
 
-- **Finance ministries** run annual debt sustainability analysis under IMF and EC templates
-- **Central banks** assess fiscal risk in their financial stability reports
-- **IMF Article IV missions** apply the Sovereign Risk and DSA Framework to every member
-- **Sovereign-credit analysts** price default risk off debt-to-GDP trajectories
-
-::: notes
-Four stakeholder groups, four live use cases. Point at sovereign
-analysts: since 2020 the US and UK debt ratios jumped from 40 to 100
-per cent of GDP, and the policy question is now about risk, not just
-central projections. 60 seconds.
-:::
-
-
-
-## What is already out there
-
-- **`vars`, `quantmod`**: time-series building blocks, no DSA templates\footnote{\scriptsize Pfaff (2008), \textit{Analysis of Integrated and Cointegrated Time Series with R}, Springer; Ryan \& Ulrich (2024), \textit{quantmod}, R package.}
-- **IMF and EC DSA spreadsheets**: authoritative but closed, manual, hard to version
-- **Bespoke ministry code**: reinvented on every project, inconsistent methodology
-- **No R package implements the standard toolkit**
+- **The IMF** has a framework for countries with market access\footnote{\scriptsize IMF (2013), \textit{Staff Guidance Note for Public Debt Sustainability Analysis in Market-Access Countries}; replaced by IMF (2022), \textit{Staff Guidance Note on the Sovereign Risk and Debt Sustainability Framework for Market Access Countries}.}
+- **The European Commission** publishes a Debt Sustainability Monitor\footnote{\scriptsize European Commission (2025), \textit{Debt Sustainability Monitor 2024}, Institutional Paper 306.}
+- **Finance ministries and central banks** run their own versions
 
 \vspace{0.5em}
 
-The gap: **no open-source package covers the full DSA workflow end to end**.
+Most contain the same parts: a baseline, an account of the past, stress tests, a range of possible paths and a few indicators.
 
 ::: notes
-Respect existing tools. The IMF and EC spreadsheets are the authoritative
-implementations but they are closed and not reproducible at scale.
-debtkit fills the open-source vacuum. 45 seconds.
+The parts are common to all of them. That is what makes a small package
+possible. 45 seconds.
 :::
-
 
 
 ## What debtkit offers
 
-1. **Coverage**: 12 functions spanning projections, decomposition, Bohn tests, fan charts, IMF stress tests, heat maps, GFN, EC S1/S2 gaps
-2. **Interface**: uniform `dk_` prefix, data-frame-in, S3-object-out, with `print()` and `plot()` methods
-3. **Provenance**: pure computation, no data-vendor dependency, over 130 unit tests, on CRAN
+1. **Twelve functions**: projections, decomposition, fan charts, stress tests, financing needs, benchmarks, reaction functions, S1 and S2
+2. **Plain numbers in**: no tie to any data source, inputs as shares of GDP
+3. **Checked input**: a warning for 4 typed instead of 0.04, an error for missing years
 
 \vspace{0.5em}
 
-Methods follow Blanchard (1990), Bohn (1998), Celasun-Debrun-Ostry (2006), IMF (2022), and EC (2025)\footnote{\scriptsize Bohn (1998), \textit{The Behavior of U.S. Public Debt and Deficits}, QJE 113(3); IMF (2022), \textit{Staff Guidance Note on the Sovereign Risk and Debt Sustainability Framework for Market Access Countries}; EC (2025), \textit{Debt Sustainability Monitor 2024}.}.
+**What it is not**: an official assessment. The stress tests and benchmarks are simple versions of the IMF's 2013 framework. I know of no other R package for this.
 
 ::: notes
-Three bullets, three selling points. Emphasise coverage: this is the
-full DSA toolkit, not one component. CRAN presence and 130-plus tests
-signal maturity. 45 seconds.
+Say early that these are simpler versions. The IMF and the Commission add
+judgement and detail that a general package cannot have. 45 seconds.
 :::
 
 
+## The formulas
 
-## Debt decomposition: what drove the ratio
+\vspace{0.3em}
+
+\textbf{Debt dynamics}:
+\begin{equation}
+d_{t} = \frac{1 + r_{t}}{1 + g_{t}}\, d_{t-1} - pb_{t} + sfa_{t}
+\end{equation}
+
+\textbf{Primary balance that keeps debt stable}:
+\begin{equation}
+pb^{*} = \frac{r - g}{1 + g}\, d
+\end{equation}
+
+\textbf{Fiscal reaction function} (Bohn 1998\footnote{\scriptsize Bohn (1998), \textit{The Behavior of U.S. Public Debt and Deficits}, Quarterly Journal of Economics 113(3).}; $\rho > 0$ is evidence of a stabilising response):
+\begin{equation}
+pb_t = \alpha + \rho\, d_{t-1} + \gamma^{\prime} X_t + \varepsilon_t
+\end{equation}
+
+::: notes
+Point at r minus g. When r is below g, debt can fall even with a small
+primary deficit. A reaction coefficient that is not positive is no evidence of
+a stabilising response, but it does not prove that debt is unsustainable.
+:::
+
+
+## What moved US federal debt
 
 ```{=latex}
 \begin{center}
@@ -110,17 +114,17 @@ signal maturity. 45 seconds.
 
 \vspace{-0.4em}
 
-{\footnotesize\itshape Historical decomposition of the US federal debt ratio, 2004 to 2023, into primary balance, $r-g$, and stock-flow contributions.}
+{\footnotesize\itshape Contributions to the yearly change in debt held by the public, fiscal years 2004 to 2025, points of GDP. Dots: total change. Source: Historical Tables of the US federal budget.}
 ```
 
 ::: notes
-First diagnostic. Historical decomposition isolates the primary-deficit
-spike in 2020 and the favourable $r - g$ tailwind through much of the
-2010s. 25 seconds.
+Debt went from about 35 to about 99 per cent of GDP. Primary deficits
+added 83 points and interest 37, while growth took off 68. The 2020 rise was
+mostly the primary deficit.
 :::
 
 
-## Cross-country debt paths
+## Three countries
 
 ```{=latex}
 \begin{center}
@@ -129,168 +133,16 @@ spike in 2020 and the favourable $r - g$ tailwind through much of the
 
 \vspace{-0.4em}
 
-{\footnotesize\itshape Debt-to-GDP trajectories for the US, UK, and Japan; Japan sits as the 240 per cent outlier.}
+{\footnotesize\itshape General government gross debt, per cent of GDP. United States from 2001. Source: IMF World Economic Outlook database.}
 ```
 
 ::: notes
-Second diagnostic. The same projection interface applied across three
-advanced economies. Point at Japan as the 240 per cent outlier. 25 seconds.
+The same definition for all three. Japan peaked at about 229 per cent of
+GDP in 2020 and was at about 205 in 2025.
 :::
 
 
-## Stress testing: six standardised shocks
-
-```{=latex}
-\begin{center}
-\includegraphics[height=0.65\textheight]{figures/fig4_stress.pdf}
-\end{center}
-
-\vspace{-0.4em}
-
-{\footnotesize\itshape IMF SRDSF stress grid: six standardised shocks on the US baseline; the interest-rate shock has the widest tail.}
-```
-
-::: notes
-Third diagnostic. Six standardised shocks in one grid, matching the
-IMF SRDSF template. The interest-rate shock dominates the tail. 25 seconds.
-:::
-
-
-## Bohn regression: does the primary balance respond to debt?
-
-```{=latex}
-\begin{center}
-\includegraphics[height=0.65\textheight]{figures/fig5_bohn.pdf}
-\end{center}
-
-\vspace{-0.4em}
-
-{\footnotesize\itshape Bohn (1998) fiscal reaction function for the US, 2004 to 2023; positive slope is a sufficient condition for solvency.}
-```
-
-::: notes
-Fourth diagnostic. Point at the two large outliers (2009 and 2020). The
-positive slope is consistent with sustainability, but the confidence
-interval is wide because the two crisis-era observations dominate the
-variance. Exactly the kind of finding the tool is meant to surface.
-25 seconds.
-:::
-
-
-## Central formulas
-
-\vspace{0.3em}
-
-\textbf{Debt dynamics equation} (Blanchard 1990):
-\begin{equation}
-d_{t+1} = \frac{1 + r_{t+1}}{1 + g_{t+1}}\, d_t - pb_{t+1} + sfa_{t+1}
-\end{equation}
-
-\textbf{Debt-stabilising primary balance}:
-\begin{equation}
-pb^{*} = \frac{r - g}{1 + g}\, d
-\end{equation}
-
-\textbf{Bohn (1998) fiscal reaction test} (sufficient condition: $\beta > 0$):
-\begin{equation}
-pb_t = \alpha + \beta\, d_{t-1} + \gamma^{\prime}\, X_t + \varepsilon_t
-\end{equation}
-
-::: notes
-Three equations, three building blocks. Do not read them aloud. Point
-at the r-minus-g term in the first two: when r is below g, debt
-dynamics favour the fiscal authority even with a primary deficit. The
-Bohn test asks whether the primary balance actually responds to
-lagged debt. 60 seconds.
-:::
-
-
-
-## Package at a glance
-
-::: columns
-::: {.column width="58%"}
-
-Function families:
-
-- **Projection**: `dk_project()`, `dk_rg()`, `dk_compare()`
-- **Decomposition**: `dk_decompose()`
-- **Reaction function**: `dk_bohn_test()`
-- **Stochastic**: `dk_estimate_shocks()`, `dk_fan_chart()`
-- **Stress tests**: `dk_stress_test()`
-- **Diagnostics**: `dk_heat_map()`, `dk_gfn()`, `dk_sustainability_gap()`
-- **Helpers**: `dk_sample_data()`
-
-Deps: `cli`, `grDevices`, `graphics`, `stats`. R $\geq$ 4.1.0.
-
-:::
-::: {.column width="40%"}
-
-\begin{block}{Uniform interface}
-Every function accepts:
-
-\texttt{debt}, \texttt{interest\_rate}, \texttt{gdp\_growth}, \texttt{primary\_balance}
-
-and returns an S3 object with \texttt{print()} and \texttt{plot()} methods.
-\end{block}
-
-:::
-:::
-
-::: notes
-Two columns. Left lists the twelve functions by family. Right
-highlights the uniform argument schema in the blue block. Four
-numeric vectors in, one S3 object out, every time. 45 seconds.
-:::
-
-
-
-## Minimal working example
-
-```r
-library(debtkit)
-
-# Five-line canonical DSA workflow
-d      <- dk_sample_data()
-decomp <- dk_decompose(d$debt, d$interest_rate, d$gdp_growth,
-                       d$primary_balance, years = d$years)
-shocks <- dk_estimate_shocks(d$gdp_growth, d$interest_rate,
-                             d$primary_balance)
-fan    <- dk_fan_chart(tail(d$debt, 1), 0.04, 0.03, -0.01,
-                       shocks = shocks, n_sim = 2000, horizon = 10)
-stress <- dk_stress_test(tail(d$debt, 1), 0.04, 0.03, -0.01)
-```
-
-\footnotesize
-Five lines take an analyst from raw fiscal series to the full IMF DSA
-template: decomposition, stochastic fan, and the six standardised
-stress tests.
-
-::: notes
-Live-read the code. Five lines, full DSA pipeline. That is the
-entire user experience: no data-vendor package, no configuration,
-no reshaping. 60 seconds.
-:::
-
-
-
-## US federal debt dynamics after the pandemic
-
-**Data.** FRED `GFDEGDQ188S` (US federal debt held by the public), `FYFSGDA188S` (federal balance), `IRLTLT01USM156N` (10-year yield), `A091RC1Q027SBEA` (GDP). Annual panel 2004 to 2023.
-
-**Question.** *Is the US debt ratio, at 100 per cent of GDP, on a sustainable trajectory through 2033?*
-
-**Why this case.** The most-watched fiscal question in US policy since 2020\footnote{\scriptsize Blanchard (2023), \textit{Fiscal Policy under Low Interest Rates}, MIT Press; Furman \& Summers (2020), \textit{A Reconsideration of Fiscal Policy in the Era of Low Interest Rates}, Brookings.}. Debt jumped from 79 per cent in 2019 to 100 per cent in 2021. Reproducible with the debtkit pipeline in under 20 lines.
-
-::: notes
-Setup only. No results on this slide. Name the series, the period, the
-question, and why the US post-pandemic case is the right test. The
-hero fan chart is next. 45 seconds.
-:::
-
-
-
-## US debt fan chart, 2023 to 2033
+## US debt fan chart, 2025 to 2035
 
 ```{=latex}
 \begin{center}
@@ -299,37 +151,91 @@ hero fan chart is next. 45 seconds.
 
 \vspace{-0.4em}
 
-{\footnotesize\itshape Ten-year stochastic fan chart for US federal debt held by the public, 2000 Monte Carlo draws; 50 and 80 per cent intervals. Source: FRED.}
+{\footnotesize\itshape 2,000 simulations of federal debt held by the public. Shocks from a first-order vector autoregression on 2003 to 2025; the baseline keeps 2025 values.}
 ```
 
 ::: notes
-The money slide. Ninety seconds. Walk the audience through the fan:
-the 80 per cent band spans a wide range, the optimistic tail reaches
-below the 2023 level, the pessimistic tail moves materially higher.
-The median diverges from the deterministic baseline because VAR
-correlations push growth and rates together. Pause before moving on.
+The baseline reaches about 113 per cent of GDP in 2035. The 80 per cent
+band runs from about 98 to about 128. The bands describe shocks like those of
+the past, not a change in policy, and rest on only 23 years.
 :::
 
 
+## Stress tests
 
-## What debtkit does not yet do
+```{=latex}
+\begin{center}
+\includegraphics[height=0.65\textheight]{figures/fig4_stress.pdf}
+\end{center}
 
-- **Annual frequency only**: IMF and EC templates are annual; quarterly DSA is possible but not standardised
-- **First-order VAR or bootstrap shocks**: no regime-switching, time-varying-parameter, or stochastic-volatility models
-- **No ageing-cost series bundled**: users source EC Ageing Report or OECD long-term projections for S2
-- **Single contingent-liability shock**: no granular guarantee-call or SOE exposure modelling
+\vspace{-0.4em}
 
-\vspace{0.5em}
-
-**v0.2.0 roadmap**: quarterly-frequency support, Markov-switching shock models, bundled OECD ageing-cost series, and foreign-currency pass-through.
+{\footnotesize\itshape Federal debt under six tests with default shock sizes. The interest rate and contingent liability tests end highest.}
+```
 
 ::: notes
-Honest limitations. Name each one. Frame v0.2.0 as a commitment,
-not a vague plan. The quarterly extension matters most to emerging-
-market users; the bundled ageing-cost series unlocks turnkey S2
-computation. 45 seconds.
+The order depends on the size of the shocks. The interest rate test
+raises the rate on all debt at once, while in practice only new and refinanced
+debt pays the new rate. The exchange rate test does nothing for US dollar debt.
 :::
 
+
+## Does the primary balance respond to debt?
+
+```{=latex}
+\begin{center}
+\includegraphics[height=0.65\textheight]{figures/fig5_bohn.pdf}
+\end{center}
+
+\vspace{-0.4em}
+
+{\footnotesize\itshape US federal primary balance and debt a year earlier. Slope 0.063 for 1948 to 1995 (standard error 0.012), and -0.063 for 2004 to 2025 (0.032). No control variables.}
+```
+
+::: notes
+Clear in the post-war decades, absent since 2004. The second period is
+short and holds a financial crisis and a pandemic, and nothing here controls
+for them. Bohn controls for wartime spending and the business cycle.
+:::
+
+
+## Example
+
+```r
+library(debtkit)
+
+d <- dk_sample_data()
+dk_decompose(d$debt, d$interest_rate, d$gdp_growth,
+             d$primary_balance, years = d$years)
+shocks <- dk_estimate_shocks(d$gdp_growth, d$interest_rate,
+                             d$primary_balance)
+dk_fan_chart(debt = 0.90, interest_rate = 0.04, gdp_growth = 0.03,
+             primary_balance = -0.01, shocks = shocks, seed = 42)
+dk_stress_test(debt = 0.90, interest_rate = 0.04, gdp_growth = 0.03,
+               primary_balance = -0.01)
+```
+
+\footnotesize
+The sample data are invented. For real data, any source of debt, interest, growth and primary balance will do.
+
+::: notes
+Four calls: what happened, what shocks look like, where debt might go,
+what happens if something goes wrong.
+:::
+
+
+## What debtkit does not do
+
+- **The IMF's 2022 framework**: the stress tests and benchmarks follow the 2013 one
+- **Linked shocks**: in the IMF's tests a worse deficit also raises the interest rate; here each shock moves one variable
+- **Refinancing**: a rate change reaches all debt at once
+- **Ageing costs**: the user supplies them for S1 and S2, as one permanent step
+- **Changing volatility** in the fan chart
+
+::: notes
+Be plain about these. For linked shocks or refinancing, build the paths
+outside and pass them to dk_project().
+:::
 
 
 ## Contact, code, paper
@@ -345,7 +251,7 @@ computation. 45 seconds.
 \texttt{charlescoverdale.github.io/publications}
 \vspace{0.9em}
 
-\textbf{Acknowledgements.} Data: FRED and World Bank Development Indicators (open-data licences). Thanks to the IMF Fiscal Affairs Department and EC DG ECFIN, whose published DSA methodology \emph{debtkit} implements, and to the CRAN maintainers and reviewers of \emph{debtkit} v0.1.0.
+\textbf{Data.} US Office of Management and Budget; IMF World Economic Outlook database.
 ```
 
 :::
@@ -363,7 +269,5 @@ computation. 45 seconds.
 :::
 
 ::: notes
-Close cleanly. Name, email, GitHub, publications. Point at the QR
-code. Acknowledge FRED, the World Bank, and the IMF and EC
-methodology teams. Open for questions.
+Name, email, GitHub. The QR code opens the paper. Questions.
 :::

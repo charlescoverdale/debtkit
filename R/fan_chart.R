@@ -12,7 +12,8 @@
 #' deviation from the baseline in year t is
 #' \deqn{u_t = A u_{t-1} + e_t, \quad u_0 = 0}{u(t) = A u(t-1) + e(t), u(0) = 0}
 #' where `A` is `var_coefficients` and `e` is a new draw, from a multivariate
-#' normal distribution or, for `"bootstrap"`, from the residuals. This follows
+#' normal distribution or, for `"bootstrap"`, from the residuals, scaled to have
+#' that same covariance matrix. This follows
 #' Celasun, Debrun and Ostry (2006), who draw from the residual covariance
 #' matrix and let the VAR generate the paths. They differ in centring the paths
 #' on the VAR's own forecast, not on a baseline you supply, and in taking the
@@ -29,7 +30,8 @@
 #' @param primary_balance Numeric scalar or vector of length `horizon`;
 #'   baseline primary balance-to-GDP path.
 #' @param shocks A `dk_shocks` object (from [dk_estimate_shocks()]) providing
-#'   the shock distribution, or `NULL`.
+#'   the shock distribution. With neither `shocks` nor `shock_vcov` every path is
+#'   the baseline, and a warning says so.
 #' @param shock_vcov Optional 3x3 variance-covariance matrix (alternative to
 #'   `shocks`). Rows/columns ordered: growth, interest_rate, primary_balance.
 #'   A zero variance switches a shock off. Ignored if `shocks` is provided.
@@ -38,7 +40,6 @@
 #' @param confidence Numeric vector of quantile levels for fan bands
 #'   (default `c(0.10, 0.25, 0.50, 0.75, 0.90)`).
 #' @param seed Optional integer seed for reproducibility.
-#'
 #'
 #' @section Random number generation:
 #' Passing `seed` calls [set.seed()] and does not restore the previous state,
@@ -105,8 +106,10 @@ dk_fan_chart <- function(debt,
   validate_positive_integer(horizon, "horizon")
 
   validate_numeric_vector(interest_rate, "interest_rate")
-  validate_numeric_vector(gdp_growth, "gdp_growth")
+  validate_growth(gdp_growth)
   validate_numeric_vector(primary_balance, "primary_balance")
+  warn_if_percent(debt = debt, interest_rate = interest_rate,
+                  gdp_growth = gdp_growth, primary_balance = primary_balance)
 
   r_path  <- recycle_input(interest_rate, horizon, "interest_rate")
   g_path  <- recycle_input(gdp_growth, horizon, "gdp_growth")
@@ -116,6 +119,7 @@ dk_fan_chart <- function(debt,
   if (any(confidence <= 0 | confidence >= 1)) {
     cli_abort("{.arg confidence} values must be between 0 and 1 (exclusive).")
   }
+  confidence <- sort(unique(confidence))
 
   # ---- Resolve shock vcov ----
   var_coef   <- NULL
@@ -144,6 +148,10 @@ dk_fan_chart <- function(debt,
     vcov_mat <- shock_vcov
   } else {
     vcov_mat <- NULL
+    cli_warn(c(
+      "No shocks given, so every simulated path is the baseline.",
+      "i" = "Use {.code shocks = dk_estimate_shocks(...)} or {.arg shock_vcov}."
+    ))
   }
 
   # ---- Set seed ----
@@ -159,7 +167,11 @@ dk_fan_chart <- function(debt,
     # Bootstrap: resample rows of the residual matrix with replacement
     n_resid <- nrow(shocks$residuals)
     idx <- sample.int(n_resid, size = n_sim * horizon, replace = TRUE)
-    shock_draws <- shocks$residuals[idx, , drop = FALSE]
+    # Each equation has an intercept and a slope per series, which makes the
+    # residuals smaller than the shocks behind them by this factor
+    k <- ncol(var_coef) + 1
+    scale <- if (n_resid > k) sqrt(n_resid / (n_resid - k)) else 1
+    shock_draws <- shocks$residuals[idx, , drop = FALSE] * scale
     dim(shock_draws) <- c(n_sim, horizon, 3)
   } else if (!is.null(vcov_mat)) {
     L <- shock_factor(vcov_mat)  # vcov = L %*% t(L)
@@ -197,11 +209,11 @@ dk_fan_chart <- function(debt,
   }
 
   # ---- Quantiles ----
-  q_mat <- apply(sim_mat, 2, stats::quantile, probs = sort(confidence))
+  q_mat <- apply(sim_mat, 2, stats::quantile, probs = confidence)
   if (length(confidence) == 1) {
     q_mat <- matrix(q_mat, nrow = 1)
   }
-  rownames(q_mat) <- paste0("q", sort(confidence) * 100)
+  rownames(q_mat) <- paste0("q", confidence * 100)
   colnames(q_mat) <- paste0("t", 0:horizon)
 
   # ---- Probability of exceeding thresholds at terminal year ----
@@ -217,7 +229,7 @@ dk_fan_chart <- function(debt,
       simulations = sim_mat,
       quantiles   = q_mat,
       baseline    = baseline,
-      confidence  = sort(confidence),
+      confidence  = confidence,
       horizon     = horizon,
       prob_above  = prob_above,
       n_sim       = n_sim
@@ -241,6 +253,17 @@ shock_factor <- function(vcov) {
     cli_abort("The shock covariance matrix is not valid: it has a negative eigenvalue.")
   }
   ev$vectors %*% diag(sqrt(pmax(ev$values, 0)))
+}
+
+
+# 10 to "10th", 2.5 to "2.5th"
+ordinal <- function(x) {
+  x <- round(x, 1)
+  suffix <- "th"
+  if (x == floor(x) && !(x %% 100) %in% 11:13) {
+    suffix <- switch(as.character(x %% 10), "1" = "st", "2" = "nd", "3" = "rd", "th")
+  }
+  paste0(x, suffix)
 }
 
 
@@ -268,19 +291,20 @@ print.dk_fan <- function(x, ...) {
 plot.dk_fan <- function(x, main = "Stochastic Debt Projection", ...) {
   h <- x$horizon
   tt <- 0:h
-  q <- x$quantiles
+  q <- x$quantiles * 100
+  baseline <- x$baseline * 100
   conf <- x$confidence
 
   # Determine y range
-  y_range <- range(q, x$baseline, na.rm = TRUE)
+  y_range <- range(q, baseline, na.rm = TRUE)
   y_pad <- diff(y_range) * 0.05
   y_lim <- c(y_range[1] - y_pad, y_range[2] + y_pad)
 
   plot(
-    tt, x$baseline,
+    tt, baseline,
     type = "n",
     xlab = "Year",
-    ylab = "Debt / GDP",
+    ylab = "Debt / GDP (%)",
     ylim = y_lim,
     main = main,
     xaxt = "n",
@@ -326,28 +350,28 @@ plot.dk_fan <- function(x, main = "Stochastic Debt Projection", ...) {
   }
 
   # Draw baseline
-  lines(tt, x$baseline, col = "black", lwd = 2.5)
+  lines(tt, baseline, col = "black", lwd = 2.5)
 
   # Reference lines
-  abline(h = 0.60, lty = 3, col = "darkgreen", lwd = 1)
-  abline(h = 0.90, lty = 3, col = "orange", lwd = 1)
-  if (y_lim[2] > 1.15) {
-    abline(h = 1.20, lty = 3, col = "red", lwd = 1)
+  marks <- c(60, 90, 120)
+  mark_cols <- c("darkgreen", "orange", "red")
+  shown <- marks > y_lim[1] & marks < y_lim[2]
+  abline(h = marks[shown], lty = 3, col = mark_cols[shown], lwd = 1)
+
+  # Legend: only what is drawn
+  has_median <- length(median_row) == 1
+  bands <- if (n_q > 1) {
+    sprintf("%s to %s percentile", ordinal(conf[1] * 100), ordinal(conf[n_q] * 100))
   }
-
-  # Legend
-  legend_labels <- c("Baseline", "Median")
-  legend_cols   <- c("black", "steelblue")
-  legend_lwd    <- c(2.5, 2)
-  legend_lty    <- c(1, 2)
-
   legend(
     "topleft",
-    legend = legend_labels,
-    col = legend_cols,
-    lwd = legend_lwd,
-    lty = legend_lty,
-    bty = "n"
+    legend = c("Baseline", if (has_median) "Median", bands,
+               if (any(shown)) paste0(marks[shown], "% of GDP")),
+    col = c("black", if (has_median) "steelblue",
+            if (n_q > 1) adjustcolor("steelblue", alpha.f = 0.35), mark_cols[shown]),
+    lwd = c(2.5, if (has_median) 2, if (n_q > 1) 8, rep(1, sum(shown))),
+    lty = c(1, if (has_median) 2, if (n_q > 1) 1, rep(3, sum(shown))),
+    bty = "n", cex = 0.8
   )
 
   invisible(x)

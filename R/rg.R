@@ -4,7 +4,7 @@
 #' indicator of debt sustainability. When \eqn{r > g}, debt grows faster than
 #' the economy (the "snowball effect" is adverse) and a primary surplus is
 #' needed to stabilise the debt ratio. When \eqn{r < g}, the government can
-#' run a primary deficit and still see the debt ratio fall.
+#' run a small enough primary deficit and still see the debt ratio fall.
 #'
 #' If `debt` is supplied, the function also computes the **debt-stabilising
 #' primary balance**: the primary surplus (as a share of GDP) required to hold
@@ -81,10 +81,8 @@ dk_rg <- function(interest_rate,
     )
   }
 
-  if (any(gdp_growth <= -1)) {
-    cli_abort("{.arg gdp_growth} must be greater than -1 (100% contraction).")
-
-  }
+  validate_growth(gdp_growth)
+  warn_if_percent(interest_rate = interest_rate, gdp_growth = gdp_growth)
 
   if (!is.null(inflation)) {
     validate_numeric_vector(inflation, "inflation")
@@ -93,7 +91,7 @@ dk_rg <- function(interest_rate,
     }
     if (length(inflation) != n) {
       cli_abort(
-        "{.arg inflation} must be length 1 or {n}, not {length(inflation)}."
+        "{.arg inflation} must have length {unique(c(1, n))}, not {length(inflation)}."
       )
     }
     if (any(inflation <= -1)) {
@@ -108,7 +106,7 @@ dk_rg <- function(interest_rate,
     }
     if (length(debt) != n) {
       cli_abort(
-        "{.arg debt} must be length 1 or {n}, not {length(debt)}."
+        "{.arg debt} must have length {unique(c(1, n))}, not {length(debt)}."
       )
     }
   }

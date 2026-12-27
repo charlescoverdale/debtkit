@@ -23,7 +23,7 @@
 #' @param primary_balance Numeric vector of primary balance-to-GDP ratios
 #'   (positive = surplus). Must be the same length as `debt`.
 #' @param years Optional integer vector of year labels. Must be the same
-#'   length as `debt`, without duplicates. The data are put in date order
+#'   length as `debt`, without duplicates or gaps. The data are put in date order
 #'   first. If `NULL` (default), the data must run from oldest to newest, and
 #'   years are numbered sequentially.
 #'
@@ -85,9 +85,9 @@ dk_decompose <- function(debt,
     )
   }
 
-  if (any(gdp_growth <= -1)) {
-    cli_abort("{.arg gdp_growth} must be greater than -1 (100% contraction).")
-  }
+  validate_growth(gdp_growth)
+  warn_if_percent(debt = debt, interest_rate = interest_rate,
+                  gdp_growth = gdp_growth, primary_balance = primary_balance)
 
   if (is.null(years)) {
     years <- seq_len(n)
@@ -96,7 +96,6 @@ dk_decompose <- function(debt,
     if (length(years) != n) {
       cli_abort("{.arg years} must be the same length as {.arg debt} ({n}).")
     }
-    years <- as.integer(years)
 
     # Changes are measured from one row to the next, so the order matters
     o <- order_years(years)

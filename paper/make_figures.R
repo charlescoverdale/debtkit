@@ -1,12 +1,13 @@
-# Figure generator for the debtkit R Journal paper.
-# Five PDF figures + one LaTeX table, using real FRED + World Bank data.
-# Run: RSTUDIO_PANDOC=/Applications/quarto/bin/tools Rscript paper/make_figures.R
+# Figures and numbers for the debtkit paper and slides. Run from the package
+# folder, after installing the package:
+#   Rscript paper/make_figures.R
+# The data come from paper/get_data.R. Every number quoted in the paper is
+# saved to paper/rj_submit/numbers.rds and read from there.
 
 suppressPackageStartupMessages({
-  devtools::load_all(".", quiet = TRUE)
+  library(debtkit)
   library(ggplot2)
   library(showtext)
-  library(scales)
 })
 
 font_add("HelveticaNeue",
@@ -16,10 +17,11 @@ font_add("HelveticaNeue",
 showtext_auto()
 showtext_opts(dpi = 300)
 
-fig_dir <- "paper/figures"
-tab_dir <- "paper/tables"
-if (!dir.exists(fig_dir)) dir.create(fig_dir, recursive = TRUE)
-if (!dir.exists(tab_dir)) dir.create(tab_dir, recursive = TRUE)
+save_figure <- function(name, plot, height = 3.2) {
+  file <- file.path("paper/figures", name)
+  ggsave(file, plot, width = 5.5, height = height, device = cairo_pdf)
+  file.copy(file, file.path("paper/rj_submit/figures", name), overwrite = TRUE)
+}
 
 ok_blue   <- "#0072B2"
 ok_orange <- "#E69F00"
@@ -28,7 +30,6 @@ ok_red    <- "#D55E00"
 ok_purple <- "#CC79A7"
 ok_sky    <- "#56B4E9"
 ok_grey   <- "#999999"
-ok_yellow <- "#F0E442"
 fam <- "HelveticaNeue"
 
 theme_wp <- function(base_size = 10) {
@@ -54,339 +55,195 @@ theme_wp <- function(base_size = 10) {
     )
 }
 
-tex_esc <- function(x) gsub("_", "\\\\_", as.character(x))
+percent <- function(x) paste0(x, "%")
 
-# -----------------------------------------------------------------------------
-# Build a real-data panel for the United States from FRED, aggregated to
-# annual frequency: debt / interest rate / primary balance. Years 2004-2023.
-# -----------------------------------------------------------------------------
-read_fred <- function(id) {
-  df <- read.csv(file.path("paper/data", paste0(id, ".csv")))
-  df$date <- as.Date(df$observation_date)
-  data.frame(date = df$date,
-             value = suppressWarnings(as.numeric(df[[id]])))
-}
-
-debt_raw <- read_fred("GFDEGDQ188S")   # Federal debt held by public / GDP
-pbal_raw <- read_fred("FYFSGDA188S")   # Federal surplus+/deficit- / GDP, annual
-
-# Annualise debt to year-end value for calendar years.
-debt_raw$year <- as.integer(format(debt_raw$date, "%Y"))
-debt_raw$q <- as.integer(format(debt_raw$date, "%m"))
-# Take the Q4 value each year.
-debt_annual <- aggregate(value ~ year, data = debt_raw[debt_raw$q == 10, ],
-                         FUN = function(x) tail(x, 1))
-colnames(debt_annual) <- c("year", "debt_pct")
-debt_annual$debt <- debt_annual$debt_pct / 100
-
-pbal_raw$year <- as.integer(format(pbal_raw$date, "%Y"))
-pbal_annual <- pbal_raw[, c("year", "value")]
-colnames(pbal_annual) <- c("year", "overall_balance_pct")
-pbal_annual$primary_balance <- pbal_annual$overall_balance_pct / 100 +
-  0.025   # crude adjustment: add ~2.5% interest outlay to recover PB proxy
-
-# Effective interest rate: use the US 10-year Treasury yield as proxy.
-# (Actual effective interest on federal debt runs closer to the average
-# coupon + inflation compensation; 10Y is a reasonable proxy for illustration.)
-treas10_raw <- read_fred("IRLTLT01GBM156N")
-treas10_raw$year <- as.integer(format(treas10_raw$date, "%Y"))
-treas10_annual <- aggregate(value ~ year, data = treas10_raw, FUN = mean)
-colnames(treas10_annual) <- c("year", "interest_rate_pct")
-treas10_annual$interest_rate <- treas10_annual$interest_rate_pct / 100
-
-# GDP growth from BEA.
-gdp_raw <- read_fred("A091RC1Q027SBEA")
-gdp_raw$year <- as.integer(format(gdp_raw$date, "%Y"))
-# Annual GDP: Q4 yoy growth
-gdp_ann <- aggregate(value ~ year, data = gdp_raw, FUN = mean)
-gdp_ann$gdp_growth <- c(NA, diff(log(gdp_ann$value)))
-gdp_ann <- gdp_ann[, c("year", "gdp_growth")]
-
-# Merge.
-us <- Reduce(function(x, y) merge(x, y, by = "year"),
-             list(debt_annual, pbal_annual, treas10_annual, gdp_ann))
-us <- us[us$year >= 2004 & us$year <= 2023, ]
-us <- us[, c("year", "debt", "interest_rate", "gdp_growth",
-             "primary_balance")]
-us <- us[complete.cases(us), ]
-cat("US panel:", nrow(us), "rows\n"); print(head(us, 3))
-
-# -----------------------------------------------------------------------------
-# Figure 1: US debt-to-GDP 2004-2023 with decomposition into drivers.
-# -----------------------------------------------------------------------------
-decomp <- dk_decompose(us$debt, us$interest_rate, us$gdp_growth,
-                        us$primary_balance, years = us$year)
-
-df1 <- decomp$data
-df1_long <- rbind(
-  data.frame(year = df1$year, value = 100 * df1$interest_effect,
-             component = "Interest"),
-  data.frame(year = df1$year, value = 100 * df1$growth_effect,
-             component = "Growth"),
-  data.frame(year = df1$year, value = -100 * df1$primary_balance_effect,
-             component = "Primary deficit"),
-  data.frame(year = df1$year, value = 100 * df1$sfa,
-             component = "Stock-flow adj.")
+# ---- US federal budget, fiscal years -----------------------------------------
+budget <- read.csv("paper/data/us_budget.csv")
+n <- nrow(budget)
+panel <- data.frame(
+  year = budget$year[-1],
+  debt = (budget$debt / budget$gdp)[-1],
+  # Net interest paid in the year over debt at the start of it
+  interest_rate = budget$net_interest[-1] / budget$debt[-n],
+  gdp_growth = budget$gdp[-1] / budget$gdp[-n] - 1,
+  # The deficit without net interest
+  primary_balance = ((budget$balance + budget$net_interest) / budget$gdp)[-1]
 )
-df1_long$component <- factor(df1_long$component,
-  levels = c("Interest", "Growth", "Primary deficit", "Stock-flow adj."))
-
-df1_total <- data.frame(year = df1$year,
-                        value = 100 * df1$change)
-
-p1 <- ggplot(df1_long, aes(x = year, y = value, fill = component)) +
-  geom_col(width = 0.75) +
-  geom_point(data = df1_total,
-             aes(x = year, y = value), inherit.aes = FALSE,
-             colour = "grey15", size = 1.6) +
-  geom_hline(yintercept = 0, linewidth = 0.3, colour = "grey60") +
-  scale_fill_manual(values = c(
-    Interest = ok_red, Growth = ok_green,
-    `Primary deficit` = ok_orange, `Stock-flow adj.` = ok_grey)) +
-  scale_x_continuous(breaks = seq(2004, 2022, 4)) +
-  scale_y_continuous(labels = function(x) paste0(x, " pp")) +
-  labs(x = NULL,
-       y = "Contribution to annual change in debt/GDP") +
-  guides(fill = guide_legend(nrow = 1)) +
-  theme_wp(base_size = 10)
-
-ggsave(file.path(fig_dir, "fig1_decompose.pdf"),
-       p1, width = 5.5, height = 3.2, device = cairo_pdf)
-
-# -----------------------------------------------------------------------------
-# Figure 2: cross-country debt/GDP trajectories, 1990-2023.
-# Data: FRED series (US = GFDEGDQ188S, UK = GGGDTAGBA188N, Japan = DEBTTLJPA188A).
-# -----------------------------------------------------------------------------
-cc <- read.csv("paper/data/fred_debt_three.csv")
-cc$country <- factor(cc$country,
-                     levels = c("Japan", "United States", "United Kingdom"))
-
-p2 <- ggplot(cc, aes(x = year, y = debt_pct,
-                      colour = country, linetype = country)) +
-  geom_line(linewidth = 0.8) +
-  geom_point(size = 1.3, alpha = 0.7) +
-  scale_colour_manual(values = c(
-    Japan = ok_orange,
-    `United States` = ok_blue,
-    `United Kingdom` = ok_purple)) +
-  scale_linetype_manual(values = c(
-    Japan = "longdash",
-    `United States` = "solid",
-    `United Kingdom` = "dotdash")) +
-  scale_x_continuous(breaks = seq(1990, 2020, 5)) +
-  scale_y_continuous(labels = function(x) paste0(x, "%")) +
-  labs(x = NULL, y = "Gross government debt (% of GDP)") +
-  guides(colour = guide_legend(nrow = 1,
-                               override.aes = list(linewidth = 0.8)),
-         linetype = guide_legend(nrow = 1)) +
-  theme_wp(base_size = 10)
-
-ggsave(file.path(fig_dir, "fig2_cross_country.pdf"),
-       p2, width = 5.5, height = 3.4, device = cairo_pdf)
-
-# -----------------------------------------------------------------------------
-# Figure 3: stochastic fan chart projection for US debt, 10-year horizon.
-# -----------------------------------------------------------------------------
-us_shocks <- dk_estimate_shocks(us$gdp_growth, us$interest_rate,
-                                 us$primary_balance, method = "var",
-                                 years = us$year)
-# Use latest observed state as starting point.
+us <- panel[panel$year >= 2003, ]
 last <- tail(us, 1)
-fan <- dk_fan_chart(debt = last$debt,
-                    interest_rate = last$interest_rate,
+
+# ---- Figure 1: what changed the debt ratio -----------------------------------
+decomp <- dk_decompose(us$debt, us$interest_rate, us$gdp_growth,
+                       us$primary_balance, years = us$year)
+d1 <- decomp$data
+parts <- c(Interest = "interest_effect", Growth = "growth_effect",
+           `Primary deficit` = "primary_balance_effect",
+           `Stock-flow adj.` = "sfa")
+stopifnot(all.equal(rowSums(d1[parts]), d1$change, check.attributes = FALSE))
+long <- do.call(rbind, lapply(names(parts), function(nm) {
+  data.frame(year = d1$year, value = 100 * d1[[parts[[nm]]]], component = nm)
+}))
+long$component <- factor(long$component, levels = names(parts))
+
+p1 <- ggplot(long, aes(year, value, fill = component)) +
+  geom_col(width = 0.75) +
+  geom_hline(yintercept = 0, linewidth = 0.3, colour = "grey60") +
+  geom_point(data = data.frame(year = d1$year, value = 100 * d1$change),
+             aes(year, value), inherit.aes = FALSE, colour = "grey15",
+             size = 1.6) +
+  scale_fill_manual(values = c(Interest = ok_red, Growth = ok_green,
+                               `Primary deficit` = ok_orange,
+                               `Stock-flow adj.` = ok_grey)) +
+  scale_x_continuous(breaks = seq(2004, 2024, 4)) +
+  labs(x = NULL, y = "Change in debt (points of GDP)") +
+  guides(fill = guide_legend(nrow = 1)) +
+  theme_wp()
+save_figure("fig1_decompose.pdf", p1)
+
+# ---- Figure 2: three countries, same definition ------------------------------
+imf <- read.csv("paper/data/imf_debt.csv")
+imf$country <- factor(c(JPN = "Japan", USA = "United States",
+                        GBR = "United Kingdom")[imf$country],
+                      levels = c("Japan", "United States", "United Kingdom"))
+p2 <- ggplot(imf, aes(period, value, colour = country, linetype = country)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c(Japan = ok_orange, `United States` = ok_blue,
+                                 `United Kingdom` = ok_purple)) +
+  scale_linetype_manual(values = c(Japan = "longdash",
+                                   `United States` = "solid",
+                                   `United Kingdom` = "dotdash")) +
+  scale_x_continuous(breaks = seq(1990, 2025, 5)) +
+  scale_y_continuous(labels = percent, limits = c(0, NA)) +
+  labs(x = NULL, y = "Gross debt (% of GDP)") +
+  theme_wp()
+save_figure("fig2_cross_country.pdf", p2, height = 3.4)
+
+# ---- Figure 3: fan chart -----------------------------------------------------
+shocks <- dk_estimate_shocks(us$gdp_growth, us$interest_rate,
+                             us$primary_balance, method = "var",
+                             years = us$year)
+fan <- dk_fan_chart(debt = last$debt, interest_rate = last$interest_rate,
                     gdp_growth = last$gdp_growth,
                     primary_balance = last$primary_balance,
-                    shocks = us_shocks,
-                    n_sim = 2000, horizon = 10, seed = 42)
+                    shocks = shocks, n_sim = 2000, horizon = 10, seed = 42)
+q <- 100 * fan$quantiles
+df3 <- data.frame(year = last$year + 0:10, t(q), baseline = 100 * fan$baseline)
 
-q <- fan$quantiles
-# Rows of q correspond to confidence probabilities; columns to time 0..horizon.
-years_fan <- seq(last$year, last$year + fan$horizon)
-df3 <- data.frame(
-  year = years_fan,
-  p10 = q["q10", ], p25 = q["q25", ], p50 = q["q50", ],
-  p75 = q["q75", ], p90 = q["q90", ],
-  baseline = fan$baseline
-)
-
-p3 <- ggplot(df3, aes(x = year)) +
-  geom_ribbon(aes(ymin = 100 * p10, ymax = 100 * p90,
-                  fill = "80% band"), alpha = 0.22) +
-  geom_ribbon(aes(ymin = 100 * p25, ymax = 100 * p75,
-                  fill = "50% band"), alpha = 0.42) +
-  geom_line(aes(y = 100 * p50, colour = "Median",
-                linetype = "Median"), linewidth = 0.8) +
-  geom_line(aes(y = 100 * baseline, colour = "Baseline",
-                linetype = "Baseline"), linewidth = 0.6) +
-  scale_fill_manual(name = NULL,
-                    values = c("80% band" = ok_blue,
-                               "50% band" = ok_blue)) +
+p3 <- ggplot(df3, aes(year)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90, fill = "80% band")) +
+  geom_ribbon(aes(ymin = q25, ymax = q75, fill = "50% band")) +
+  geom_line(aes(y = q50, colour = "Median", linetype = "Median"),
+            linewidth = 0.8) +
+  geom_line(aes(y = baseline, colour = "Baseline", linetype = "Baseline"),
+            linewidth = 0.6) +
+  scale_fill_manual(name = NULL, values = c(`80% band` = "#CCE3F0",
+                                            `50% band` = "#8CBFDD")) +
   scale_colour_manual(name = NULL,
-                      values = c("Median" = ok_blue,
-                                 "Baseline" = ok_red)) +
+                      values = c(Median = ok_blue, Baseline = ok_red)) +
   scale_linetype_manual(name = NULL,
-                        values = c("Median" = "solid",
-                                   "Baseline" = "longdash")) +
-  scale_x_continuous(breaks = seq(2024, 2034, 2)) +
-  scale_y_continuous(labels = function(x) paste0(x, "%")) +
-  labs(x = NULL, y = "US federal debt held by public (% of GDP)") +
-  guides(fill = guide_legend(order = 1, nrow = 1,
-                             override.aes = list(alpha = c(0.42, 0.22))),
-         colour = guide_legend(order = 2, nrow = 1),
-         linetype = guide_legend(order = 2, nrow = 1)) +
-  theme_wp(base_size = 10)
+                        values = c(Median = "solid", Baseline = "longdash")) +
+  scale_x_continuous(breaks = seq(2025, 2035, 2)) +
+  scale_y_continuous(labels = percent) +
+  labs(x = NULL, y = "US federal debt (% of GDP)") +
+  theme_wp()
+save_figure("fig3_fan.pdf", p3)
 
-ggsave(file.path(fig_dir, "fig3_fan.pdf"),
-       p3, width = 5.5, height = 3.2, device = cairo_pdf)
-
-cat(sprintf("fig3: fan P10/P50/P90 at t+10 = %.1f%% / %.1f%% / %.1f%%\n",
-            100 * q["q10", ncol(q)], 100 * q["q50", ncol(q)],
-            100 * q["q90", ncol(q)]))
-
-# -----------------------------------------------------------------------------
-# Figure 4: IMF stress test suite applied to the US baseline.
-# -----------------------------------------------------------------------------
-stress <- dk_stress_test(
-  debt = last$debt,
-  interest_rate = last$interest_rate,
-  gdp_growth = last$gdp_growth,
-  primary_balance = last$primary_balance,
-  horizon = 5
-)
-
-df4_rows <- list()
-for (nm in names(stress$scenarios)) {
-  path <- stress$scenarios[[nm]]
-  df4_rows[[nm]] <- data.frame(
-    year = last$year + seq_along(path) - 1,
-    debt = 100 * path,
-    scenario = nm
-  )
-}
-df4 <- do.call(rbind, df4_rows)
-scen_levels <- c("baseline", "growth", "interest",
-                 "primary_balance", "combined", "exchange_rate",
-                 "contingent_liability")
-df4$scenario <- factor(df4$scenario,
-                        levels = scen_levels[scen_levels %in% unique(df4$scenario)])
-scen_labels <- c(
-  baseline = "Baseline",
-  growth = "Growth shock (-1pp)",
-  interest = "Interest shock (+2pp)",
-  primary_balance = "PB shock (-1pp)",
+# ---- Figure 4: stress tests --------------------------------------------------
+stress <- dk_stress_test(debt = last$debt, interest_rate = last$interest_rate,
+                         gdp_growth = last$gdp_growth,
+                         primary_balance = last$primary_balance, horizon = 5)
+scenario_names <- c(
+  interest_rate = "Interest rate +2 points",
+  contingent = "Contingent liabilities, 10% of GDP",
   combined = "Combined",
-  exchange_rate = "FX shock",
-  contingent_liability = "Contingent liability")
+  primary_balance = "Primary balance -1 point",
+  growth = "Growth -1 point",
+  baseline = "Baseline (exchange rate: the same)")
+stopifnot(all.equal(stress$scenarios$exchange_rate, stress$scenarios$baseline))
+df4 <- do.call(rbind, lapply(names(scenario_names), function(nm) {
+  data.frame(year = last$year + stress$scenarios$year,
+             debt = 100 * stress$scenarios[[nm]], scenario = scenario_names[[nm]])
+}))
+df4$scenario <- factor(df4$scenario, levels = scenario_names)
 
-pal <- c(
-  baseline = "grey30",
-  growth = ok_blue,
-  interest = ok_red,
-  primary_balance = ok_orange,
-  combined = ok_purple,
-  exchange_rate = ok_sky,
-  contingent_liability = ok_green)
-
-p4 <- ggplot(df4, aes(x = year, y = debt,
-                       colour = scenario, linetype = scenario)) +
+p4 <- ggplot(df4, aes(year, debt, colour = scenario, linetype = scenario)) +
   geom_line(linewidth = 0.75) +
-  scale_colour_manual(values = pal,
-                       labels = scen_labels) +
-  scale_linetype_manual(values = setNames(
-    rep(c("solid", "longdash", "dotted"),
-        length.out = length(levels(df4$scenario))),
-    levels(df4$scenario)),
-    labels = scen_labels) +
-  scale_y_continuous(labels = function(x) paste0(x, "%")) +
-  labs(x = NULL, y = "US debt/GDP under IMF stress tests") +
-  guides(colour = guide_legend(nrow = 2),
-         linetype = guide_legend(nrow = 2)) +
-  theme_wp(base_size = 10)
+  scale_colour_manual(values = c(ok_red, ok_green, ok_purple, ok_orange,
+                                 ok_blue, "grey30")) +
+  scale_linetype_manual(values = c("solid", "longdash", "dotdash", "dotted",
+                                   "dashed", "solid")) +
+  scale_y_continuous(labels = percent) +
+  labs(x = NULL, y = "US federal debt (% of GDP)") +
+  guides(colour = guide_legend(nrow = 3), linetype = guide_legend(nrow = 3)) +
+  theme_wp()
+save_figure("fig4_stress.pdf", p4, height = 3.5)
 
-ggsave(file.path(fig_dir, "fig4_stress.pdf"),
-       p4, width = 5.5, height = 3.2, device = cairo_pdf)
+# ---- Figure 5: Bohn's test, two periods --------------------------------------
+periods <- list(early = panel[panel$year >= 1947 & panel$year <= 1995, ],
+                late = us)
+bohn <- lapply(periods, function(x) {
+  dk_bohn_test(x$primary_balance, x$debt, robust_se = TRUE)
+})
+df5 <- do.call(rbind, lapply(names(periods), function(nm) {
+  x <- periods[[nm]]
+  data.frame(lagged = 100 * x$debt[-nrow(x)], pb = 100 * x$primary_balance[-1],
+             period = sprintf("%d to %d", x$year[2], max(x$year)), id = nm)
+}))
+lines5 <- do.call(rbind, lapply(names(bohn), function(nm) {
+  x <- df5[df5$id == nm, ]
+  b <- stats::coef(bohn[[nm]]$model)
+  at <- range(x$lagged)
+  data.frame(lagged = at, pb = 100 * b[[1]] + b[[2]] * at, period = x$period[1])
+}))
 
-# -----------------------------------------------------------------------------
-# Figure 5: Bohn (1998) fiscal reaction function on US data.
-# -----------------------------------------------------------------------------
-bohn <- dk_bohn_test(us$primary_balance, us$debt,
-                      method = "ols", robust_se = TRUE)
-
-# Bohn scatter.
-df5 <- data.frame(
-  debt = 100 * us$debt,
-  pb   = 100 * us$primary_balance,
-  year = us$year
-)
-
-beta <- bohn$coefficients[["debt_lag"]]
-intercept <- bohn$coefficients[["(Intercept)"]]
-
-p5 <- ggplot(df5, aes(x = debt, y = pb)) +
-  geom_point(aes(fill = year),
-             shape = 21, colour = "white", size = 2.6,
-             stroke = 0.3, alpha = 0.95) +
-  geom_abline(slope = beta, intercept = 100 * intercept,
-              colour = ok_red, linewidth = 0.6) +
+p5 <- ggplot(df5, aes(lagged, pb, colour = period, shape = period)) +
   geom_hline(yintercept = 0, linewidth = 0.3, colour = "grey60",
              linetype = "dashed") +
-  scale_fill_gradient(low = ok_sky, high = ok_red,
-                      breaks = c(2005, 2015, 2023),
-                      name = "Year") +
-  scale_x_continuous(labels = function(x) paste0(x, "%")) +
-  scale_y_continuous(labels = function(x) paste0(x, "%")) +
-  labs(x = "Lagged debt (% GDP)",
-       y = "Primary balance (% GDP)") +
-  guides(fill = guide_colourbar(barwidth = 8, barheight = 0.5,
-                                 title.position = "left",
-                                 title.vjust = 0.9)) +
-  theme_wp(base_size = 10) +
-  theme(legend.direction = "horizontal",
-        legend.title = element_text(size = 9, family = fam,
-                                     colour = "grey20"))
+  geom_point(size = 1.8) +
+  geom_line(data = lines5, linewidth = 0.7, show.legend = FALSE) +
+  scale_colour_manual(values = c(ok_blue, ok_red)) +
+  scale_x_continuous(labels = percent) +
+  scale_y_continuous(labels = percent) +
+  labs(x = "Debt at the end of the year before (% of GDP)",
+       y = "Primary balance (% of GDP)") +
+  theme_wp()
+save_figure("fig5_bohn.pdf", p5)
 
-ggsave(file.path(fig_dir, "fig5_bohn.pdf"),
-       p5, width = 5.5, height = 3.2, device = cairo_pdf)
-
-cat(sprintf("fig5: Bohn beta = %.3f (HAC SE = %.3f, p = %.3f)\n",
-            beta, bohn$std_errors[["debt_lag"]],
-            bohn$p_values[["debt_lag"]]))
-
-# -----------------------------------------------------------------------------
-# Table: cross-country summary, latest year.
-# -----------------------------------------------------------------------------
-wb_latest <- do.call(rbind, lapply(split(cc, cc$country), function(g) {
-  g <- g[order(g$year), ]
-  data.frame(
-    country = g$country[1],
-    first_year = min(g$year),
-    first_debt = g$debt_pct[1],
-    last_year = max(g$year),
-    last_debt = g$debt_pct[nrow(g)],
-    change = g$debt_pct[nrow(g)] - g$debt_pct[1],
-    peak_year = g$year[which.max(g$debt_pct)],
-    peak_debt = max(g$debt_pct)
-  )
-}))
-wb_latest <- wb_latest[order(wb_latest$last_debt), ]
-
-tab_lines <- c(
-  "\\begin{tabular}{lrrrr}",
-  "\\toprule",
-  "Country & Debt/GDP (first) & Debt/GDP (latest) & Peak (year) & Change \\\\",
-  "\\midrule"
+# ---- Numbers quoted in the paper ---------------------------------------------
+at <- function(year, col) 100 * d1[[col]][d1$year == year]
+terminal <- 100 * stress$terminal
+numbers <- list(
+  us = us, last = last, decomp = d1, totals = 100 * colSums(d1[c("change", parts)]),
+  fan = q, baseline = 100 * fan$baseline, prob_above = fan$prob_above,
+  var_root = max(Mod(eigen(shocks$var_coefficients)$values)),
+  terminal = terminal,
+  bohn = lapply(bohn, `[`, c("rho", "rho_se", "rho_pvalue", "n_obs")),
+  imf = do.call(rbind, lapply(split(imf, imf$country), function(x) {
+    x <- x[!is.na(x$value), ]
+    data.frame(Country = as.character(x$country[1]),
+               first_year = x$period[1], first = x$value[1],
+               last_year = max(x$period), last = x$value[which.max(x$period)],
+               peak_year = x$period[which.max(x$value)], peak = max(x$value))
+  }))
 )
-for (i in seq_len(nrow(wb_latest))) {
-  r <- wb_latest[i, ]
-  tab_lines <- c(tab_lines,
-    sprintf("%s & %.1f\\%% (%d) & %.1f\\%% (%d) & %.1f\\%% (%d) & %+.1f pp \\\\",
-            tex_esc(as.character(r$country)),
-            r$first_debt, r$first_year,
-            r$last_debt, r$last_year,
-            r$peak_debt, r$peak_year,
-            r$change))
-}
-tab_lines <- c(tab_lines, "\\bottomrule", "\\end{tabular}")
-writeLines(tab_lines, file.path(tab_dir, "debt_panel.tex"))
 
-cat("\n--- done ---\n")
+# The sentences in the paper that describe these numbers in words
+stopifnot(
+  # "the largest rise of the period was in 2020, and most of it was the deficit"
+  d1$year[which.max(d1$change)] == 2020,
+  at(2020, "primary_balance_effect") > 0.6 * at(2020, "change"),
+  # "growth took more off the ratio than interest added in all but ... years"
+  # (the years themselves are printed by the paper)
+  sum(d1$growth_effect) + sum(d1$interest_effect) < 0,
+  # "The interest rate and contingent liability tests end highest"
+  names(sort(-terminal))[1:2] == c("interest_rate", "contingent"),
+  # "the median stays close to the baseline"
+  max(abs(q["q50", ] - 100 * fan$baseline)) < 1,
+  # "the lower edge of the 80 per cent band ends below today's ratio"
+  q["q10", 11] < 100 * last$debt, q["q90", 11] > 120,
+  # "positive in the first period, negative in the second"
+  bohn$early$rho > 0, bohn$early$rho_pvalue < 0.01,
+  bohn$late$rho < 0, bohn$late$rho_pvalue > 0.05
+)
+saveRDS(numbers, "paper/rj_submit/numbers.rds", version = 2)
+print(round(terminal, 1)); print(round(q, 1)); print(numbers$imf); str(numbers$bohn)

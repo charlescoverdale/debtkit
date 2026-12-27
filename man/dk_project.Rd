@@ -15,8 +15,8 @@ dk_project(
 )
 }
 \arguments{
-\item{debt}{Numeric scalar. Initial debt-to-GDP ratio (e.g., \code{0.90} for
-90 per cent of GDP).}
+\item{debt}{Numeric scalar. Initial debt-to-GDP ratio. This and the other
+inputs are decimals: \code{0.90} for 90 per cent of GDP, \code{0.04} for 4 per cent.}
 
 \item{interest_rate}{Numeric scalar or vector of length \code{horizon}. Nominal
 effective interest rate on government debt.}
@@ -34,8 +34,9 @@ adjustment as a share of GDP. Default \code{0}.}
 \item{horizon}{Integer scalar. Number of years to project forward. Default
 \code{10}.}
 
-\item{date}{Optional \code{Date}. If supplied, the projection is anchored to
-this date (stored in the output for labelling purposes).}
+\item{date}{Optional \code{Date} of the starting debt ratio. If supplied, the
+projection is labelled with calendar years: the first projected year is the
+one after it.}
 }
 \value{
 An S3 object of class \code{dk_projection} containing:
