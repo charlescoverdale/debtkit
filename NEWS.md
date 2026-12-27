@@ -7,6 +7,9 @@ calculations and the sources the help pages cite. Projections,
 decompositions of data in date order, r minus g, S2 and the default stress
 tests were correct.
 
+* `rlang` is now installed with the package. On a computer without it, every
+  error message was replaced by "there is no package called 'rlang'".
+
 * `dk_gfn()` has a `gdp_growth` argument. It rolled debt forward as a share
   of GDP without growth, so interest was overstated, by more each year.
   **Results change** when you pass `gdp_growth`: with debt of 90% of GDP,

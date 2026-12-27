@@ -9,7 +9,7 @@
 
 suppressPackageStartupMessages({
   if (!requireNamespace("qrcode", quietly = TRUE)) {
-    install.packages("qrcode", repos = "https://cloud.r-project.org")
+    stop("Install the qrcode package first.")
   }
   library(qrcode)
 })

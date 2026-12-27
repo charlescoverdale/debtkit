@@ -61,6 +61,7 @@ importFrom(graphics,
   rect,
   text
 )
+importFrom(rlang,abort)
 importFrom(stats,
   ar,
   coef,
