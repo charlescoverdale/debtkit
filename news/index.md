@@ -13,6 +13,11 @@ stress tests were correct.
   every error message was replaced by “there is no package called
   ‘rlang’”.
 
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for a
+  projection or a set of stress tests no longer starts the axis at zero,
+  which pressed the lines together at the top of the chart. Set `ylim`
+  for another range.
+
 - [`dk_gfn()`](https://charlescoverdale.github.io/debtkit/reference/dk_gfn.md)
   has a `gdp_growth` argument. It rolled debt forward as a share of GDP
   without growth, so interest was overstated, by more each year.
