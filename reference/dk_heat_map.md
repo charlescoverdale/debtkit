@@ -124,10 +124,12 @@ here.
 
 International Monetary Fund (2013). *Staff Guidance Note for Public Debt
 Sustainability Analysis in Market-Access Countries*. IMF Policy Paper.
+[doi:10.5089/9781498341844.007](https://doi.org/10.5089/9781498341844.007)
 
 International Monetary Fund (2022). *Staff Guidance Note on the
 Sovereign Risk and Debt Sustainability Framework for Market Access
 Countries*. IMF Policy Paper.
+[doi:10.5089/9798400216862.007](https://doi.org/10.5089/9798400216862.007)
 
 ## Examples
 

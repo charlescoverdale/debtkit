@@ -77,6 +77,7 @@ Blanchard, O.J. (1990). Suggestions for a New Set of Fiscal Indicators.
 
 Barrett, P. (2018). Interest-Growth Differentials and Debt Limits in
 Advanced Economies. *IMF Working Paper*, WP/18/82.
+[doi:10.5089/9781484350980.001](https://doi.org/10.5089/9781484350980.001)
 
 ## Examples
 

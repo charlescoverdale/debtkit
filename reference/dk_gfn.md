@@ -109,6 +109,7 @@ says so.
 
 International Monetary Fund (2013). *Staff Guidance Note for Public Debt
 Sustainability Analysis in Market-Access Countries*. IMF Policy Paper.
+[doi:10.5089/9781498341844.007](https://doi.org/10.5089/9781498341844.007)
 
 ## Examples
 

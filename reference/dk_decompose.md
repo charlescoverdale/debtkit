@@ -62,10 +62,13 @@ An S3 object of class `dk_decomposition` containing:
 4.  **Stock-flow adjustment (residual)**: actual change minus the sum of
     the three identified components.
 
-This is the standard decomposition used by the IMF (2013) and European
-Commission. The SFA residual captures privatisation receipts,
-exchange-rate valuation changes, below-the-line operations, and any
-measurement error.
+This is the split in the European Commission's 2012 report (footnote
+55), with interest and growth shown separately. The IMF (2013, Annex I)
+starts from the same identity and goes further: it separates inflation
+from real growth and shows the effect of the exchange rate. Here
+inflation is part of growth, and everything else, such as privatisation
+receipts, exchange-rate changes and errors in the data, is in the
+stock-flow adjustment.
 
 ## References
 
@@ -73,8 +76,14 @@ Blanchard, O.J. (1990). Suggestions for a New Set of Fiscal Indicators.
 *OECD Economics Department Working Papers*, No. 79.
 [doi:10.1787/435618162862](https://doi.org/10.1787/435618162862)
 
+European Commission (2012). *Fiscal Sustainability Report 2012*.
+European Economy 8/2012, Directorate-General for Economic and Financial
+Affairs.
+<https://ec.europa.eu/economy_finance/publications/european_economy/2012/fiscal-sustainability-report_en.htm>
+
 International Monetary Fund (2013). *Staff Guidance Note for Public Debt
 Sustainability Analysis in Market-Access Countries*. IMF Policy Paper.
+[doi:10.5089/9781498341844.007](https://doi.org/10.5089/9781498341844.007)
 
 ## Examples
 

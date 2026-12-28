@@ -134,13 +134,15 @@ The six scenarios are:
 6.  **Contingent liabilities**: one-off debt increase of
     `contingent_shock` in year 1.
 
-These are simpler and usually milder than the IMF's own tests. The IMF's
-combined shock applies the largest effect of the individual shocks to
-every variable, while the one here applies half of the growth and
-interest rate shocks and leaves the others out. In the IMF's tests a
-worse deficit also raises the interest rate, and lower growth also
-worsens the primary balance; here each shock moves only its own
-variable. To include such effects, run
+These are simpler than the IMF's own tests, and not the same size. The
+IMF's combined shock applies the largest effect of the individual shocks
+to every variable, while the one here applies half of the growth and
+interest rate shocks and leaves the others out, so it is milder. The
+interest rate shock is harsher: here it reaches all debt at once, and in
+the IMF's example (Figure 4 of the note) the average rate takes years to
+rise. In the IMF's tests a worse deficit also raises the interest rate,
+and lower growth also worsens the primary balance; here each shock moves
+only its own variable. To include such effects, run
 [`dk_project()`](https://charlescoverdale.github.io/debtkit/reference/dk_project.md)
 on paths of your own.
 
@@ -152,10 +154,12 @@ here.
 
 International Monetary Fund (2013). *Staff Guidance Note for Public Debt
 Sustainability Analysis in Market-Access Countries*. IMF Policy Paper.
+[doi:10.5089/9781498341844.007](https://doi.org/10.5089/9781498341844.007)
 
 International Monetary Fund (2022). *Staff Guidance Note on the
 Sovereign Risk and Debt Sustainability Framework for Market Access
 Countries*. IMF Policy Paper.
+[doi:10.5089/9798400216862.007](https://doi.org/10.5089/9798400216862.007)
 
 ## Examples
 

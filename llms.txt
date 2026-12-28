@@ -4,6 +4,65 @@
 simple versions of the methods that the IMF and European Commission
 use.**
 
+## Why debt sustainability analysis?
+
+Every government borrows money. The central question in public finance
+is whether a government can keep servicing that debt, or whether the
+debt ratio will spiral upward until something breaks. France, for
+example, owed 116 per cent of a year’s GDP at the end of 2025, up from
+67 per cent in 2004. Can that go on?
+
+Debt sustainability analysis (DSA) is the standard framework for
+answering this question. The IMF, the European Commission, finance
+ministries and central banks all use it. The core idea is simple. Next
+year’s debt-to-GDP ratio depends on four things: this year’s debt, the
+interest rate on that debt, how fast the economy is growing, and whether
+the government is running a surplus or deficit before interest payments
+(the *primary balance*). When the interest rate is above GDP growth, the
+debt ratio rises unless the government runs a primary surplus. When
+growth is above the interest rate, it can fall even with a small primary
+deficit.
+
+What makes it hard is that nobody knows three of those four numbers for
+the years ahead, and they move together: a recession cuts growth and
+opens a deficit at the same time. So one projection is not enough. A
+full DSA also asks what drove debt in the past, how wide the range of
+outcomes is, what happens if things go wrong, and how much the budget
+would have to change. All of these are well-established methods, but
+tedious to code from scratch. `debtkit` packages them into R functions
+with charts, so you can go from raw fiscal data to an assessment in a
+few lines of code.
+
+## How is this different from what already exists?
+
+``` r
+
+# Without debtkit: one path, and none of the questions that follow from it
+debt <- 1.155
+for (year in 1:10) {
+  debt[year + 1] <- debt[year] * (1 + 0.019) / (1 + 0.028) + 0.030
+}
+
+# With debtkit
+dk_project(debt = 1.155, interest_rate = 0.019, gdp_growth = 0.028,
+           primary_balance = -0.030, horizon = 10)
+```
+
+A search of CRAN in December 2026 found no other package for debt
+sustainability analysis. Outside R there are:
+
+- The IMF has a [public
+  template](https://www.imf.org/en/publications/dsa/sovereign-risk-and-debt-sustainability-analysis-for-market-access-countries)
+  for its own framework. Use it if you need the IMF’s result: `debtkit`
+  has simpler versions of the tests in the IMF’s 2013 guidance, and
+  nothing from the framework that replaced it in 2022
+- [eu-debt-sustainability-analysis](https://github.com/lennardwelslau/eu-debt-sustainability-analysis)
+  (Python) replicates the European Commission’s model for EU countries.
+  Use it for questions about the EU’s fiscal rules
+
+`debtkit` works for any country and any numbers: a forecast, a scenario
+or a textbook exercise. Each step is one function.
+
 ## Installation
 
 ``` r
@@ -15,395 +74,369 @@ install.packages("debtkit")
 devtools::install_github("charlescoverdale/debtkit")
 ```
 
-## Why debt sustainability analysis?
-
-Every government borrows money. The central question in public finance
-is whether a government can keep servicing that debt, or whether the
-debt ratio will spiral upward until something breaks. Debt
-sustainability analysis (DSA) is the standard framework for answering
-this question. The IMF, the European Commission, finance ministries, and
-central banks all use it.
-
-The core idea is simple. Next year’s debt-to-GDP ratio depends on four
-things: this year’s debt, the interest rate on that debt, how fast the
-economy is growing, and whether the government is running a surplus or
-deficit (excluding interest payments). When the interest rate is above
-GDP growth, the debt ratio rises unless the government runs a primary
-surplus. When growth is above the interest rate, it can fall even with a
-small primary deficit.
-
-In practice, a full DSA combines several analyses: deterministic
-projections under baseline assumptions, historical decompositions of
-what drove debt changes in the past, stress tests under adverse
-scenarios, stochastic simulations that generate thousands of possible
-paths, tests of whether the government historically responds to rising
-debt by tightening policy, and calculations of how much fiscal
-adjustment is needed to hit a target. All of these are well-established
-methods, but tedious to code from scratch. `debtkit` packages them into
-clean R functions with plotting methods, so you can go from raw fiscal
-data to a complete assessment in a few lines of code.
+This page describes the development version, and some results differ
+from the version on CRAN: see the [change
+log](https://charlescoverdale.github.io/debtkit/news/).
 
 ## Examples
 
-### Where is the debt ratio heading?
+### 1. Where is the debt ratio heading?
 
-Project debt forward under constant assumptions. The output tells you
-the terminal debt ratio and the primary balance that would stabilise
-debt at its current level.
+If you know the numbers (from a budget document, a news article or a
+textbook exercise), just type them. All are decimals, so 1.155 is 115.5
+per cent of GDP:
+
+| Input | What it is | France |
+|----|----|----|
+| `debt` | Debt as a share of GDP | 1.155 at the end of 2025 |
+| `interest_rate` | Average interest rate the government pays on its debt | 0.019 in 2025 |
+| `gdp_growth` | Growth of GDP in current prices, so including inflation | 0.028 a year, the IMF’s forecast for 2026 to 2031 |
+| `primary_balance` | Revenue minus spending other than interest. Negative is a deficit | -0.030 in 2025 |
 
 ``` r
 
 library(debtkit)
 
-proj <- dk_project(debt = 0.90, interest_rate = 0.04,
-                   gdp_growth = 0.03, primary_balance = 0.01, horizon = 10)
+proj <- dk_project(debt = 1.155, interest_rate = 0.019, gdp_growth = 0.028,
+                   primary_balance = -0.030, horizon = 10)
 proj
 #> 
 #> -- Debt Sustainability Projection ----------------------------------------------
 #> * Horizon: 10 years
-#> * Initial debt/GDP: 90%
-#> * Terminal debt/GDP: 88.7%
-#> * Change: -1.3 pp
-#> * Debt-stabilising primary balance at initial debt: 0.9%
-#> * Debt-stabilising primary balance at terminal debt: 0.9%
-
-plot(proj)
+#> * Initial debt/GDP: 115.5%
+#> * Terminal debt/GDP: 134.6%
+#> * Change: 19.1 pp
+#> * Debt-stabilising primary balance at initial debt: -1%
+#> * Debt-stabilising primary balance at terminal debt: -1.2%
 ```
 
-![Chart drawn by the code
-above](reference/figures/README-unnamed-chunk-2-1.png)
+If nothing changes, debt reaches 135 per cent of GDP in ten years, even
+though growth is above the interest rate. To hold it where it is, the
+deficit before interest could be no more than about 1 per cent of GDP,
+not 3.
 
-### What drove debt changes in the past?
+### 2. What drove debt changes in the past?
 
-Decompose historical debt movements into four components: interest costs
-pushing debt up, GDP growth pulling it down, the primary balance, and a
-residual (stock-flow adjustment).
+The IMF’s [World Economic
+Outlook](https://data.imf.org/en/datasets/IMF.RES:WEO) has all you need
+for most countries, with forecasts. The
+[readimf](https://CRAN.R-project.org/package=readimf) package downloads
+it:
 
 ``` r
 
-d <- dk_sample_data()
-decomp <- dk_decompose(d$debt, d$interest_rate, d$gdp_growth,
-                        d$primary_balance, years = d$years)
+codes <- c("GGXWDG_NGDP",   # gross debt, % of GDP
+           "NGDP",          # GDP in current prices
+           "GGXONLB_NGDP",  # primary balance, % of GDP
+           "GGXCNL_NGDP")   # balance including interest, % of GDP
+weo <- xtabs(value ~ period + indicator,
+             readimf::imf_weo(codes, country = "FRA", start = 2003, end = 2031))
+n <- nrow(weo)
+
+growth <- weo[-1, "NGDP"] / weo[-n, "NGDP"] - 1
+interest <- weo[-1, "GGXONLB_NGDP"] - weo[-1, "GGXCNL_NGDP"]
+france <- data.frame(
+  year            = 2004:2031,
+  debt            = weo[-1, "GGXWDG_NGDP"] / 100,
+  interest_rate   = interest * (1 + growth) / weo[-n, "GGXWDG_NGDP"],
+  gdp_growth      = growth,
+  primary_balance = weo[-1, "GGXONLB_NGDP"] / 100
+)
+past   <- france[france$year <= 2025, ]
+future <- france[france$year > 2025, ]
+```
+
+[`dk_decompose()`](https://charlescoverdale.github.io/debtkit/reference/dk_decompose.md)
+splits each year’s change in debt into four parts: interest costs
+pushing debt up, GDP growth pulling it down, the primary balance, and a
+remainder (the *stock-flow adjustment*, SFA in the chart: asset sales,
+bank rescues, revisions).
+
+``` r
+
+decomp <- dk_decompose(past$debt, past$interest_rate, past$gdp_growth,
+                       past$primary_balance, years = past$year)
 decomp
 #> 
 #> -- Debt Decomposition ----------------------------------------------------------
-#> * Periods: 19 (2005–2023)
-#> * Cumulative change: 24 pp
-#> *  Interest effect: 29.8 pp
-#> *  Growth effect: -39.5 pp
-#> *  Primary balance: 20.9 pp
-#> *  Stock-flow adj.: 12.8 pp
+#> * Periods: 21 (2005–2025)
+#> * Cumulative change: 48.7 pp
+#> *  Interest effect: 42.5 pp
+#> *  Growth effect: -52.7 pp
+#> *  Primary balance: 56.9 pp
+#> *  Stock-flow adj.: 1.9 pp
 
 plot(decomp)
 ```
 
-![Chart drawn by the code
-above](reference/figures/README-unnamed-chunk-3-1.png)
+![Stacked bars of yearly changes in French government debt from 2005 to
+2025, in points of GDP. The largest increases are in 2009 and 2020, when
+the primary deficit was large and the economy shrank. In other years
+growth pulls debt down and interest and deficits push it
+up.](reference/figures/README-decompose-1.png)
 
-### How wide is the range of possible outcomes?
+Interest is not the reason French debt went up: growth took off more
+than interest added. The reason is the primary balance, which was in
+deficit in every one of these years and added 57 points.
 
-Estimate the joint distribution of macro shocks from historical data,
-and how far a shock carries over to the next year, then simulate 1,000
-debt paths. The fan chart shows how widely they spread.
+### 3. How wide is the range of possible outcomes?
+
+Now use the IMF’s own forecasts for 2026 to 2031 as the baseline. They
+have the primary deficit falling from 3.0 per cent of GDP in 2025 to 0.2
+in 2031.
+[`dk_estimate_shocks()`](https://charlescoverdale.github.io/debtkit/reference/dk_estimate_shocks.md)
+measures how growth, interest rates and the budget have varied together
+in the past, and how far a shock carries over to the next year.
+[`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md)
+then simulates thousands of futures.
 
 ``` r
 
-d <- dk_sample_data()
-shocks <- dk_estimate_shocks(d$gdp_growth, d$interest_rate, d$primary_balance)
-fan <- dk_fan_chart(debt = 0.90, interest_rate = 0.035, gdp_growth = 0.03,
-                    primary_balance = -0.01, shocks = shocks,
-                    n_sim = 1000, horizon = 10, seed = 42)
+shocks <- dk_estimate_shocks(past$gdp_growth, past$interest_rate, past$primary_balance)
+
+fan <- dk_fan_chart(debt = tail(past$debt, 1), interest_rate = future$interest_rate,
+                    gdp_growth = future$gdp_growth,
+                    primary_balance = future$primary_balance,
+                    shocks = shocks, horizon = 6, n_sim = 5000, seed = 1)
 fan
 #> 
 #> -- Stochastic Debt Fan Chart ---------------------------------------------------
-#> * Simulations: 1000
-#> * Horizon: 10 years
-#> * Initial debt: 90% of GDP
-#> * Baseline terminal debt: 104.7% of GDP
-#> * Median terminal debt: 105.1% of GDP
+#> * Simulations: 5000
+#> * Horizon: 6 years
+#> * Initial debt: 115.5% of GDP
+#> * Baseline terminal debt: 123.6% of GDP
+#> * Median terminal debt: 123.8% of GDP
 #> * Probability debt exceeds thresholds at horizon:
-#>     60% of GDP: 99.9%
-#>     90% of GDP: 82.3%
-#>     120% of GDP: 19.1%
+#>     60% of GDP: 100%
+#>     90% of GDP: 100%
+#>     120% of GDP: 66.5%
 
 plot(fan)
 ```
 
-![Chart drawn by the code
-above](reference/figures/README-unnamed-chunk-4-1.png)
+![Fan chart of French government debt from 2025 to 2031. The baseline
+rises from 116 to about 124 per cent of GDP. The band holding 80 per
+cent of the simulated paths widens every
+year.](reference/figures/README-fan-1.png)
 
-### What if things go wrong?
+The baseline matches the debt the IMF itself forecasts for each year to
+within a twentieth of a point of GDP. The fan is what a single line
+hides. In year 6, which is 2031, four out of five of the simulated paths
+are between 113 and 135 per cent of GDP, and one in five is outside that
+range.
 
-Run six stress-test scenarios, simpler than the IMF’s own but based on
-them: growth shock, interest rate shock, exchange rate shock, primary
-balance shock, a combined shock, and contingent liabilities
-materialising.
+### 4. What if things go wrong?
+
+[`dk_stress_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_stress_test.md)
+runs six bad scenarios, simpler than the IMF’s own but based on them:
 
 ``` r
 
-stress <- dk_stress_test(debt = 0.90, interest_rate = 0.04,
-                         gdp_growth = 0.03, primary_balance = 0.01,
-                         fx_share = 0.20)
-stress
+dk_stress_test(debt = tail(past$debt, 1), interest_rate = future$interest_rate[1:5],
+               gdp_growth = future$gdp_growth[1:5],
+               primary_balance = future$primary_balance[1:5])
 #> 
 #> -- IMF-Style Stress Test Scenarios ---------------------------------------------
 #> * Horizon: 5 years
-#> * Initial debt/GDP: 90%
+#> * Initial debt/GDP: 115.5%
 #> 
 #> Terminal debt/GDP by scenario:
 #> 
-#>  Scenario               Terminal Diff   
-#>  Baseline               89.4%    0 pp   
-#>  Growth shock           91.2%    1.9 pp 
-#>  Interest rate shock    98.6%    9.2 pp 
-#>  Exchange rate shock    92.2%    2.8 pp 
-#>  Primary balance shock  91.4%    2.1 pp 
-#>  Combined shock         94.8%    5.5 pp 
-#>  Contingent liabilities 99.8%    10.4 pp
-
-plot(stress)
-```
-
-![Chart drawn by the code
-above](reference/figures/README-unnamed-chunk-5-1.png)
-
-### Does the government respond to rising debt?
-
-Estimate Bohn’s (1998) fiscal reaction function. A positive,
-statistically significant coefficient means the government
-systematically raises the primary surplus when debt rises, satisfying a
-sufficient condition for sustainability.
-
-``` r
-
-d <- dk_sample_data()
-# Regress this year's primary balance on last year's debt
-bohn <- dk_bohn_test(d$primary_balance[-1], head(d$debt, -1), robust_se = TRUE)
-bohn
+#>  Scenario               Terminal Diff  
+#>  Baseline               123.2%   0 pp  
+#>  Growth shock           125.5%   2.3 pp
+#>  Interest rate shock    135.3%   12 pp 
+#>  Exchange rate shock    123.2%   0 pp  
+#>  Primary balance shock  125.2%   2 pp  
+#>  Combined shock         130.3%   7.1 pp
+#>  Contingent liabilities 133.1%   9.9 pp
 #> 
-#> -- Bohn Fiscal Reaction Function -----------------------------------------------
-#> * Method: ols (HAC)
-#> * Observations: 19
-#> * rho = -0.0512 (SE = 0.0396, p = 0.213)
-#> x Bohn condition not met: rho <= 0. This is no evidence of a stabilising fiscal
-#>   response, not proof of unsustainability.
+#> The exchange rate shock has no effect because fx_share is 0.
 ```
 
-### How much fiscal adjustment is needed?
+The worst for France is an interest rate two points higher than forecast
+on all its debt: 12 points more debt after five years. That is a severe
+test, because a rise in market rates only reaches the average rate as
+old bonds are replaced.
 
-Compute the S1 and S2 sustainability gap indicators from the European
-Commission’s 2012 report. S1 measures the adjustment needed to reach 60%
-debt in 20 years. S2 measures the adjustment needed to stabilise debt
-over an infinite horizon, accounting for ageing costs.
+### 5. How much fiscal adjustment is needed?
+
+The European Commission’s 2012 report has two answers. S1 is the
+adjustment needed to bring debt down to 60 per cent of GDP by a set
+year: 2030 in the report, 20 years from now here unless you change it.
+S2 is the adjustment needed to stabilise debt for good, including the
+future cost of ageing if you give one. Both assume the interest rate and
+growth stay put, here at the IMF’s forecast for 2031. The budget balance
+should leave out the effects of the business cycle; this example uses
+the actual balance for 2025.
 
 ``` r
 
-dk_sustainability_gap(
-  debt = 0.90, structural_balance = -0.01,
-  gdp_growth = 0.015, interest_rate = 0.025, ageing_costs = 0.02
-)
+last <- tail(future, 1)
+dk_sustainability_gap(debt = tail(past$debt, 1),
+                      structural_balance = tail(past$primary_balance, 1),
+                      gdp_growth = last$gdp_growth, interest_rate = last$interest_rate)
 #> 
 #> -- Sustainability Gap Indicators -----------------------------------------------
-#> * Current debt/GDP: 90%
-#> * Current structural PB: -1%
-#> * Interest rate: 2.5%
-#> * GDP growth: 1.5%
+#> * Current debt/GDP: 115.5%
+#> * Current structural PB: -3%
+#> * Interest rate: 3.1%
+#> * GDP growth: 2.9%
 #> 
 #> -- S1 Indicator --
 #> 
-#> * Required PB adjustment: 5.3 pp
-#> * Required structural PB: 2.3%
+#> * Required PB adjustment: 5.9 pp
+#> * Required structural PB: 2.9%
 #> * Target debt/GDP: 60% in 20 years
 #>   Risk: HIGH
 #> 
 #> -- S2 Indicator --
 #> 
-#> * Required PB adjustment: 3.9 pp
-#> * Ageing costs: 2 pp
+#> * Required PB adjustment: 3.2 pp
+#> * Ageing costs: 0 pp
 #>   Risk: MEDIUM
 ```
 
-## What data do I need?
-
-The functions work from the same four series, all as decimals (0.90 =
-90% of GDP). Typing 4 for 4% gives a warning.
-
-| Input | What it is |
-|----|----|
-| `debt` | Debt-to-GDP ratio (0.90 = 90%) |
-| `interest_rate` | Average interest rate paid on government debt (0.04 = 4%) |
-| `gdp_growth` | Nominal GDP growth (0.03 = 3%) |
-| `primary_balance` | Revenue minus non-interest spending (0.01 = 1% surplus, negative = deficit) |
-
-These are standard fiscal variables published by every major data
-provider. You can type them in directly, use the built-in sample data,
-or pull them from a data source.
-
-### Option 1: Type values in directly
-
-If you know the numbers (from a budget document, a news article, or a
-textbook exercise), just type them:
+Has France done this before?
+[`dk_bohn_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_bohn_test.md)
+runs Bohn’s (1998) check of whether a government raises its primary
+balance when debt goes up:
 
 ``` r
 
-library(debtkit)
-
-# High debt, low growth, small primary surplus
-dk_project(debt = 1.40, interest_rate = 0.035, gdp_growth = 0.02,
-           primary_balance = 0.015, horizon = 10)
+dk_bohn_test(primary_balance = past$primary_balance[-1],
+             debt = head(past$debt, -1), robust_se = TRUE)
 #> 
-#> -- Debt Sustainability Projection ----------------------------------------------
-#> * Horizon: 10 years
-#> * Initial debt/GDP: 140%
-#> * Terminal debt/GDP: 146%
-#> * Change: 6 pp
-#> * Debt-stabilising primary balance at initial debt: 2.1%
-#> * Debt-stabilising primary balance at terminal debt: 2.1%
+#> -- Bohn Fiscal Reaction Function -----------------------------------------------
+#> * Method: ols (HAC)
+#> * Observations: 21
+#> * rho = -0.0423 (SE = 0.0209, p = 0.0579)
+#> x Bohn condition not met: rho <= 0. This is no evidence of a stabilising fiscal
+#>   response, not proof of unsustainability.
 ```
 
-### Option 2: Use the built-in sample data
-
-The package includes sample datasets so you can try everything
-immediately:
-
-``` r
-
-d <- dk_sample_data()
-str(d)
-#> List of 5
-#>  $ years          : int [1:20] 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 ...
-#>  $ debt           : num [1:20] 0.45 0.44 0.42 0.41 0.55 0.6 0.62 0.6 0.58 0.56 ...
-#>  $ interest_rate  : num [1:20] 0.045 0.043 0.042 0.044 0.04 0.035 0.033 0.03 0.028 0.025 ...
-#>  $ gdp_growth     : num [1:20] 0.055 0.05 0.06 0.045 -0.02 0.03 0.035 0.04 0.038 0.042 ...
-#>  $ primary_balance: num [1:20] 0.01 0.012 0.015 0.008 -0.04 -0.035 -0.025 -0.015 -0.01 -0.005 ...
-```
-
-### Option 3: Pull data from a source
-
-Here is a complete example using the IMF World Economic Outlook:
-
-``` r
-
-# 1. Install the data package (one time)
-install.packages("readimf")
-
-# 2. Download fiscal data for France
-library(readimf)
-weo <- imf_weo(c("GGXWDG_NGDP",    # General government gross debt (% of GDP)
-                 "NGDP",           # GDP in current prices, national currency
-                 "GGXONLB_NGDP"),  # Primary balance (% of GDP)
-               country = "FRA", start = 2023, end = 2024)
-get <- function(code) weo$value[weo$indicator == code]
-
-# 3. Convert to decimals and feed into debtkit
-library(debtkit)
-dk_project(
-  debt = get("GGXWDG_NGDP")[2] / 100,
-  interest_rate = 0.03,                          # Your estimate of the effective nominal rate
-  gdp_growth = get("NGDP")[2] / get("NGDP")[1] - 1,  # Nominal GDP growth
-  primary_balance = get("GGXONLB_NGDP")[2] / 100,
-  horizon = 10
-)
-```
-
-### Where to find fiscal data
-
-Use nominal GDP growth with a nominal interest rate. Real growth leaves
-out inflation and makes debt look worse: with debt of 90% of GDP, a 3%
-interest rate, 1% real growth, 2% inflation and a balanced primary
-budget, debt after 10 years is 89.8% of GDP with nominal growth and
-109.5% with real growth. The sources below give the level of nominal
-GDP; its yearly change is the growth rate.
-
-| Source | Coverage | Series you need | How to get into R |
-|----|----|----|----|
-| IMF WEO | 190+ countries | GGXWDG_NGDP, NGDP, GGXONLB_NGDP | [readimf](https://cran.r-project.org/package=readimf) |
-| OECD Economic Outlook | 38 members and others | GGFLQ, GDP, NLGXQ | Download from data-explorer.oecd.org |
-| FRED (US) | United States | FYPUGDA188S, GDPA, FYFSGDA188S (see below) | [fred](https://cran.r-project.org/package=fred) |
-| Eurostat | EU members | gov_10dd_edpt1, nama_10_gdp (current prices) | eurostat package |
-| World Bank | Central government debt only, about 40 to 60 countries a year | GC.DOD.TOTL.GD.ZS, NY.GDP.MKTP.CN | WDI package |
-
-FYFSGDA188S is the overall US federal balance, which includes interest.
-To get the primary balance, add net interest from Table 3.1 of the
-[Historical
-Tables](https://www.whitehouse.gov/omb/information-resources/budget/historical-tables/)
-of the US budget. Do not use FYOIGDA188S on FRED for this: it is net
-interest up to 2014 and gross interest, which counts what the government
-pays to its own accounts, from 2015. For 2025 that is USD 1,216bn,
-against net interest of USD 970bn.
+Not in these years: after years of higher debt, the primary balance was
+worse, not better. With 21 observations and two large crises among them,
+treat that as a description, not a verdict.
 
 ## Functions
 
-| Function | Description |
-|----|----|
-| [`dk_project()`](https://charlescoverdale.github.io/debtkit/reference/dk_project.md) | Project debt-to-GDP paths forward |
-| [`dk_decompose()`](https://charlescoverdale.github.io/debtkit/reference/dk_decompose.md) | Decompose historical debt changes into interest, growth, primary balance, and stock-flow effects |
-| [`dk_rg()`](https://charlescoverdale.github.io/debtkit/reference/dk_rg.md) | Interest rate-growth differential and debt-stabilising primary balance |
-| [`dk_bohn_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_bohn_test.md) | Bohn fiscal reaction function (OLS, rolling, quadratic; optional HAC standard errors) |
-| [`dk_estimate_shocks()`](https://charlescoverdale.github.io/debtkit/reference/dk_estimate_shocks.md) | Estimate joint shock distributions (VAR, bootstrap, normal) |
-| [`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md) | Stochastic debt fan charts via Monte Carlo simulation |
-| [`dk_stress_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_stress_test.md) | Six IMF-style stress tests (fixed or data-driven calibration) |
-| [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md) | IMF-style risk heat map with colour-coded ratings |
-| [`dk_gfn()`](https://charlescoverdale.github.io/debtkit/reference/dk_gfn.md) | Gross financing needs projection |
-| [`dk_sustainability_gap()`](https://charlescoverdale.github.io/debtkit/reference/dk_sustainability_gap.md) | European Commission S1/S2 sustainability gap indicators |
-| [`dk_compare()`](https://charlescoverdale.github.io/debtkit/reference/dk_compare.md) | Side-by-side comparison of multiple projection scenarios |
-| [`dk_sample_data()`](https://charlescoverdale.github.io/debtkit/reference/dk_sample_data.md) | Built-in sample fiscal datasets |
+### Look ahead
 
-All objects returned by
-[`dk_project()`](https://charlescoverdale.github.io/debtkit/reference/dk_project.md),
-[`dk_decompose()`](https://charlescoverdale.github.io/debtkit/reference/dk_decompose.md),
-[`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md),
-[`dk_stress_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_stress_test.md),
-[`dk_bohn_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_bohn_test.md),
-[`dk_compare()`](https://charlescoverdale.github.io/debtkit/reference/dk_compare.md),
-and
-[`dk_gfn()`](https://charlescoverdale.github.io/debtkit/reference/dk_gfn.md)
-have [`print()`](https://rdrr.io/r/base/print.html) and
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
-Projections and decompositions also have a
-[`summary()`](https://rdrr.io/r/base/summary.html) method.
+| Function | What it does |
+|----|----|
+| [`dk_project()`](https://charlescoverdale.github.io/debtkit/reference/dk_project.md) | Projects the debt ratio from the four inputs, and gives the primary balance that would stabilise it |
+| [`dk_compare()`](https://charlescoverdale.github.io/debtkit/reference/dk_compare.md) | Puts several projections side by side |
+| [`dk_gfn()`](https://charlescoverdale.github.io/debtkit/reference/dk_gfn.md) | Projects how much the government has to borrow each year: the deficit, interest and maturing debt |
+| [`dk_rg()`](https://charlescoverdale.github.io/debtkit/reference/dk_rg.md) | The gap between the interest rate and growth, and the primary balance that stabilises debt |
+
+### Look back
+
+| Function | What it does |
+|----|----|
+| [`dk_decompose()`](https://charlescoverdale.github.io/debtkit/reference/dk_decompose.md) | Splits past changes in debt into interest, growth, the primary balance and a remainder |
+| [`dk_bohn_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_bohn_test.md) | Bohn’s test of whether the primary balance responds to debt: one line, a curve or a moving window |
+
+### Judge the risks
+
+| Function | What it does |
+|----|----|
+| [`dk_estimate_shocks()`](https://charlescoverdale.github.io/debtkit/reference/dk_estimate_shocks.md) | Measures how growth, interest rates and the primary balance have varied together |
+| [`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md) | Simulates many paths from those shocks, with the chance of passing 60, 90 and 120 per cent of GDP |
+| [`dk_stress_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_stress_test.md) | Six scenarios based on the IMF’s, with fixed shocks or shocks sized from past data |
+| [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md) | Rates debt and financing needs as low, medium or high against the IMF’s 2013 benchmarks |
+| [`dk_sustainability_gap()`](https://charlescoverdale.github.io/debtkit/reference/dk_sustainability_gap.md) | The European Commission’s S1 and S2: the change in the budget needed |
+
+### Data to practise on
+
+| Function | What it does |
+|----|----|
+| [`dk_sample_data()`](https://charlescoverdale.github.io/debtkit/reference/dk_sample_data.md) | Two invented histories, one with moderate and one with high debt |
+
+### Good to know
+
+- Everything is a decimal: 0.04 is 4 per cent. Typing 4 gives a warning
+- Use nominal GDP growth with a nominal interest rate. Real growth
+  leaves out inflation and makes debt look worse. With debt of 90 per
+  cent of GDP, a 3 per cent interest rate, 1 per cent real growth, 2 per
+  cent inflation and a balanced primary budget, debt after ten years is
+  89.8 per cent of GDP with nominal growth and 109.5 with real growth
+- The interest rate is the average on all existing debt, not today’s
+  market rate. Divide interest payments by last year’s debt
+- Any input can be one number for every year or one per year
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) works on
+  everything except the heat map, the shocks, the sustainability gaps
+  and
+  [`dk_rg()`](https://charlescoverdale.github.io/debtkit/reference/dk_rg.md)
 
 ## Academic references
 
 - Blanchard, O.J. (1990). “Suggestions for a New Set of Fiscal
   Indicators.” *OECD Economics Department Working Papers*, No. 79.
-  [doi:10.1787/435618162862](https://doi.org/10.1787/435618162862)
+  [doi:10.1787/435618162862](https://doi.org/10.1787/435618162862).
+  Simple indicators of whether a government’s budget can go on as it is
 - Bohn, H. (1998). “The Behavior of U.S. Public Debt and Deficits.”
   *Quarterly Journal of Economics*, 113(3), 949-963.
-  [doi:10.1162/003355398555793](https://doi.org/10.1162/003355398555793)
-- Ghosh, A.R., Kim, J.I., Mendoza, E.G., Ostry, J.D. and Qureshi, M.S.
-  (2013). “Fiscal Fatigue, Fiscal Space and Debt Sustainability in
-  Advanced Economies.” *The Economic Journal*, 123(566), F4-F30.
-- IMF (2013). *Staff Guidance Note for Public Debt Sustainability
-  Analysis in Market-Access Countries*. IMF Policy Paper.
-- IMF (2022). *Staff Guidance Note on the Sovereign Risk and Debt
-  Sustainability Framework for Market Access Countries*. IMF Policy
+  [doi:10.1162/003355398555793](https://doi.org/10.1162/003355398555793).
+  The test in
+  [`dk_bohn_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_bohn_test.md),
+  applied to the United States
+- Celasun, O., Debrun, X. and Ostry, J.D. (2006). “Primary Surplus
+  Behavior and Risks to Fiscal Sustainability in Emerging Market
+  Countries: A ‘Fan-Chart’ Approach.” *IMF Staff Papers*, 53(3),
+  401-425. [doi:10.2307/30035919](https://doi.org/10.2307/30035919). Fan
+  charts for debt, simulated from how growth, interest rates and the
+  budget have behaved
+- International Monetary Fund (2013). *Staff Guidance Note for Public
+  Debt Sustainability Analysis in Market-Access Countries*. Policy
   Paper.
-- European Commission (2012). *Fiscal Sustainability Report 2012*.
-  European Economy 8/2012.
+  [doi:10.5089/9781498341844.007](https://doi.org/10.5089/9781498341844.007).
+  The benchmarks and stress tests that `debtkit` simplifies
+
+The help pages name the source of each method, including the European
+Commission’s report behind S1 and S2.
 
 ## Related packages
 
-| Package | Description |
+| Package | What it adds |
 |----|----|
-| [`obr`](https://github.com/charlescoverdale/obr) | OBR fiscal forecasts and the UK Public Finances Databank |
-| [`fred`](https://github.com/charlescoverdale/fred) | Federal Reserve Economic Data (US Treasury yields, debt levels) |
-| [`ons`](https://github.com/charlescoverdale/ons) | UK Office for National Statistics data (GDP, public sector net debt) |
-| [`yieldcurves`](https://github.com/charlescoverdale/yieldcurves) | Yield curve fitting (Nelson-Siegel, Svensson) and term structure analysis |
-| [`inflationkit`](https://github.com/charlescoverdale/inflationkit) | Inflation decomposition, core measures, and Phillips curve estimation |
-| [`mpshock`](https://github.com/charlescoverdale/mpshock) | Monetary policy shock series |
-| [`greenbook`](https://github.com/charlescoverdale/greenbook) | HM Treasury Green Book CBA primitives |
-| [`readimf`](https://github.com/charlescoverdale/readimf) | IMF World Economic Outlook and Government Finance Statistics |
+| [readimf](https://github.com/charlescoverdale/readimf) | The IMF’s data, used above |
+| [obr](https://github.com/charlescoverdale/obr) | Forecasts and past data for the UK from the Office for Budget Responsibility |
+| [ons](https://github.com/charlescoverdale/ons) | UK official statistics, including GDP and public sector debt |
+| [fred](https://github.com/charlescoverdale/fred) | US and international series from the Federal Reserve Bank of St. Louis |
+| [yieldcurves](https://github.com/charlescoverdale/yieldcurves) | What bond markets expect interest rates to be |
+| [inflationkit](https://github.com/charlescoverdale/inflationkit) | Analysis of inflation |
 
-## Issues
+### Where to find fiscal data
 
-Found a bug or have a feature request? Please [open an
-issue](https://github.com/charlescoverdale/debtkit/issues) on GitHub.
+| Source | Coverage | Series you need | Package |
+|----|----|----|----|
+| IMF World Economic Outlook | Most countries, with forecasts | `GGXWDG_NGDP`, `NGDP`, `GGXONLB_NGDP`, `GGXCNL_NGDP` | [readimf](https://CRAN.R-project.org/package=readimf) |
+| OECD Economic Outlook | OECD members and others, with forecasts | `GGFLQ`, `GDP`, `NLGXQ`, `NLGQ` | Download from [data-explorer.oecd.org](https://data-explorer.oecd.org/) |
+| Eurostat | EU members | `gov_10dd_edpt1`, `nama_10_gdp` in current prices | [eurostat](https://CRAN.R-project.org/package=eurostat) |
+| FRED | United States | `FYPUGDA188S`, `GDPA`, `FYFSGDA188S` (see below) | [fred](https://CRAN.R-project.org/package=fred) |
+| World Bank | Central government only, with debt for about 35 to 55 countries a year | `GC.DOD.TOTL.GD.ZS`, `NY.GDP.MKTP.CN`, `GC.NLD.TOTL.GD.ZS`, `GC.XPN.INTP.CN` | [WDI](https://CRAN.R-project.org/package=WDI) |
+
+`FYFSGDA188S` is the US federal balance including interest. For the
+primary balance, add net interest from Table 3.1 of the budget’s
+[Historical
+Tables](https://www.whitehouse.gov/omb/information-resources/budget/historical-tables/).
+`FYOIGDA188S` on FRED will not do: it is net interest up to 2014, and
+from 2015 includes what the government pays to its own accounts.
+
+## Licence
+
+MIT. The French figures are from the International Monetary Fund’s World
+Economic Outlook database, downloaded on 28 December 2026.
+
+Please report problems at [GitHub
+Issues](https://github.com/charlescoverdale/debtkit/issues).
 
 ## Keywords
 
-r, r-package, debt-sustainability, fiscal-policy, public-debt,
-macroeconomics, imf, sovereign-risk, fan-chart, stress-test
+debt sustainability, public debt, government debt, fiscal policy,
+primary balance, interest-growth differential, sovereign risk, fan
+chart, stress test, fiscal reaction function, macroeconomics, IMF
 
 # Package index
 

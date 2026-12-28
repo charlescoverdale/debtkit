@@ -139,6 +139,7 @@ again yourself, or omit `seed` and seed the surrounding script instead.
 Celasun, O., Debrun, X. and Ostry, J.D. (2006). "Primary Surplus
 Behavior and Risks to Fiscal Sustainability in Emerging Market
 Countries: A 'Fan-Chart' Approach." *IMF Staff Papers*, 53(3), 401–425.
+[doi:10.2307/30035919](https://doi.org/10.2307/30035919)
 
 ## Examples
 

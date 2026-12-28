@@ -40,8 +40,8 @@ dk_bohn_test(
   Character; `"ols"` (default) for a single OLS regression over the full
   sample, `"rolling"` for rolling-window regressions, or `"quadratic"`
   for a non-linear specification that includes a squared debt term, a
-  simple check for fiscal fatigue: a response that weakens as debt
-  rises. Ghosh et al. (2013), who coined the term, fit a cubic.
+  simple check for what Ghosh et al. (2013) call fiscal fatigue: a
+  response that weakens as debt rises.
 
 - window:
 
@@ -151,6 +151,7 @@ Bohn, H. (1998). "The Behavior of U.S. Public Debt and Deficits."
 Ghosh, A.R., Kim, J.I., Mendoza, E.G., Ostry, J.D. and Qureshi, M.S.
 (2013). "Fiscal Fatigue, Fiscal Space and Debt Sustainability in
 Advanced Economies." *The Economic Journal*, 123(566), F4–F30.
+[doi:10.1111/ecoj.12010](https://doi.org/10.1111/ecoj.12010)
 
 ## Examples
 

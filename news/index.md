@@ -104,11 +104,12 @@ stress tests were correct.
   each year afresh. **Results change**: bands are wider when shocks
   persist. For simulated data with persistence of 0.6 to 0.85, the 10 to
   90% band after 10 years was 84 to 96% of GDP and is now 76 to 107%.
-  For the built-in sample data, as in the README, the probability of
-  debt above 120% of GDP goes from 13.7% to 16.4% (200,000 simulations).
-  This follows Celasun, Debrun and Ostry (2006). Bands are the same as
-  before for a VAR without persistence, `method = "normal"` and
-  `shock_vcov`. A VAR whose shocks grow over time gives a warning.
+  For the built-in sample data, as in the README of version 0.1.4, the
+  probability of debt above 120% of GDP goes from 13.7% to 16.4%
+  (200,000 simulations). This follows Celasun, Debrun and Ostry (2006).
+  Bands are the same as before for a VAR without persistence,
+  `method = "normal"` and `shock_vcov`. A VAR whose shocks grow over
+  time gives a warning.
 
 - [`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md)
   accepts a shock with zero variance in `shock_vcov`, and says what is
@@ -129,9 +130,10 @@ stress tests were correct.
   counts `ageing_costs` in full in S1, as in S2. It counted half,
   without saying so. The Commission uses the same path of costs in both
   indicators, and the path assumed here is a step up at once. **Results
-  change** when `ageing_costs` is not zero: in the README example S1 was
-  4.3 points and medium, and is now 5.3 points and high. For costs that
-  build up gradually, use about half of the final increase for S1.
+  change** when `ageing_costs` is not zero: in the README example of
+  version 0.1.4, S1 was 4.3 points and medium, and is now 5.3 points and
+  high. For costs that build up gradually, use about half of the final
+  increase for S1.
 
 - [`dk_sustainability_gap()`](https://charlescoverdale.github.io/debtkit/reference/dk_sustainability_gap.md)
   stops when `gdp_growth` is -1 or less, instead of returning `NaN` or
@@ -186,7 +188,8 @@ A second reading, with every argument tried on wrong and unusual input:
   warns when it has neither `shocks` nor `shock_vcov`. Every path was
   the baseline, and the chart looked certain. Confidence levels are
   sorted and used once each. The chart is in per cent of GDP, and its
-  legend names the bands and only the lines that are drawn.
+  legend names each band in the shade it is drawn in, and only the lines
+  that are drawn.
 
 - [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md)
   rates a value exactly on the upper benchmark as medium, as the IMF
@@ -220,9 +223,10 @@ A second reading, with every argument tried on wrong and unusual input:
 - README: the US row pointed to an interest series on FRED
   (`FYOIGDA188S`) that is net interest only up to 2014. From 2015 it is
   gross interest, about USD 250bn a year more in 2025. It now points to
-  the budget’s own tables. The World Bank’s debt series covers 40 to 60
-  countries a year, not 200. The README is now built by running its
-  code.
+  the budget’s own tables. The World Bank’s debt series covers about 35
+  to 55 countries a year, not
+
+  200. The README is now built by running its code.
 
 - The draft paper and slides in the source repository have been
   rewritten. The US example used the yield on UK government bonds as the
@@ -244,8 +248,10 @@ A second reading, with every argument tried on wrong and unusual input:
 - [`dk_stress_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_stress_test.md)
   help and README describe the scenarios as based on the IMF’s, not as
   the IMF’s own. The combined shock uses half of two shocks, where the
-  IMF’s uses the largest effect of all of them, so results here are
-  usually milder. The numbers have not changed.
+  IMF’s uses the largest effect of all of them, so the combined test
+  here is milder. The numbers have not changed.
+
+- Every paper and report cited in the help pages has a DOI or a link.
 
 - README: removed the link to the technical working paper, which was
   withdrawn from charlescoverdale.github.io on 5 December 2026 and now
