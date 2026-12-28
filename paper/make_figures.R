@@ -182,7 +182,8 @@ save_figure("fig4_stress.pdf", p4, height = 3.5)
 periods <- list(early = panel[panel$year >= 1947 & panel$year <= 1995, ],
                 late = us)
 bohn <- lapply(periods, function(x) {
-  dk_bohn_test(x$primary_balance, x$debt, robust_se = TRUE)
+  # debt at the end of the year before, as in the figure
+  dk_bohn_test(x$primary_balance[-1], x$debt[-nrow(x)], robust_se = TRUE)
 })
 df5 <- do.call(rbind, lapply(names(periods), function(nm) {
   x <- periods[[nm]]
@@ -242,6 +243,9 @@ stopifnot(
   max(abs(q["q50", ] - 100 * fan$baseline)) < 1,
   # "the lower edge of the 80 per cent band ends below today's ratio"
   q["q10", 11] < 100 * last$debt, q["q90", 11] > 120,
+  # the lines in Figure 5 are fitted to the points in it
+  all.equal(stats::coef(stats::lm(pb ~ lagged, df5[df5$id == "late", ]))[[2]],
+            bohn$late$rho),
   # "positive in the first period, negative in the second"
   bohn$early$rho > 0, bohn$early$rho_pvalue < 0.01,
   bohn$late$rho < 0, bohn$late$rho_pvalue > 0.05

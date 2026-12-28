@@ -54,7 +54,7 @@ knitr::kable(tab, booktabs = TRUE, escape = FALSE,
 #                primary_balance = -0.01)
 
 
-## ----decompose, fig.cap = "Contributions to the yearly change in US federal debt held by the public, fiscal years 2004 to 2025, in percentage points of GDP. Dots mark the total change. Source: calculated from the Historical Tables of the US federal budget.", fig.alt = "A stacked column chart for 2004 to 2025. The primary deficit is the largest part in most years, with peaks in 2009 and 2020. Growth is below zero in every year but 2009. Black dots mark the total, which reaches almost 20 points in 2020."----
+## ----decompose, fig.cap = "Contributions to the yearly change in US federal debt held by the public, fiscal years 2004 to 2025, in percentage points of GDP. Dots mark the total change. Source: calculated from the Historical Tables of the US federal budget.", fig.alt = "A stacked column chart for 2004 to 2025. The primary deficit adds most in 2009, 2010, 2020 and 2021. Growth is below zero in every year but 2009. Black dots mark the total, which reaches almost 20 points in 2020."----
 knitr::include_graphics("figures/fig1_decompose.pdf")
 
 
@@ -74,7 +74,7 @@ knitr::kable(
 )
 
 
-## ----fan, fig.cap = "Simulated paths of US federal debt held by the public, 2025 to 2035. 2,000 simulations with shocks from a first-order vector autoregression on fiscal years 2003 to 2025. The baseline keeps the 2025 interest rate, growth and primary balance.", fig.alt = "A fan chart. The baseline and the median rise together from about 99 to about 113 per cent of GDP. The 80 per cent band widens to between about 98 and 128 per cent in 2035."----
+## ----fan, fig.cap = "Simulated paths of US federal debt held by the public, 2025 to 2035. 2,000 simulations with shocks from a first-order vector autoregression on fiscal years 2003 to 2025. The baseline keeps the 2025 interest rate, growth and primary balance.", fig.alt = "A fan chart. The baseline and the median rise together from about 99 to about 113 per cent of GDP. The 80 per cent band widens to between about 98 and 127 per cent in 2035."----
 knitr::include_graphics("figures/fig3_fan.pdf")
 
 

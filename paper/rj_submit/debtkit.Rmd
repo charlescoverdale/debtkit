@@ -205,11 +205,15 @@ points, and most of it was the primary deficit
 (`r f1(part(2020, "primary_balance_effect"))` points), as
 Figure \@ref(fig:decompose) shows. In 2021 and 2022 the ratio fell although
 the primary deficit was `r f1(part(2021, "primary_balance_effect"))` and
-`r f1(part(2022, "primary_balance_effect"))` per cent of GDP, because
-nominal GDP grew by `r f1(100 * N$us$gdp_growth[N$us$year == 2021])` and
-`r f1(100 * N$us$gdp_growth[N$us$year == 2022])` per cent.
+`r f1(part(2022, "primary_balance_effect"))` per cent of GDP. In 2022 the
+reason was growth of `r f1(100 * N$us$gdp_growth[N$us$year == 2022])` per cent
+in nominal GDP. In 2021 growth took off
+`r f1(-part(2021, "growth_effect"))` points, less than the deficit added, and
+the stock-flow adjustment took off `r f1(-part(2021, "sfa"))`: the Treasury paid
+for part of the deficit from cash, which fell from USD 1,782bn to USD 215bn over
+the year [@treasury2021cash].
 
-```{r decompose, fig.cap = "Contributions to the yearly change in US federal debt held by the public, fiscal years 2004 to 2025, in percentage points of GDP. Dots mark the total change. Source: calculated from the Historical Tables of the US federal budget.", fig.alt = "A stacked column chart for 2004 to 2025. The primary deficit is the largest part in most years, with peaks in 2009 and 2020. Growth is below zero in every year but 2009. Black dots mark the total, which reaches almost 20 points in 2020."}
+```{r decompose, fig.cap = "Contributions to the yearly change in US federal debt held by the public, fiscal years 2004 to 2025, in percentage points of GDP. Dots mark the total change. Source: calculated from the Historical Tables of the US federal budget.", fig.alt = "A stacked column chart for 2004 to 2025. The primary deficit adds most in 2009, 2010, 2020 and 2021. Growth is below zero in every year but 2009. Black dots mark the total, which reaches almost 20 points in 2020."}
 knitr::include_graphics("figures/fig1_decompose.pdf")
 ```
 
@@ -217,9 +221,9 @@ knitr::include_graphics("figures/fig1_decompose.pdf")
 
 National figures differ in what they count, so
 Figure \@ref(fig:crosscountry) uses the IMF's series for general government
-gross debt. It is higher than the federal debt used elsewhere in this
-example, because it covers all levels of government and does not leave out
-debt that the federal government owes to its own accounts.
+gross debt. For the United States it is higher than the federal debt used
+elsewhere in this example, because it covers all levels of government and all
+kinds of debt, including unpaid bills.
 Table \@ref(tab:countries) gives the first, highest and latest values.
 
 ```{r crosscountry, fig.cap = "General government gross debt, per cent of GDP, 1990 to 2025 (United States from 2001, the first year in the database). Latest values may be IMF estimates. Source: IMF World Economic Outlook database, retrieved on 27 December 2026.", fig.alt = "A line chart of three countries. Japan rises from about 55 per cent in 1990 to about 230 per cent in 2020 and then falls to about 205. The United States rises from about 53 per cent in 2001 to about 124. The United Kingdom rises from about 28 per cent in 1990 to about 102."}
@@ -255,7 +259,7 @@ pandemic. They describe shocks like those of the past, not the chance of a
 change in policy, and they leave out the uncertainty in the estimated model
 itself.
 
-```{r fan, fig.cap = "Simulated paths of US federal debt held by the public, 2025 to 2035. 2,000 simulations with shocks from a first-order vector autoregression on fiscal years 2003 to 2025. The baseline keeps the 2025 interest rate, growth and primary balance.", fig.alt = "A fan chart. The baseline and the median rise together from about 99 to about 113 per cent of GDP. The 80 per cent band widens to between about 98 and 128 per cent in 2035."}
+```{r fan, fig.cap = "Simulated paths of US federal debt held by the public, 2025 to 2035. 2,000 simulations with shocks from a first-order vector autoregression on fiscal years 2003 to 2025. The baseline keeps the 2025 interest rate, growth and primary balance.", fig.alt = "A fan chart. The baseline and the median rise together from about 99 to about 113 per cent of GDP. The 80 per cent band widens to between about 98 and 127 per cent in 2035."}
 knitr::include_graphics("figures/fig3_fan.pdf")
 ```
 
@@ -314,6 +318,14 @@ knitr::include_graphics("figures/fig5_bohn.pdf")
    the growth rate, and the package warns when it is not.
 5. Projections use an average interest rate on all debt. They do not model
    how quickly a change in market rates passes through as debt is refinanced.
+
+# Correction
+
+The copies of this paper and its slides in the package's repository on 27 and
+28 December 2026 gave Bohn slopes of 0.063 (standard error 0.012) for 1948 to
+1995 and -0.063 (0.032) for 2004 to 2025. Those regressions used debt at the
+end of the same year. The ones above use debt at the end of the year before, as
+the text says and the test requires. The conclusions are the same.
 
 # Formulas for S1 and S2
 

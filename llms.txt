@@ -21,9 +21,6 @@ Version: 0.1.4.9000. License: MIT.
 - [`dk_stress_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_stress_test.html): IMF-Style Stress Tests
 - [`dk_sustainability_gap()`](https://charlescoverdale.github.io/debtkit/reference/dk_sustainability_gap.html): S1 and S2 Sustainability Gap Indicators
 
-## Guides
-
-
 ## Documentation
 
 - [Full reference](https://charlescoverdale.github.io/debtkit/reference/)

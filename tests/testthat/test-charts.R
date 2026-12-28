@@ -53,3 +53,17 @@ test_that("every plot method takes a title", {
   plot(objects[[1]], ylim = c(0, 200), yaxs = "i")
   expect_equal(par("usr")[3:4], c(0, 200))
 })
+
+test_that("the fan chart legend names every band in the shade it has on the page", {
+  fan <- dk_fan_chart(.9, .03, .04, 0, shock_vcov = diag(3) * 1e-4, n_sim = 50, seed = 1)
+  key <- capture_calls(plot(fan), "legend")[[1]]
+  band <- grepl("percentile", key$legend)
+  expect_equal(key$legend[band], c("10th to 90th percentile", "25th to 75th percentile"))
+  # The inner band lies on top of the outer one: 1 - (1 - 0.15) * (1 - 0.25)
+  alpha <- grDevices::col2rgb(key$col[band], alpha = TRUE)["alpha", ] / 255
+  expect_equal(unname(alpha), c(0.15, 0.3625), tolerance = 0.01)
+  expect_length(key$lwd, length(key$legend))
+
+  line <- dk_fan_chart(.9, .03, .04, 0, shock_vcov = diag(3) * 1e-4, n_sim = 50, confidence = 0.5, seed = 1)
+  expect_false(any(grepl("percentile", capture_calls(plot(line), "legend")[[1]]$legend)))
+})

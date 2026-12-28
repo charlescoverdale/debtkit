@@ -189,9 +189,9 @@ deficit in every one of these years and added 57 points.
 ### 3. How wide is the range of possible outcomes?
 
 Now use the IMF’s own forecasts for 2026 to 2031 as the baseline. They
-have the primary deficit falling from 3.0 per cent of GDP to 0.2.
-`dk_estimate_shocks()` measures how growth, interest rates and the
-budget have varied together in the past, and how far a shock carries
+have the primary deficit falling from 3.0 per cent of GDP in 2025 to 0.2
+in 2031. `dk_estimate_shocks()` measures how growth, interest rates and
+the budget have varied together in the past, and how far a shock carries
 over to the next year. `dk_fan_chart()` then simulates thousands of
 futures.
 
@@ -262,12 +262,13 @@ old bonds are replaced.
 ### 5. How much fiscal adjustment is needed?
 
 The European Commission’s 2012 report has two answers. S1 is the
-adjustment needed to bring debt to 60 per cent of GDP in 20 years. S2 is
-the adjustment needed to stabilise debt for good, including the future
-cost of ageing if you give one. Both assume the interest rate and growth
-stay put, here at the IMF’s forecast for 2031. The budget balance should
-leave out the effects of the business cycle; this example uses the
-actual balance for 2025.
+adjustment needed to bring debt down to 60 per cent of GDP by a set
+year: 2030 in the report, 20 years from now here unless you change it.
+S2 is the adjustment needed to stabilise debt for good, including the
+future cost of ageing if you give one. Both assume the interest rate and
+growth stay put, here at the IMF’s forecast for 2031. The budget balance
+should leave out the effects of the business cycle; this example uses
+the actual balance for 2025.
 
 ``` r
 last <- tail(future, 1)
@@ -403,10 +404,10 @@ Commission’s report behind S1 and S2.
 | Source | Coverage | Series you need | Package |
 |----|----|----|----|
 | IMF World Economic Outlook | Most countries, with forecasts | `GGXWDG_NGDP`, `NGDP`, `GGXONLB_NGDP`, `GGXCNL_NGDP` | [readimf](https://CRAN.R-project.org/package=readimf) |
-| OECD Economic Outlook | OECD members and others, with forecasts | `GGFLQ`, `GDP`, `NLGXQ` | Download from [data-explorer.oecd.org](https://data-explorer.oecd.org/) |
+| OECD Economic Outlook | OECD members and others, with forecasts | `GGFLQ`, `GDP`, `NLGXQ`, `NLGQ` | Download from [data-explorer.oecd.org](https://data-explorer.oecd.org/) |
 | Eurostat | EU members | `gov_10dd_edpt1`, `nama_10_gdp` in current prices | [eurostat](https://CRAN.R-project.org/package=eurostat) |
 | FRED | United States | `FYPUGDA188S`, `GDPA`, `FYFSGDA188S` (see below) | [fred](https://CRAN.R-project.org/package=fred) |
-| World Bank | Debt of central government only, for about 50 countries a year | `GC.DOD.TOTL.GD.ZS`, `NY.GDP.MKTP.CN` | [WDI](https://CRAN.R-project.org/package=WDI) |
+| World Bank | Central government only, with debt for about 35 to 55 countries a year | `GC.DOD.TOTL.GD.ZS`, `NY.GDP.MKTP.CN`, `GC.NLD.TOTL.GD.ZS`, `GC.XPN.INTP.CN` | [WDI](https://CRAN.R-project.org/package=WDI) |
 
 `FYFSGDA188S` is the US federal balance including interest. For the
 primary balance, add net interest from Table 3.1 of the budget’s

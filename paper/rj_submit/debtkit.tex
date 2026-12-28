@@ -28,7 +28,9 @@ on no data source.
 The package does not reproduce an official assessment. The IMF and the
 Commission combine their calculations with judgement and with detail that a
 general package cannot have. The text below says where each function is
-simpler than its model.
+simpler than its model. It describes the development version, 0.1.4.9000;
+version 0.1.4 on CRAN gives other results in places, and the package's change log
+lists them.
 
 \section{Methods}\label{methods}
 
@@ -82,8 +84,8 @@ high. \citet{ghosh2013fiscal} call the weakening of the response at high debt
 \textbf{Sustainability gaps.} S1 is the permanent change in the primary balance
 that brings debt to 60 per cent of GDP by a target year, and S2 is the change
 that keeps the ratio stable for ever, both after allowing for the cost of
-ageing. The Commission's current monitor uses 2070 as the target year
-\citep{ec2024dsm}. The package takes the number of years as an argument, assumes
+ageing. The Commission's latest monitor uses 2070 as the target year
+\citep{ec2025dsm}. The package takes the number of years as an argument, assumes
 constant interest and growth rates, and treats ageing costs as a single
 permanent step.
 
@@ -164,13 +166,17 @@ points, and most of it was the primary deficit
 (12.9 points), as
 Figure \ref{fig:decompose} shows. In 2021 and 2022 the ratio fell although
 the primary deficit was 10.5 and
-3.5 per cent of GDP, because
-nominal GDP grew by 8.0 and
-10.9 per cent.
+3.5 per cent of GDP. In 2022 the
+reason was growth of 10.9 per cent
+in nominal GDP. In 2021 growth took off
+7.3 points, less than the deficit added, and
+the stock-flow adjustment took off 6.5: the Treasury paid
+for part of the deficit from cash, which fell from USD 1,782bn to USD 215bn over
+the year \citep{treasury2021cash}.
 
 \begin{figure}[H]
 
-{\centering \includegraphics[width=1\linewidth,alt={A stacked column chart for 2004 to 2025. The primary deficit is the largest part in most years, with peaks in 2009 and 2020. Growth is below zero in every year but 2009. Black dots mark the total, which reaches almost 20 points in 2020.},]{figures/fig1_decompose} 
+{\centering \includegraphics[width=1\linewidth,alt={A stacked column chart for 2004 to 2025. The primary deficit adds most in 2009, 2010, 2020 and 2021. Growth is below zero in every year but 2009. Black dots mark the total, which reaches almost 20 points in 2020.},]{figures/fig1_decompose} 
 
 }
 
@@ -181,9 +187,9 @@ nominal GDP grew by 8.0 and
 
 National figures differ in what they count, so
 Figure \ref{fig:crosscountry} uses the IMF's series for general government
-gross debt. It is higher than the federal debt used elsewhere in this
-example, because it covers all levels of government and does not leave out
-debt that the federal government owes to its own accounts.
+gross debt. For the United States it is higher than the federal debt used
+elsewhere in this example, because it covers all levels of government and all
+kinds of debt, including unpaid bills.
 Table \ref{tab:countries} gives the first, highest and latest values.
 
 \begin{figure}[H]
@@ -229,7 +235,7 @@ itself.
 
 \begin{figure}[H]
 
-{\centering \includegraphics[width=1\linewidth,alt={A fan chart. The baseline and the median rise together from about 99 to about 113 per cent of GDP. The 80 per cent band widens to between about 98 and 128 per cent in 2035.},]{figures/fig3_fan} 
+{\centering \includegraphics[width=1\linewidth,alt={A fan chart. The baseline and the median rise together from about 99 to about 113 per cent of GDP. The 80 per cent band widens to between about 98 and 127 per cent in 2035.},]{figures/fig3_fan} 
 
 }
 
@@ -264,10 +270,10 @@ sets them to one standard deviation of each historical series.
 
 Figure \ref{fig:bohn} runs Bohn's regression on two periods, without control
 variables and with Newey-West standard errors. For 1948 to 1995 the slope is
-0.063 (standard error 0.012): ten
+0.066 (standard error 0.012): ten
 points more debt went with a primary balance
-0.6 points of GDP higher in the following year. For
-2004 to 2025 it is -0.063 (0.032), so
+0.7 points of GDP higher in the following year. For
+2004 to 2025 it is -0.040 (0.034), so
 there is no evidence of a stabilising response.
 
 The second result needs care. It rests on 22 years, two of the largest
@@ -310,6 +316,14 @@ business cycle, and \code{dk\_bohn\_test()} accepts such variables through
   Projections use an average interest rate on all debt. They do not model
   how quickly a change in market rates passes through as debt is refinanced.
 \end{enumerate}
+
+\section{Correction}\label{correction}
+
+The copies of this paper and its slides in the package's repository on 27 and
+28 December 2026 gave Bohn slopes of 0.063 (standard error 0.012) for 1948 to
+1995 and -0.063 (0.032) for 2004 to 2025. Those regressions used debt at the
+end of the same year. The ones above use debt at the end of the year before, as
+the text says and the test requires. The conclusions are the same.
 
 \section{Formulas for S1 and S2}\label{formulas-for-s1-and-s2}
 

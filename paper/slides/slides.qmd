@@ -156,7 +156,7 @@ GDP in 2020 and was at about 205 in 2025.
 
 ::: notes
 The baseline reaches about 113 per cent of GDP in 2035. The 80 per cent
-band runs from about 98 to about 128. The bands describe shocks like those of
+band runs from about 98 to about 127. The bands describe shocks like those of
 the past, not a change in policy, and rest on only 23 years.
 :::
 
@@ -189,7 +189,7 @@ debt pays the new rate. The exchange rate test does nothing for US dollar debt.
 
 \vspace{-0.4em}
 
-{\footnotesize\itshape US federal primary balance and debt a year earlier. Slope 0.063 for 1948 to 1995 (standard error 0.012), and -0.063 for 2004 to 2025 (0.032). No control variables.}
+{\footnotesize\itshape US federal primary balance and debt a year earlier. Slope 0.066 for 1948 to 1995 (standard error 0.012), and -0.040 for 2004 to 2025 (0.034). No control variables.}
 ```
 
 ::: notes

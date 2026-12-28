@@ -1,4 +1,4 @@
-\begin{thebibliography}{10}
+\begin{thebibliography}{11}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -22,10 +22,10 @@ O.~Celasun, X.~Debrun, and J.~D. Ostry.
 \newblock \emph{IMF Staff Papers}, 53\penalty0 (3):\penalty0 401--425, 2006.
 \newblock \doi{10.2307/30035919}.
 
-\bibitem[{European Commission}(2025)]{ec2024dsm}
+\bibitem[{European Commission}(2026)]{ec2025dsm}
 {European Commission}.
-\newblock Debt sustainability monitor 2024.
-\newblock European Economy Institutional Paper 306, European Commission, Directorate-General for Economic and Financial Affairs, 2025.
+\newblock Debt sustainability monitor 2025.
+\newblock European Economy Institutional Paper 332, European Commission, Directorate-General for Economic and Financial Affairs, 2026.
 
 \bibitem[Ghosh et~al.(2013)Ghosh, Kim, Mendoza, Ostry, and Qureshi]{ghosh2013fiscal}
 A.~R. Ghosh, J.~I. Kim, E.~G. Mendoza, J.~D. Ostry, and M.~S. Qureshi.
@@ -36,12 +36,12 @@ A.~R. Ghosh, J.~I. Kim, E.~G. Mendoza, J.~D. Ostry, and M.~S. Qureshi.
 \bibitem[{International Monetary Fund}(2013)]{imf2013}
 {International Monetary Fund}.
 \newblock Staff guidance note for public debt sustainability analysis in market-access countries.
-\newblock Imf policy paper, International Monetary Fund, 2013.
+\newblock {IMF} policy paper, International Monetary Fund, 2013.
 
 \bibitem[{International Monetary Fund}(2022)]{imf2022}
 {International Monetary Fund}.
 \newblock Staff guidance note on the sovereign risk and debt sustainability framework for market access countries.
-\newblock Imf policy paper, International Monetary Fund, 2022.
+\newblock {IMF} policy paper, International Monetary Fund, 2022.
 
 \bibitem[Mendoza and Ostry(2008)]{mendoza2008international}
 E.~G. Mendoza and J.~D. Ostry.
@@ -60,5 +60,10 @@ J.~H. Stock and M.~W. Watson.
 \newblock Why has {U.S.} inflation become harder to forecast?
 \newblock \emph{Journal of Money, Credit and Banking}, 39\penalty0 (s1):\penalty0 3--33, 2007.
 \newblock \doi{10.1111/j.1538-4616.2007.00014.x}.
+
+\bibitem[{US Department of the Treasury}(2021)]{treasury2021cash}
+{US Department of the Treasury}.
+\newblock {Daily Treasury Statement}, operating cash balance, 30 {September} 2020 and 30 {September} 2021, 2021.
+\newblock URL \url{https://fiscaldata.treasury.gov/datasets/daily-treasury-statement/operating-cash-balance}.
 
 \end{thebibliography}

@@ -317,17 +317,13 @@ plot.dk_fan <- function(x, main = "Stochastic Debt Projection", ...) {
   n_q <- length(conf)
   # Pair quantiles: (1st, last), (2nd, 2nd-last), etc.
   # Colors go from light to dark for inner bands
-  band_colours <- c(
-    adjustcolor("steelblue", alpha.f = 0.15),
-    adjustcolor("steelblue", alpha.f = 0.25),
-    adjustcolor("steelblue", alpha.f = 0.35),
-    adjustcolor("steelblue", alpha.f = 0.45),
-    adjustcolor("steelblue", alpha.f = 0.55)
-  )
+  alphas <- c(0.15, 0.25, 0.35, 0.45, 0.55)
+  band_colours <- vapply(alphas, function(a) adjustcolor("steelblue", alpha.f = a), "")
 
   # Find symmetric pairs
   mid <- ceiling(n_q / 2)
   pair_idx <- 1
+  bands <- character(0)
   for (i in seq_len(mid)) {
     j <- n_q - i + 1
     if (i >= j) break
@@ -340,6 +336,8 @@ plot.dk_fan <- function(x, main = "Stochastic Debt Projection", ...) {
       col = band_colours[col_idx],
       border = NA
     )
+    bands <- c(bands, sprintf("%s to %s percentile", ordinal(conf[i] * 100),
+                              ordinal(conf[j] * 100)))
     pair_idx <- pair_idx + 1
   }
 
@@ -360,17 +358,18 @@ plot.dk_fan <- function(x, main = "Stochastic Debt Projection", ...) {
 
   # Legend: only what is drawn
   has_median <- length(median_row) == 1
-  bands <- if (n_q > 1) {
-    sprintf("%s to %s percentile", ordinal(conf[1] * 100), ordinal(conf[n_q] * 100))
-  }
+  n_b <- length(bands)
+  # Bands are drawn on top of each other, so inner ones look darker
+  shades <- 1 - cumprod(1 - alphas[pmin(seq_len(n_b), length(alphas))])
+  band_keys <- vapply(shades, function(a) adjustcolor("steelblue", alpha.f = a), "")
   legend(
     "topleft",
     legend = c("Baseline", if (has_median) "Median", bands,
                if (any(shown)) paste0(marks[shown], "% of GDP")),
     col = c("black", if (has_median) "steelblue",
-            if (n_q > 1) adjustcolor("steelblue", alpha.f = 0.35), mark_cols[shown]),
-    lwd = c(2.5, if (has_median) 2, if (n_q > 1) 8, rep(1, sum(shown))),
-    lty = c(1, if (has_median) 2, if (n_q > 1) 1, rep(3, sum(shown))),
+            band_keys, mark_cols[shown]),
+    lwd = c(2.5, if (has_median) 2, rep(8, n_b), rep(1, sum(shown))),
+    lty = c(1, if (has_median) 2, rep(1, n_b), rep(3, sum(shown))),
     bty = "n", cex = 0.8
   )
 
