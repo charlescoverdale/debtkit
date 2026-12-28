@@ -122,3 +122,32 @@ test_that("S2 warns and stays finite and increasing in ageing costs when r <= g"
     expect_equal(aged$S2 - base$S2, 0.02)
   }
 })
+
+test_that("S1 is rated with its own thresholds from the 2012 report", {
+  # r = g and debt on target, so both gaps are minus the structural balance
+  rate <- function(gap) {
+    z <- suppressWarnings(dk_sustainability_gap(.6, -gap, .02, .02))
+    expect_equal(c(z$S1, z$S2), c(gap, gap))
+    c(z$risk_S1, z$risk_S2)
+  }
+  # Fiscal Sustainability Report 2012: S1 0 and 3 pp, S2 2 and 6 pp
+  expect_equal(rate(-.001), c("low", "low"))
+  expect_equal(rate(.01), c("medium", "low"))
+  expect_equal(rate(.025), c("medium", "medium"))
+  expect_equal(rate(.035), c("high", "medium"))
+  expect_equal(rate(.061), c("high", "high"))
+})
+
+test_that("S1 reaches the target when ageing costs step up as S2 assumes", {
+  for (r in c(.01, .03, .05)) {
+    z <- dk_sustainability_gap(.9, -.01, .03, r, ageing_costs = .03,
+                               target_debt = .6, target_year = 10, indicator = "S1")
+    d <- .9
+    for (t in 1:10) d <- d * (1 + r) / 1.03 - (-.01 + z$S1 - .03)
+    expect_equal(d, .6)
+  }
+})
+
+test_that("dk_sustainability_gap() refuses growth of -100%", {
+  expect_error(dk_sustainability_gap(.9, 0, -1, .02), "greater than -1")
+})

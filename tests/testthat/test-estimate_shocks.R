@@ -101,3 +101,29 @@ test_that("print runs without error", {
   shocks <- dk_estimate_shocks(g, r, pb)
   expect_no_error(print(shocks))
 })
+
+test_that("dk_estimate_shocks() explains when a VAR cannot be estimated", {
+  set.seed(1)
+  f <- function(n, r = rnorm(n, .03, .01), ...) {
+    dk_estimate_shocks(rnorm(n, .02, .01), r, rnorm(n, 0, .01), ...)
+  }
+  expect_error(f(5), "at least 6 years")
+  expect_error(f(5, method = "bootstrap"), "at least 6 years")
+  expect_error(f(20, r = rep(.03, 20)), "constant")
+  # The suggested way out works, including in the fan chart
+  flat <- f(20, r = rep(.03, 20), method = "normal")
+  expect_equal(flat$vcov[2, 2], 0)
+  expect_no_error(dk_fan_chart(.9, .03, .04, 0, shocks = flat, n_sim = 10))
+  expect_true(all(is.finite(f(6)$vcov)))
+  expect_no_error(suppressWarnings(dk_fan_chart(.9, .03, .04, 0, shocks = f(6), n_sim = 10)))
+})
+
+test_that("dk_estimate_shocks() uses years to order the data", {
+  s <- dk_sample_data()
+  o <- 20:1
+  a <- dk_estimate_shocks(s$gdp_growth, s$interest_rate, s$primary_balance, years = s$years)
+  b <- dk_estimate_shocks(s$gdp_growth[o], s$interest_rate[o], s$primary_balance[o],
+                          years = s$years[o])
+  expect_equal(b$var_coefficients, a$var_coefficients)
+  expect_equal(b$vcov, a$vcov)
+})

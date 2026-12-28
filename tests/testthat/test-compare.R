@@ -64,3 +64,28 @@ test_that("plot runs without error", {
   comp <- dk_compare(Baseline = base, Austerity = alt)
   expect_no_error(plot(comp))
 })
+
+test_that("dk_compare() puts each scenario in its own calendar years", {
+  a <- dk_project(.90, .03, .04, 0, horizon = 4, date = as.Date("2024-01-01"))
+  b <- dk_project(.80, .03, .04, 0, horizon = 4, date = as.Date("2026-01-01"))
+  p <- dk_compare(A = a, B = b)$paths
+  expect_equal(p$year, 2024:2030)
+  k <- 1.03 / 1.04
+  expect_equal(p$A, c(.90 * k^(0:4), NA, NA))
+  expect_equal(p$B, c(NA, NA, .80 * k^(0:4)))
+  # The order they are given in does not matter
+  expect_equal(dk_compare(B = b, A = a)$paths[names(p)], p)
+
+  undated <- dk_project(.80, .03, .04, 0, horizon = 6)
+  expect_error(dk_compare(A = a, U = undated), "U.*has none")
+  p0 <- dk_compare(U = undated, V = dk_project(.90, .03, .04, 0, horizon = 4))$paths
+  expect_equal(p0$year, 0:6)
+  expect_equal(p0$V, c(.90 * k^(0:4), NA, NA))
+})
+
+test_that("dk_compare() refuses names that would overwrite each other", {
+  a <- dk_project(.90, .03, .04, 0, horizon = 4)
+  b <- dk_project(.80, .03, .04, 0, horizon = 4)
+  expect_error(dk_compare(A = a, A = b), "unique")
+  expect_error(dk_compare(year = a), "unique")
+})

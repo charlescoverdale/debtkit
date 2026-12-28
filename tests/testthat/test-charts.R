@@ -29,3 +29,27 @@ test_that("stress test paths take up more than half of the height", {
   expect_gt(diff(range(paths)) / diff(lim), 0.5)
   expect_equal(limits(st, ylim = c(0, 200), yaxs = "i"), c(0, 200))
 })
+
+test_that("every plot method takes a title", {
+  s <- dk_sample_data()
+  bohn <- function(...) dk_bohn_test(s$primary_balance, s$debt, ...)
+  proj <- dk_project(.9, .03, .04, .01)
+  objects <- list(
+    proj,
+    dk_decompose(s$debt, s$interest_rate, s$gdp_growth, s$primary_balance, s$years),
+    dk_fan_chart(.9, .03, .04, 0, shock_vcov = diag(3) * 1e-4, n_sim = 10),
+    dk_stress_test(.9, .03, .04, .01),
+    dk_compare(A = proj),
+    dk_gfn(.9, .03, 7, -.02, gdp_growth = .04),
+    bohn(), bohn(method = "quadratic"), bohn(method = "rolling", window = 10)
+  )
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  for (x in objects) expect_no_error(plot(x, main = "My title"))
+  for (x in objects) {
+    expect_no_error(plot(x, xlab = "X", ylab = "Y", ylim = c(-1, 2), lwd = 1))
+  }
+  # The setting is used, not just accepted
+  plot(objects[[1]], ylim = c(0, 200), yaxs = "i")
+  expect_equal(par("usr")[3:4], c(0, 200))
+})
