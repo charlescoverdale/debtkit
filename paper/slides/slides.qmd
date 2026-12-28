@@ -50,7 +50,7 @@ script, so they can be repeated and checked.
 ## Who does this
 
 - **The IMF** has a framework for countries with market access\footnote{\scriptsize IMF (2013), \textit{Staff Guidance Note for Public Debt Sustainability Analysis in Market-Access Countries}; replaced by IMF (2022), \textit{Staff Guidance Note on the Sovereign Risk and Debt Sustainability Framework for Market Access Countries}.}
-- **The European Commission** publishes a Debt Sustainability Monitor\footnote{\scriptsize European Commission (2025), \textit{Debt Sustainability Monitor 2024}, Institutional Paper 306.}
+- **The European Commission** publishes a Debt Sustainability Monitor\footnote{\scriptsize European Commission (2026), \textit{Debt Sustainability Monitor 2025}, Institutional Paper 332.}
 - **Finance ministries and central banks** run their own versions
 
 \vspace{0.5em}
@@ -71,7 +71,7 @@ possible. 45 seconds.
 
 \vspace{0.5em}
 
-**What it is not**: an official assessment. The stress tests and benchmarks are simple versions of the IMF's 2013 framework. I know of no other R package for this.
+**What it is not**: an official assessment. The stress tests and benchmarks are simple versions of the IMF's 2013 framework. I know of no other R package for this. These slides describe version 0.1.4.9000 on GitHub.
 
 ::: notes
 Say early that these are simpler versions. The IMF and the Commission add

@@ -67,7 +67,9 @@ on no data source.
 The package does not reproduce an official assessment. The IMF and the
 Commission combine their calculations with judgement and with detail that a
 general package cannot have. The text below says where each function is
-simpler than its model.
+simpler than its model. It describes the development version, `r N$version`;
+version 0.1.4 on CRAN gives other results in places, and the package's change log
+lists them.
 
 # Methods
 
@@ -121,8 +123,8 @@ high. @ghosh2013fiscal call the weakening of the response at high debt
 **Sustainability gaps.** S1 is the permanent change in the primary balance
 that brings debt to 60 per cent of GDP by a target year, and S2 is the change
 that keeps the ratio stable for ever, both after allowing for the cost of
-ageing. The Commission's current monitor uses 2070 as the target year
-[@ec2024dsm]. The package takes the number of years as an argument, assumes
+ageing. The Commission's latest monitor uses 2070 as the target year
+[@ec2025dsm]. The package takes the number of years as an argument, assumes
 constant interest and growth rates, and treats ageing costs as a single
 permanent step.
 

@@ -213,6 +213,7 @@ save_figure("fig5_bohn.pdf", p5)
 at <- function(year, col) 100 * d1[[col]][d1$year == year]
 terminal <- 100 * stress$terminal
 numbers <- list(
+  version = as.character(packageVersion("debtkit")),  # the version the paper describes
   us = us, last = last, decomp = d1, totals = 100 * colSums(d1[c("change", parts)]),
   fan = q, baseline = 100 * fan$baseline, prob_above = fan$prob_above,
   var_root = max(Mod(eigen(shocks$var_coefficients)$values)),
