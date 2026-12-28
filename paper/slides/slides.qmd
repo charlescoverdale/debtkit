@@ -247,8 +247,7 @@ outside and pass them to dk_project().
 {\large\bfseries Charles Coverdale\par}
 \vspace{0.5em}
 \texttt{charles.f.coverdale@gmail.com}\\
-\texttt{github.com/charlescoverdale/debtkit}\\
-\texttt{charlescoverdale.github.io/publications}
+\texttt{github.com/charlescoverdale/debtkit}
 \vspace{0.9em}
 
 \textbf{Data.} US Office of Management and Budget; IMF World Economic Outlook database.

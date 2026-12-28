@@ -53,7 +53,7 @@ for (f in gallery_files) {
 }
 
 # ------------------------------------------------------------------
-# 3. QR code to the paper PDF on the publications page
+# 3. QR code to the paper PDF on GitHub
 # ------------------------------------------------------------------
 paper_url <- paste0(
   "https://github.com/charlescoverdale/debtkit/blob/main/",
