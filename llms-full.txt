@@ -37,7 +37,7 @@ dk_bohn_test(
 - `primary_balance`: Numeric vector of primary balance-to-GDP ratios.
 - `debt`: Numeric vector of lagged debt-to-GDP ratios (same length as `primary_balance`).
 - `controls`: Optional data.frame of control variables (same number of rows as `primary_balance`). Each column enters the regression as a separate regressor. Rows with missing values are left out.
-- `method`: Character; `"ols"` (default) for a single OLS regression over the full sample, `"rolling"` for rolling-window regressions, or `"quadratic"` for a non-linear specification that includes a squared debt term, a simple check for fiscal fatigue: a response that weakens as debt rises. Ghosh et al. (2013), who coined the term, fit a cubic.
+- `method`: Character; `"ols"` (default) for a single OLS regression over the full sample, `"rolling"` for rolling-window regressions, or `"quadratic"` for a non-linear specification that includes a squared debt term, a simple check for what Ghosh et al. (2013) call fiscal fatigue: a response that weakens as debt rises.
 - `window`: Integer; rolling window size. Required when `method = "rolling"`, ignored otherwise. At least one more than the number of coefficients (3 without controls).
 - `robust_se`: Logical; if `TRUE`, compute Newey-West HAC standard errors using a Bartlett kernel with automatic bandwidth `floor(4*(n/100)^(2/9))`, where `n` is the number of observations in the regression (the window, for `method = "rolling"`). This corrects for serial correlation in fiscal data. Default `FALSE`.
 

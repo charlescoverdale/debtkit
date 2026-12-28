@@ -68,10 +68,11 @@
 #' @references
 #' International Monetary Fund (2013). *Staff Guidance Note for Public Debt
 #' Sustainability Analysis in Market-Access Countries*. IMF Policy Paper.
+#' \doi{10.5089/9781498341844.007}
 #'
 #' International Monetary Fund (2022). *Staff Guidance Note on the Sovereign
 #' Risk and Debt Sustainability Framework for Market Access Countries*.
-#' IMF Policy Paper.
+#' IMF Policy Paper. \doi{10.5089/9798400216862.007}
 #'
 #' @return An S3 object of class `dk_stress` containing:
 #' \describe{

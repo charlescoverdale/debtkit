@@ -24,8 +24,8 @@
 #' @param method Character; `"ols"` (default) for a single OLS regression over
 #'   the full sample, `"rolling"` for rolling-window regressions, or
 #'   `"quadratic"` for a non-linear specification that includes a squared debt
-#'   term, a simple check for fiscal fatigue: a response that weakens as debt
-#'   rises. Ghosh et al. (2013), who coined the term, fit a cubic.
+#'   term, a simple check for what Ghosh et al. (2013) call fiscal fatigue: a
+#'   response that weakens as debt rises.
 #' @param window Integer; rolling window size. Required when
 #'   `method = "rolling"`, ignored otherwise. At least one more than the number
 #'   of coefficients (3 without controls).
@@ -71,6 +71,7 @@
 #' Ghosh, A.R., Kim, J.I., Mendoza, E.G., Ostry, J.D. and Qureshi, M.S.
 #'   (2013). "Fiscal Fatigue, Fiscal Space and Debt Sustainability in Advanced
 #'   Economies." \emph{The Economic Journal}, 123(566), F4--F30.
+#'   \doi{10.1111/ecoj.12010}
 #'
 #' @examples
 #' # Simulate data with positive fiscal response

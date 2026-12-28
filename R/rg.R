@@ -45,6 +45,7 @@
 #'
 #' Barrett, P. (2018). Interest-Growth Differentials and Debt Limits in
 #' Advanced Economies. *IMF Working Paper*, WP/18/82.
+#' \doi{10.5089/9781484350980.001}
 #'
 #' @export
 #' @examples

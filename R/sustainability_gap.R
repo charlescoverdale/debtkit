@@ -61,6 +61,7 @@
 #' @references
 #' European Commission (2012). *Fiscal Sustainability Report 2012*. European
 #' Economy 8/2012, Directorate-General for Economic and Financial Affairs.
+#' <https://ec.europa.eu/economy_finance/publications/european_economy/2012/fiscal-sustainability-report_en.htm>
 #'
 #' @export
 #' @examples

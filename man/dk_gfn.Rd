@@ -84,4 +84,5 @@ dk_gfn(debt = 0.90, interest_rate = 0.03,
 \references{
 International Monetary Fund (2013). \emph{Staff Guidance Note for Public Debt
 Sustainability Analysis in Market-Access Countries}. IMF Policy Paper.
+\doi{10.5089/9781498341844.007}
 }

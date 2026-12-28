@@ -209,6 +209,8 @@ A second reading, with every argument tried on wrong and unusual input:
   where the IMF's uses the largest effect of all of them, so results here are
   usually milder. The numbers have not changed.
 
+* Every paper and report cited in the help pages has a DOI or a link.
+
 * README: removed the link to the technical working paper, which was
   withdrawn from charlescoverdale.github.io on 5 December 2026 and now
   returns HTTP 404.

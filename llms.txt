@@ -1,6 +1,6 @@
 # debtkit
 
-> Debt sustainability analysis in R: projections, decompositions, fan charts, stress tests, financing needs, reaction functions and S1/S2 gaps, from data you supply. Simple versions of the methods in the IMF's 2013 guidance note and the European Commission's 2012 report. Install with `install.packages("debtkit")`.
+> Analyses government debt sustainability using the standard debt dynamics framework from Blanchard (1990) <doi:10.1787/435618162862> and simplified versions of the tools in the International Monetary Fund's 2013 guidance note on debt sustainability analysis. Projects debt-to-GDP paths, decomposes historical debt changes into interest, growth, and primary balance contributions, and estimates fiscal reaction functions following Bohn (1998) <doi:10.1162/003355398555793>. Produces fan charts by simulation, stress tests, gross financing needs and a heat map of debt risks, and computes simple versions of the S1 and S2 sustainability gap indicators used by the European Commission. All functions compute from data you supply, from any source; nothing is downloaded. Install with `install.packages("debtkit")`.
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/debtkit/main/llms-full.txt
 
@@ -21,9 +21,11 @@ Version: 0.1.4.9000. License: MIT.
 - [`dk_stress_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_stress_test.html): IMF-Style Stress Tests
 - [`dk_sustainability_gap()`](https://charlescoverdale.github.io/debtkit/reference/dk_sustainability_gap.html): S1 and S2 Sustainability Gap Indicators
 
+## Guides
+
+
 ## Documentation
 
 - [Full reference](https://charlescoverdale.github.io/debtkit/reference/)
 - [GitHub](https://github.com/charlescoverdale/debtkit)
 - [CRAN](https://CRAN.R-project.org/package=debtkit)
-

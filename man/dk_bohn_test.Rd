@@ -26,8 +26,8 @@ separate regressor. Rows with missing values are left out.}
 \item{method}{Character; \code{"ols"} (default) for a single OLS regression over
 the full sample, \code{"rolling"} for rolling-window regressions, or
 \code{"quadratic"} for a non-linear specification that includes a squared debt
-term, a simple check for fiscal fatigue: a response that weakens as debt
-rises. Ghosh et al. (2013), who coined the term, fit a cubic.}
+term, a simple check for what Ghosh et al. (2013) call fiscal fatigue: a
+response that weakens as debt rises.}
 
 \item{window}{Integer; rolling window size. Required when
 \code{method = "rolling"}, ignored otherwise. At least one more than the number
@@ -103,4 +103,5 @@ Deficits." \emph{Quarterly Journal of Economics}, 113(3), 949--963.
 Ghosh, A.R., Kim, J.I., Mendoza, E.G., Ostry, J.D. and Qureshi, M.S.
 (2013). "Fiscal Fatigue, Fiscal Space and Debt Sustainability in Advanced
 Economies." \emph{The Economic Journal}, 123(566), F4--F30.
+\doi{10.1111/ecoj.12010}
 }
