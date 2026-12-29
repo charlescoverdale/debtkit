@@ -133,13 +133,16 @@ target, after paying for ageing costs.</p></dd>
     <p><strong>S1</strong> measures the permanent adjustment in the structural primary balance
 needed to bring the debt-to-GDP ratio to <code>target_debt</code> in <code>target_year</code>
 years, taking into account projected increases in age-related expenditure.
-The adjustment is made in full in the first year. The Commission phases it
-in, which adds a cost of delay that is not included here.</p>
+The adjustment is made in full in the first year, as in the Commission's Debt
+Sustainability Monitor 2025. That report aims for 60 per cent of GDP in 2070,
+and the 2012 one aimed for 2030 with an adjustment phased in up to 2020. The
+default here is 20 years. When debt is above the target, a nearer date makes S1
+larger, and its rating stricter, than the Commission's own.</p>
 <p><strong>S2</strong> measures the permanent adjustment needed to stabilise the debt-to-GDP
 ratio over an infinite horizon, including the cost of future increases in
 age-related spending. It is defined only if the interest rate is above growth:
 otherwise debt can be rolled over for ever and the infinite sum behind it does
-not converge (Annex 8.1 of the report). You get the balance that stabilises
+not converge (Annex 8.1 of the 2012 report). You get the balance that stabilises
 debt all the same, with a warning.</p>
 <p><strong>Ageing costs</strong> enter both indicators as the average increase in spending
 over the period, weighted by the accumulated interest-growth factor
@@ -147,15 +150,19 @@ over the period, weighted by the accumulated interest-growth factor
 spending rises by <code>ageing_costs</code> at once and stays there, so the average is
 <code>ageing_costs</code> itself. If the increase builds up in a straight line over
 <code>target_year</code> years, use about half of it for S1.</p>
-<p><strong>Risk ratings</strong> use the thresholds in the 2012 report. S1 is low below 0,
-medium from 0 to 3 and high above 3 percentage points of GDP. S2 is low
-below 2, medium from 2 to 6 and high above 6.</p>
+<p><strong>Risk ratings</strong> use the Commission's current thresholds, which are the same for
+both: low below 2, medium from 2 to 6 and high above 6 percentage points of GDP
+(Debt Sustainability Monitor 2025, pages 58 and 63 and Annex A6). The 2012 report
+had 0 and 3 for S1, made for the phased adjustment.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>European Commission (2012). <em>Fiscal Sustainability Report 2012</em>. European
 Economy 8/2012, Directorate-General for Economic and Financial Affairs.
 <a href="https://ec.europa.eu/economy_finance/publications/european_economy/2012/fiscal-sustainability-report_en.htm" class="external-link">https://ec.europa.eu/economy_finance/publications/european_economy/2012/fiscal-sustainability-report_en.htm</a></p>
+<p>European Commission (2026). <em>Debt Sustainability Monitor 2025</em>. European Economy
+Institutional Paper 332.
+<a href="https://economy-finance.ec.europa.eu/publications/debt-sustainability-monitor-2025_en" class="external-link">https://economy-finance.ec.europa.eu/publications/debt-sustainability-monitor-2025_en</a></p>
     </div>
 
     <div class="section level2">
@@ -180,7 +187,7 @@ Economy 8/2012, Directorate-General for Economic and Financial Affairs.
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Required PB adjustment: 5.3 pp</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Required structural PB: 2.3%</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Target debt/GDP: 60% in 20 years</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Risk: <span style="color: #BB0000;">HIGH</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Risk: <span style="color: #BBBB00;">MEDIUM</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">S2 Indicator</span> ──</span>

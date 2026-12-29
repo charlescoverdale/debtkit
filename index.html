@@ -215,7 +215,7 @@
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fan</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-fan-1.png" alt="Fan chart of French government debt from 2025 to 2031. The baseline rises from 116 to about 124 per cent of GDP. The band holding 80 per cent of the simulated paths widens every year."></p>
-<p>The baseline matches the debt the IMF itself forecasts for each year to within a twentieth of a point of GDP. The fan is what a single line hides. In year 6, which is 2031, four out of five of the simulated paths are between 113 and 135 per cent of GDP, and one in five is outside that range.</p>
+<p>The baseline matches the debt the IMF itself forecasts for each year to within a twentieth of a point of GDP. The fan is what a single line hides. In year 6, which is 2031, four out of five of the simulated paths are between 113 and 135 per cent of GDP, and one in five is outside that range. The real range is wider still, because the simulation treats what it measured in 22 years of data as exact.</p>
 </div>
 <div class="section level3">
 <h3 id="id_4-what-if-things-go-wrong">4. What if things go wrong?<a class="anchor" aria-label="anchor" href="#id_4-what-if-things-go-wrong"></a>
@@ -247,7 +247,7 @@
 <div class="section level3">
 <h3 id="id_5-how-much-fiscal-adjustment-is-needed">5. How much fiscal adjustment is needed?<a class="anchor" aria-label="anchor" href="#id_5-how-much-fiscal-adjustment-is-needed"></a>
 </h3>
-<p>The European Commission’s 2012 report has two answers. S1 is the adjustment needed to bring debt down to 60 per cent of GDP by a set year: 2030 in the report, 20 years from now here unless you change it. S2 is the adjustment needed to stabilise debt for good, including the future cost of ageing if you give one. Both assume the interest rate and growth stay put, here at the IMF’s forecast for 2031. The budget balance should leave out the effects of the business cycle; this example uses the actual balance for 2025.</p>
+<p>The European Commission has two answers. S1 is the adjustment needed to bring debt down to 60 per cent of GDP by a set year: 2070 in its <a href="https://economy-finance.ec.europa.eu/publications/debt-sustainability-monitor-2025_en" class="external-link">latest report</a>, 20 years from now here unless you change it. A nearer date asks for more. S2 is the adjustment needed to stabilise debt for good, including the future cost of ageing if you give one. Both assume the interest rate and growth stay put, here at the IMF’s forecast for 2031. The budget balance should leave out the effects of the business cycle; this example uses the actual balance for 2025.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">last</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">future</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/dk_sustainability_gap.html">dk_sustainability_gap</a></span><span class="op">(</span>debt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">past</span><span class="op">$</span><span class="va">debt</span>, <span class="fl">1</span><span class="op">)</span>,</span>
@@ -265,13 +265,14 @@
 <span><span class="co">#&gt; * Required PB adjustment: 5.9 pp</span></span>
 <span><span class="co">#&gt; * Required structural PB: 2.9%</span></span>
 <span><span class="co">#&gt; * Target debt/GDP: 60% in 20 years</span></span>
-<span><span class="co">#&gt;   Risk: HIGH</span></span>
+<span><span class="co">#&gt;   Risk: MEDIUM</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; -- S2 Indicator --</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; * Required PB adjustment: 3.2 pp</span></span>
 <span><span class="co">#&gt; * Ageing costs: 0 pp</span></span>
 <span><span class="co">#&gt;   Risk: MEDIUM</span></span></code></pre></div>
+<p>By the Commission’s scale, a gap below 2 points is low risk and one above 6 is high, so S1 is close to the top of the middle band. With its own target year of 2070, S1 would be 4.4 points.</p>
 <p>Has France done this before? <code><a href="reference/dk_bohn_test.html">dk_bohn_test()</a></code> runs Bohn’s (1998) check of whether a government raises its primary balance when debt goes up:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/dk_bohn_test.html">dk_bohn_test</a></span><span class="op">(</span>primary_balance <span class="op">=</span> <span class="va">past</span><span class="op">$</span><span class="va">primary_balance</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span>,</span>
@@ -281,8 +282,10 @@
 <span><span class="co">#&gt; * Method: ols (HAC)</span></span>
 <span><span class="co">#&gt; * Observations: 21</span></span>
 <span><span class="co">#&gt; * rho = -0.0423 (SE = 0.0209, p = 0.0579)</span></span>
-<span><span class="co">#&gt; x Bohn condition not met: rho &lt;= 0. This is no evidence of a stabilising fiscal</span></span>
-<span><span class="co">#&gt;   response, not proof of unsustainability.</span></span></code></pre></div>
+<span><span class="co">#&gt; x No evidence of a stabilising response: rho &lt;= 0. This is not proof that debt</span></span>
+<span><span class="co">#&gt;   is unsustainable.</span></span>
+<span><span class="co">#&gt; ! 21 observations are few for this test. See `?dk_bohn_test` for how often it</span></span>
+<span><span class="co">#&gt;   is wrong.</span></span></code></pre></div>
 <p>Not in these years: after years of higher debt, the primary balance was worse, not better. With 21 observations and two large crises among them, treat that as a description, not a verdict.</p>
 </div>
 </div>
@@ -312,7 +315,7 @@
 </tr>
 <tr>
 <td><code><a href="reference/dk_gfn.html">dk_gfn()</a></code></td>
-<td>Projects how much the government has to borrow each year: the deficit, interest and maturing debt</td>
+<td>Projects how much the government has to borrow each year: the deficit, interest and maturing debt. You give the share of the debt that falls due within a year</td>
 </tr>
 <tr>
 <td><code><a href="reference/dk_rg.html">dk_rg()</a></code></td>
@@ -403,7 +406,7 @@
 <h3 id="good-to-know">Good to know<a class="anchor" aria-label="anchor" href="#good-to-know"></a>
 </h3>
 <ul>
-<li>Everything is a decimal: 0.04 is 4 per cent. Typing 4 gives a warning</li>
+<li>Everything is a decimal: 0.04 is 4 per cent. Typing 4 gives a warning, or an error where nothing above 1 makes sense</li>
 <li>Use nominal GDP growth with a nominal interest rate. Real growth leaves out inflation and makes debt look worse. With debt of 90 per cent of GDP, a 3 per cent interest rate, 1 per cent real growth, 2 per cent inflation and a balanced primary budget, debt after ten years is 89.8 per cent of GDP with nominal growth and 109.5 with real growth</li>
 <li>The interest rate is the average on all existing debt, not today’s market rate. Divide interest payments by last year’s debt</li>
 <li>Any input can be one number for every year or one per year</li>
@@ -418,11 +421,11 @@
 </h2>
 <ul>
 <li>Blanchard, O.J. (1990). “Suggestions for a New Set of Fiscal Indicators.” <em>OECD Economics Department Working Papers</em>, No. 79. <a href="https://doi.org/10.1787/435618162862" class="external-link">doi:10.1787/435618162862</a>. Simple indicators of whether a government’s budget can go on as it is</li>
-<li>Bohn, H. (1998). “The Behavior of U.S. Public Debt and Deficits.” <em>Quarterly Journal of Economics</em>, 113(3), 949-963. <a href="https://doi.org/10.1162/003355398555793" class="external-link">doi:10.1162/003355398555793</a>. The test in <code><a href="reference/dk_bohn_test.html">dk_bohn_test()</a></code>, applied to the United States</li>
+<li>Bohn, H. (1998). “The Behavior of U.S. Public Debt and Deficits.” <em>Quarterly Journal of Economics</em>, 113(3), 949-963. <a href="https://doi.org/10.1162/003355398555793" class="external-link">doi:10.1162/003355398555793</a>. The regression in <code><a href="reference/dk_bohn_test.html">dk_bohn_test()</a></code>, applied to the United States</li>
 <li>Celasun, O., Debrun, X. and Ostry, J.D. (2006). “Primary Surplus Behavior and Risks to Fiscal Sustainability in Emerging Market Countries: A ‘Fan-Chart’ Approach.” <em>IMF Staff Papers</em>, 53(3), 401-425. <a href="https://doi.org/10.2307/30035919" class="external-link">doi:10.2307/30035919</a>. Fan charts for debt, simulated from how growth, interest rates and the budget have behaved</li>
 <li>International Monetary Fund (2013). <em>Staff Guidance Note for Public Debt Sustainability Analysis in Market-Access Countries</em>. Policy Paper. <a href="https://doi.org/10.5089/9781498341844.007" class="external-link">doi:10.5089/9781498341844.007</a>. The benchmarks and stress tests that <code>debtkit</code> simplifies</li>
 </ul>
-<p>The help pages name the source of each method, including the European Commission’s report behind S1 and S2.</p>
+<p>The help pages name the source of each method, including the European Commission’s reports behind S1 and S2.</p>
 </div>
 <div class="section level2">
 <h2 id="related-packages">Related packages<a class="anchor" aria-label="anchor" href="#related-packages"></a>
@@ -527,7 +530,7 @@
 <div class="section level2">
 <h2 id="licence">Licence<a class="anchor" aria-label="anchor" href="#licence"></a>
 </h2>
-<p>MIT. The French figures are from the International Monetary Fund’s World Economic Outlook database, downloaded on 28 December 2026.</p>
+<p>MIT. The French figures are from the International Monetary Fund’s World Economic Outlook database, downloaded on 29 December 2026.</p>
 <p>Please report problems at <a href="https://github.com/charlescoverdale/debtkit/issues" class="external-link">GitHub Issues</a>.</p>
 </div>
 <div class="section level2">

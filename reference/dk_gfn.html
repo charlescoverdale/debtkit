@@ -55,7 +55,7 @@ maturing debt:</p>
 <span>  <span class="va">primary_balance</span>,</span>
 <span>  horizon <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>  gdp_growth <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  average_maturity <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  share_due <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -73,14 +73,13 @@ nominal interest rate on government debt.</p></dd>
 
 
 <dt id="arg-maturity-profile">maturity_profile<a class="anchor" aria-label="anchor" href="#arg-maturity-profile"></a></dt>
-<dd><p>Numeric vector or scalar. If a vector, gives the
-share of GDP maturing in each year of the horizon. If a scalar, interpreted
-as the average maturity in years; debt is assumed to mature uniformly at
-<code>debt / maturity_profile</code> per year. With <code>horizon = 1</code> a single value could
-mean either. A value below 1 and no larger than <code>debt</code> is then read as the
+<dd><p>Numeric vector of length <code>horizon</code>: the debt maturing in
+each year as a share of GDP. Or a single number, the average maturity in years,
+which is a rough guide and gives a warning. With <code>horizon = 1</code> a single value
+could mean either. A value below 1 and no larger than <code>debt</code> is then read as the
 share of GDP maturing, with a message; a value of 1 or more and larger than
-<code>debt</code> as an average maturity; anything else is an error. Use
-<code>average_maturity</code> to avoid the question.</p></dd>
+<code>debt</code> as an average maturity; anything else is an error. Use <code>share_due</code> to
+avoid the question.</p></dd>
 
 
 <dt id="arg-primary-balance">primary_balance<a class="anchor" aria-label="anchor" href="#arg-primary-balance"></a></dt>
@@ -97,9 +96,10 @@ balance as a share of GDP (positive = surplus).</p></dd>
 growth rate. If <code>NULL</code> (default), GDP is assumed not to grow.</p></dd>
 
 
-<dt id="arg-average-maturity">average_maturity<a class="anchor" aria-label="anchor" href="#arg-average-maturity"></a></dt>
-<dd><p>Numeric scalar. Average maturity of the debt in years,
-given instead of <code>maturity_profile</code>.</p></dd>
+<dt id="arg-share-due">share_due<a class="anchor" aria-label="anchor" href="#arg-share-due"></a></dt>
+<dd><p>Numeric scalar or vector of length <code>horizon</code>, from 0 to 1.
+Share of the debt at the start of each year that falls due within it, given
+instead of <code>maturity_profile</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -131,6 +131,35 @@ as a share of GDP. Interest is paid on last year's debt but divided by this
 year's GDP, hence the \(1 + g_t\). Debt follows the same equation
 as in <code><a href="dk_project.html">dk_project()</a></code>, without a stock-flow adjustment, so interest here equals
 the interest effect in <code><a href="dk_project.html">dk_project()</a></code> and <code><a href="dk_decompose.html">dk_decompose()</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="maturing-debt">Maturing debt<a class="anchor" aria-label="anchor" href="#maturing-debt"></a></h2>
+
+
+<p>This is usually the largest part, and the result is only as good as what you put
+in. There are three ways to give it, best first:</p><ul><li><p><code>share_due</code>: the share of the debt that falls due within a year, 0.33 for a
+third. Most debt offices publish it. Each year it is applied to the debt at the
+end of the year before, divided by \(1 + g_t\) like the interest. If
+all debt falls due every year, financing needs equal the debt at the end of the
+year in <code><a href="dk_project.html">dk_project()</a></code>.</p></li>
+<li><p><code>maturity_profile</code> with one number for each year: the debt that falls due, as a
+share of that year's GDP. A profile of today's debt leaves out what is borrowed
+from now on and falls due before the horizon, short bills above all, so later
+years come out too low.</p></li>
+<li><p><code>maturity_profile</code> with a single number: the average maturity in years. The
+function then takes one over that number as <code>share_due</code>, and gives a warning,
+because an average does not say how much falls due soon. If the debt falls due
+in equal amounts over N years, its average maturity is M = (N + 1) / 2 and the
+right share is 1 / (2M - 1), about half of 1 / M. With many short bills
+the error goes the other way: US marketable debt had an average maturity of 5.9
+years on 30 September 2025, which gives 17 per cent, and 33 per cent of it fell
+due within a year (US Treasury, Monthly Statement of the Public Debt, table 3).</p></li>
+</ul><p>Bills that are rolled over several times in a year count once.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="growth">Growth<a class="anchor" aria-label="anchor" href="#growth"></a></h2>
+
+
 <p>Without <code>gdp_growth</code>, GDP is assumed not to grow (\(g = 0\)). If GDP does
 grow, that overstates interest, and by more each year, so a message says so.</p>
     </div>
@@ -143,22 +172,21 @@ Sustainability Analysis in Market-Access Countries</em>. IMF Policy Paper.
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Scalar average maturity of 7 years</span></span></span>
-<span class="r-in"><span><span class="fu">dk_gfn</span><span class="op">(</span>debt <span class="op">=</span> <span class="fl">0.90</span>, interest_rate <span class="op">=</span> <span class="fl">0.03</span>,</span></span>
-<span class="r-in"><span>       maturity_profile <span class="op">=</span> <span class="fl">7</span>, primary_balance <span class="op">=</span> <span class="op">-</span><span class="fl">0.02</span>,</span></span>
-<span class="r-in"><span>       gdp_growth <span class="op">=</span> <span class="fl">0.04</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># A quarter of the debt falls due within a year</span></span></span>
+<span class="r-in"><span><span class="fu">dk_gfn</span><span class="op">(</span>debt <span class="op">=</span> <span class="fl">0.90</span>, interest_rate <span class="op">=</span> <span class="fl">0.03</span>, share_due <span class="op">=</span> <span class="fl">0.25</span>,</span></span>
+<span class="r-in"><span>       primary_balance <span class="op">=</span> <span class="op">-</span><span class="fl">0.02</span>, gdp_growth <span class="op">=</span> <span class="fl">0.04</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── Gross Financing Needs (% of GDP) </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Year      Deficit   Interest   Maturing        GFN </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------- </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   1            2.0%       2.6%      12.9%      17.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   2            2.0%       2.6%      12.9%      17.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   3            2.0%       2.7%      12.9%      17.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   4            2.0%       2.7%      12.9%      17.6%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   5            2.0%       2.7%      12.9%      17.6%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   1            2.0%       2.6%      21.6%      26.2%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2            2.0%       2.6%      21.9%      26.5%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   3            2.0%       2.7%      22.2%      26.8%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   4            2.0%       2.7%      22.4%      27.1%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   5            2.0%       2.7%      22.7%      27.4%</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Explicit maturity profile</span></span></span>
+<span class="r-in"><span><span class="co"># The debt that falls due in each year, as a share of GDP</span></span></span>
 <span class="r-in"><span><span class="fu">dk_gfn</span><span class="op">(</span>debt <span class="op">=</span> <span class="fl">0.90</span>, interest_rate <span class="op">=</span> <span class="fl">0.03</span>,</span></span>
 <span class="r-in"><span>       maturity_profile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.15</span>, <span class="fl">0.12</span>, <span class="fl">0.10</span>, <span class="fl">0.08</span>, <span class="fl">0.05</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>       primary_balance <span class="op">=</span> <span class="op">-</span><span class="fl">0.02</span>, gdp_growth <span class="op">=</span> <span class="fl">0.04</span><span class="op">)</span></span></span>

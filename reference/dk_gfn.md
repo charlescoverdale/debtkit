@@ -15,7 +15,7 @@ dk_gfn(
   primary_balance,
   horizon = 5,
   gdp_growth = NULL,
-  average_maturity = NULL
+  share_due = NULL
 )
 ```
 
@@ -32,14 +32,13 @@ dk_gfn(
 
 - maturity_profile:
 
-  Numeric vector or scalar. If a vector, gives the share of GDP maturing
-  in each year of the horizon. If a scalar, interpreted as the average
-  maturity in years; debt is assumed to mature uniformly at
-  `debt / maturity_profile` per year. With `horizon = 1` a single value
-  could mean either. A value below 1 and no larger than `debt` is then
-  read as the share of GDP maturing, with a message; a value of 1 or
-  more and larger than `debt` as an average maturity; anything else is
-  an error. Use `average_maturity` to avoid the question.
+  Numeric vector of length `horizon`: the debt maturing in each year as
+  a share of GDP. Or a single number, the average maturity in years,
+  which is a rough guide and gives a warning. With `horizon = 1` a
+  single value could mean either. A value below 1 and no larger than
+  `debt` is then read as the share of GDP maturing, with a message; a
+  value of 1 or more and larger than `debt` as an average maturity;
+  anything else is an error. Use `share_due` to avoid the question.
 
 - primary_balance:
 
@@ -55,10 +54,11 @@ dk_gfn(
   Numeric scalar or vector of length `horizon`. Nominal GDP growth rate.
   If `NULL` (default), GDP is assumed not to grow.
 
-- average_maturity:
+- share_due:
 
-  Numeric scalar. Average maturity of the debt in years, given instead
-  of `maturity_profile`.
+  Numeric scalar or vector of length `horizon`, from 0 to 1. Share of
+  the debt at the start of each year that falls due within it, given
+  instead of `maturity_profile`.
 
 ## Value
 
@@ -101,6 +101,38 @@ effect in
 and
 [`dk_decompose()`](https://charlescoverdale.github.io/debtkit/reference/dk_decompose.md).
 
+## Maturing debt
+
+This is usually the largest part, and the result is only as good as what
+you put in. There are three ways to give it, best first:
+
+- `share_due`: the share of the debt that falls due within a year, 0.33
+  for a third. Most debt offices publish it. Each year it is applied to
+  the debt at the end of the year before, divided by \\1 + g_t\\ like
+  the interest. If all debt falls due every year, financing needs equal
+  the debt at the end of the year in
+  [`dk_project()`](https://charlescoverdale.github.io/debtkit/reference/dk_project.md).
+
+- `maturity_profile` with one number for each year: the debt that falls
+  due, as a share of that year's GDP. A profile of today's debt leaves
+  out what is borrowed from now on and falls due before the horizon,
+  short bills above all, so later years come out too low.
+
+- `maturity_profile` with a single number: the average maturity in
+  years. The function then takes one over that number as `share_due`,
+  and gives a warning, because an average does not say how much falls
+  due soon. If the debt falls due in equal amounts over N years, its
+  average maturity is M = (N + 1) / 2 and the right share is 1 / (2M -
+  1), about half of 1 / M. With many short bills the error goes the
+  other way: US marketable debt had an average maturity of 5.9 years on
+  30 September 2025, which gives 17 per cent, and 33 per cent of it fell
+  due within a year (US Treasury, Monthly Statement of the Public Debt,
+  table 3).
+
+Bills that are rolled over several times in a year count once.
+
+## Growth
+
 Without `gdp_growth`, GDP is assumed not to grow (\\g = 0\\). If GDP
 does grow, that overstates interest, and by more each year, so a message
 says so.
@@ -114,22 +146,21 @@ Sustainability Analysis in Market-Access Countries*. IMF Policy Paper.
 ## Examples
 
 ``` r
-# Scalar average maturity of 7 years
-dk_gfn(debt = 0.90, interest_rate = 0.03,
-       maturity_profile = 7, primary_balance = -0.02,
-       gdp_growth = 0.04)
+# A quarter of the debt falls due within a year
+dk_gfn(debt = 0.90, interest_rate = 0.03, share_due = 0.25,
+       primary_balance = -0.02, gdp_growth = 0.04)
 #> 
 #> ── Gross Financing Needs (% of GDP) 
 #> 
 #>   Year      Deficit   Interest   Maturing        GFN 
 #> ---------------------------------------------------- 
-#>   1            2.0%       2.6%      12.9%      17.5%
-#>   2            2.0%       2.6%      12.9%      17.5%
-#>   3            2.0%       2.7%      12.9%      17.5%
-#>   4            2.0%       2.7%      12.9%      17.6%
-#>   5            2.0%       2.7%      12.9%      17.6%
+#>   1            2.0%       2.6%      21.6%      26.2%
+#>   2            2.0%       2.6%      21.9%      26.5%
+#>   3            2.0%       2.7%      22.2%      26.8%
+#>   4            2.0%       2.7%      22.4%      27.1%
+#>   5            2.0%       2.7%      22.7%      27.4%
 
-# Explicit maturity profile
+# The debt that falls due in each year, as a share of GDP
 dk_gfn(debt = 0.90, interest_rate = 0.03,
        maturity_profile = c(0.15, 0.12, 0.10, 0.08, 0.05),
        primary_balance = -0.02, gdp_growth = 0.04)
