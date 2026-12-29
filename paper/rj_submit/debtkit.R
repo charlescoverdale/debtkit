@@ -13,6 +13,13 @@ f3 <- function(x) formatC(x, format = "f", digits = 3)
 part <- function(year, col) 100 * N$decomp[[col]][N$decomp$year == year]
 share <- function(col) 100 * N$last[[col]]
 us_debt <- function(year) f1(100 * N$us$debt[N$us$year == year])
+# False findings in paper/bohn_size.R, ordinary errors: lowest to highest over how
+# persistent the balance is
+size <- function(years, rule) {
+  x <- N$size[N$size$n == years & N$size$rho == 0 & N$size$gap == -0.01, paste0(rule, "_ordinary")]
+  stopifnot(length(x) == 3)
+  paste(round(range(x)), collapse = " to ")
+}
 
 
 ## ----functions----------------------------------------------------------------

@@ -102,6 +102,8 @@ pb_t = \alpha + \rho\, d_{t-1} + \gamma^{\prime} X_t + \varepsilon_t
 Point at r minus g. When r is below g, debt can fall even with a small
 primary deficit. A reaction coefficient that is not positive is no evidence of
 a stabilising response, but it does not prove that debt is unsustainable.
+Debt moves slowly, so the function asks for a t statistic of about 2.9, the
+Dickey-Fuller value, and not 2.
 :::
 
 

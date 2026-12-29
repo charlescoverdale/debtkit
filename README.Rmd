@@ -186,7 +186,7 @@ q <- fan$quantiles[c("q10", "q90"), 7]
 stopifnot(gap < 0.0005, q[1] < now$debt, fan$baseline[7] > now$debt)
 ```
 
-The baseline matches the debt the IMF itself forecasts for each year to within a twentieth of a point of GDP. The fan is what a single line hides. In year 6, which is 2031, four out of five of the simulated paths are between `r pct(q[1])` and `r pct(q[2])` per cent of GDP, and one in five is outside that range.
+The baseline matches the debt the IMF itself forecasts for each year to within a twentieth of a point of GDP. The fan is what a single line hides. In year 6, which is 2031, four out of five of the simulated paths are between `r pct(q[1])` and `r pct(q[2])` per cent of GDP, and one in five is outside that range. The real range is wider still, because the simulation treats what it measured in `r nrow(past)` years of data as exact.
 
 ### 4. What if things go wrong?
 
@@ -208,7 +208,7 @@ The worst for France is an interest rate two points higher than forecast on all 
 
 ### 5. How much fiscal adjustment is needed?
 
-The European Commission's 2012 report has two answers. S1 is the adjustment needed to bring debt down to 60 per cent of GDP by a set year: 2030 in the report, 20 years from now here unless you change it. S2 is the adjustment needed to stabilise debt for good, including the future cost of ageing if you give one. Both assume the interest rate and growth stay put, here at the IMF's forecast for 2031. The budget balance should leave out the effects of the business cycle; this example uses the actual balance for 2025.
+The European Commission has two answers. S1 is the adjustment needed to bring debt down to 60 per cent of GDP by a set year: 2070 in its [latest report](https://economy-finance.ec.europa.eu/publications/debt-sustainability-monitor-2025_en), 20 years from now here unless you change it. A nearer date asks for more. S2 is the adjustment needed to stabilise debt for good, including the future cost of ageing if you give one. Both assume the interest rate and growth stay put, here at the IMF's forecast for 2031. The budget balance should leave out the effects of the business cycle; this example uses the actual balance for 2025.
 
 ```{r gap}
 last <- tail(future, 1)
@@ -220,7 +220,14 @@ dk_sustainability_gap(debt = tail(past$debt, 1),
 ```{r, include = FALSE}
 bohn <- dk_bohn_test(fra$primary_balance[2:22], fra$debt[1:21], robust_se = TRUE)
 stopifnot(bohn$rho < 0, !bohn$sustainable)
+gap <- suppressWarnings(dk_sustainability_gap(now$debt, now$primary_balance, next6$gdp_growth[6],
+                                              next6$interest_rate[6]))
+by2070 <- suppressWarnings(dk_sustainability_gap(now$debt, now$primary_balance, next6$gdp_growth[6],
+                                                 next6$interest_rate[6], target_year = 45))
+stopifnot(gap$risk_S1 == "medium", gap$S1 > 0.055, by2070$S1 < gap$S1)
 ```
+
+By the Commission's scale, a gap below 2 points is low risk and one above 6 is high, so S1 is close to the top of the middle band. With its own target year of 2070, S1 would be `r pct(by2070$S1, 1)` points.
 
 Has France done this before? `dk_bohn_test()` runs Bohn's (1998) check of whether a government raises its primary balance when debt goes up:
 
@@ -239,7 +246,7 @@ Not in these years: after years of higher debt, the primary balance was worse, n
 |---|---|
 | `dk_project()` | Projects the debt ratio from the four inputs, and gives the primary balance that would stabilise it |
 | `dk_compare()` | Puts several projections side by side |
-| `dk_gfn()` | Projects how much the government has to borrow each year: the deficit, interest and maturing debt |
+| `dk_gfn()` | Projects how much the government has to borrow each year: the deficit, interest and maturing debt. You give the share of the debt that falls due within a year |
 | `dk_rg()` | The gap between the interest rate and growth, and the primary balance that stabilises debt |
 
 ### Look back
@@ -267,7 +274,7 @@ Not in these years: after years of higher debt, the primary balance was worse, n
 
 ### Good to know
 
-- Everything is a decimal: 0.04 is 4 per cent. Typing 4 gives a warning
+- Everything is a decimal: 0.04 is 4 per cent. Typing 4 gives a warning, or an error where nothing above 1 makes sense
 - Use nominal GDP growth with a nominal interest rate. Real growth leaves out inflation and makes debt look worse. `r local({f <- function(g) pct(tail(dk_project(0.90, 0.03, g, 0, horizon = 10)$debt_path, 1), 1); sprintf("With debt of 90 per cent of GDP, a 3 per cent interest rate, 1 per cent real growth, 2 per cent inflation and a balanced primary budget, debt after ten years is %s per cent of GDP with nominal growth and %s with real growth", f(1.01 * 1.02 - 1), f(0.01))})`
 - The interest rate is the average on all existing debt, not today's market rate. Divide interest payments by last year's debt
 - Any input can be one number for every year or one per year
@@ -276,11 +283,11 @@ Not in these years: after years of higher debt, the primary balance was worse, n
 ## Academic references
 
 - Blanchard, O.J. (1990). "Suggestions for a New Set of Fiscal Indicators." *OECD Economics Department Working Papers*, No. 79. [doi:10.1787/435618162862](https://doi.org/10.1787/435618162862). Simple indicators of whether a government's budget can go on as it is
-- Bohn, H. (1998). "The Behavior of U.S. Public Debt and Deficits." *Quarterly Journal of Economics*, 113(3), 949-963. [doi:10.1162/003355398555793](https://doi.org/10.1162/003355398555793). The test in `dk_bohn_test()`, applied to the United States
+- Bohn, H. (1998). "The Behavior of U.S. Public Debt and Deficits." *Quarterly Journal of Economics*, 113(3), 949-963. [doi:10.1162/003355398555793](https://doi.org/10.1162/003355398555793). The regression in `dk_bohn_test()`, applied to the United States
 - Celasun, O., Debrun, X. and Ostry, J.D. (2006). "Primary Surplus Behavior and Risks to Fiscal Sustainability in Emerging Market Countries: A 'Fan-Chart' Approach." *IMF Staff Papers*, 53(3), 401-425. [doi:10.2307/30035919](https://doi.org/10.2307/30035919). Fan charts for debt, simulated from how growth, interest rates and the budget have behaved
 - International Monetary Fund (2013). *Staff Guidance Note for Public Debt Sustainability Analysis in Market-Access Countries*. Policy Paper. [doi:10.5089/9781498341844.007](https://doi.org/10.5089/9781498341844.007). The benchmarks and stress tests that `debtkit` simplifies
 
-The help pages name the source of each method, including the European Commission's report behind S1 and S2.
+The help pages name the source of each method, including the European Commission's reports behind S1 and S2.
 
 ## Related packages
 

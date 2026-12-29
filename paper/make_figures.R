@@ -219,7 +219,8 @@ numbers <- list(
   fan = q, baseline = 100 * fan$baseline, prob_above = fan$prob_above,
   var_root = max(Mod(eigen(shocks$var_coefficients)$values)),
   terminal = terminal,
-  bohn = lapply(bohn, `[`, c("rho", "rho_se", "rho_pvalue", "n_obs")),
+  bohn = lapply(bohn, `[`, c("rho", "rho_se", "rho_pvalue", "t_critical", "sustainable", "n_obs")),
+  size = read.csv("paper/data/bohn_size.csv"),  # from paper/bohn_size.R
   imf = do.call(rbind, lapply(split(imf, imf$country), function(x) {
     x <- x[!is.na(x$value), ]
     data.frame(Country = as.character(x$country[1]),
@@ -248,7 +249,9 @@ stopifnot(
             bohn$late$rho),
   # "positive in the first period, negative in the second"
   bohn$early$rho > 0, bohn$early$rho_pvalue < 0.01,
-  bohn$late$rho < 0, bohn$late$rho_pvalue > 0.05
+  bohn$late$rho < 0, bohn$late$rho_pvalue > 0.05,
+  # "the t statistic is above the one needed" and "no evidence"
+  bohn$early$sustainable, !bohn$late$sustainable
 )
 saveRDS(numbers, "paper/rj_submit/numbers.rds", version = 2)
 print(round(terminal, 1)); print(round(q, 1)); print(numbers$imf); str(numbers$bohn)

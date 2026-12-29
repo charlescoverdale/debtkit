@@ -224,7 +224,8 @@ The baseline matches the debt the IMF itself forecasts for each year to
 within a twentieth of a point of GDP. The fan is what a single line
 hides. In year 6, which is 2031, four out of five of the simulated paths
 are between 113 and 135 per cent of GDP, and one in five is outside that
-range.
+range. The real range is wider still, because the simulation treats what
+it measured in 22 years of data as exact.
 
 ### 4. What if things go wrong?
 
@@ -261,14 +262,15 @@ old bonds are replaced.
 
 ### 5. How much fiscal adjustment is needed?
 
-The European Commission’s 2012 report has two answers. S1 is the
-adjustment needed to bring debt down to 60 per cent of GDP by a set
-year: 2030 in the report, 20 years from now here unless you change it.
-S2 is the adjustment needed to stabilise debt for good, including the
-future cost of ageing if you give one. Both assume the interest rate and
-growth stay put, here at the IMF’s forecast for 2031. The budget balance
-should leave out the effects of the business cycle; this example uses
-the actual balance for 2025.
+The European Commission has two answers. S1 is the adjustment needed to
+bring debt down to 60 per cent of GDP by a set year: 2070 in its [latest
+report](https://economy-finance.ec.europa.eu/publications/debt-sustainability-monitor-2025_en),
+20 years from now here unless you change it. A nearer date asks for
+more. S2 is the adjustment needed to stabilise debt for good, including
+the future cost of ageing if you give one. Both assume the interest rate
+and growth stay put, here at the IMF’s forecast for 2031. The budget
+balance should leave out the effects of the business cycle; this example
+uses the actual balance for 2025.
 
 ``` r
 last <- tail(future, 1)
@@ -287,7 +289,7 @@ dk_sustainability_gap(debt = tail(past$debt, 1),
 #> * Required PB adjustment: 5.9 pp
 #> * Required structural PB: 2.9%
 #> * Target debt/GDP: 60% in 20 years
-#>   Risk: HIGH
+#>   Risk: MEDIUM
 #> 
 #> -- S2 Indicator --
 #> 
@@ -295,6 +297,10 @@ dk_sustainability_gap(debt = tail(past$debt, 1),
 #> * Ageing costs: 0 pp
 #>   Risk: MEDIUM
 ```
+
+By the Commission’s scale, a gap below 2 points is low risk and one
+above 6 is high, so S1 is close to the top of the middle band. With its
+own target year of 2070, S1 would be 4.4 points.
 
 Has France done this before? `dk_bohn_test()` runs Bohn’s (1998) check
 of whether a government raises its primary balance when debt goes up:
@@ -307,8 +313,10 @@ dk_bohn_test(primary_balance = past$primary_balance[-1],
 #> * Method: ols (HAC)
 #> * Observations: 21
 #> * rho = -0.0423 (SE = 0.0209, p = 0.0579)
-#> x Bohn condition not met: rho <= 0. This is no evidence of a stabilising fiscal
-#>   response, not proof of unsustainability.
+#> x No evidence of a stabilising response: rho <= 0. This is not proof that debt
+#>   is unsustainable.
+#> ! 21 observations are few for this test. See `?dk_bohn_test` for how often it
+#>   is wrong.
 ```
 
 Not in these years: after years of higher debt, the primary balance was
@@ -323,7 +331,7 @@ treat that as a description, not a verdict.
 |----|----|
 | `dk_project()` | Projects the debt ratio from the four inputs, and gives the primary balance that would stabilise it |
 | `dk_compare()` | Puts several projections side by side |
-| `dk_gfn()` | Projects how much the government has to borrow each year: the deficit, interest and maturing debt |
+| `dk_gfn()` | Projects how much the government has to borrow each year: the deficit, interest and maturing debt. You give the share of the debt that falls due within a year |
 | `dk_rg()` | The gap between the interest rate and growth, and the primary balance that stabilises debt |
 
 ### Look back
@@ -351,7 +359,8 @@ treat that as a description, not a verdict.
 
 ### Good to know
 
-- Everything is a decimal: 0.04 is 4 per cent. Typing 4 gives a warning
+- Everything is a decimal: 0.04 is 4 per cent. Typing 4 gives a warning,
+  or an error where nothing above 1 makes sense
 - Use nominal GDP growth with a nominal interest rate. Real growth
   leaves out inflation and makes debt look worse. With debt of 90 per
   cent of GDP, a 3 per cent interest rate, 1 per cent real growth, 2 per
@@ -372,7 +381,7 @@ treat that as a description, not a verdict.
 - Bohn, H. (1998). “The Behavior of U.S. Public Debt and Deficits.”
   *Quarterly Journal of Economics*, 113(3), 949-963.
   [doi:10.1162/003355398555793](https://doi.org/10.1162/003355398555793).
-  The test in `dk_bohn_test()`, applied to the United States
+  The regression in `dk_bohn_test()`, applied to the United States
 - Celasun, O., Debrun, X. and Ostry, J.D. (2006). “Primary Surplus
   Behavior and Risks to Fiscal Sustainability in Emerging Market
   Countries: A ‘Fan-Chart’ Approach.” *IMF Staff Papers*, 53(3),
@@ -386,7 +395,7 @@ treat that as a description, not a verdict.
   The benchmarks and stress tests that `debtkit` simplifies
 
 The help pages name the source of each method, including the European
-Commission’s report behind S1 and S2.
+Commission’s reports behind S1 and S2.
 
 ## Related packages
 
@@ -419,7 +428,7 @@ from 2015 includes what the government pays to its own accounts.
 ## Licence
 
 MIT. The French figures are from the International Monetary Fund’s World
-Economic Outlook database, downloaded on 28 December 2026.
+Economic Outlook database, downloaded on 29 December 2026.
 
 Please report problems at [GitHub
 Issues](https://github.com/charlescoverdale/debtkit/issues).

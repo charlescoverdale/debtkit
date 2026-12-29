@@ -39,7 +39,7 @@ dk_bohn_test(
 - `controls`: Optional data.frame of control variables (same number of rows as `primary_balance`). Each column enters the regression as a separate regressor. Rows with missing values are left out.
 - `method`: Character; `"ols"` (default) for a single OLS regression over the full sample, `"rolling"` for rolling-window regressions, or `"quadratic"` for a non-linear specification that includes a squared debt term, a simple check for what Ghosh et al. (2013) call fiscal fatigue: a response that weakens as debt rises.
 - `window`: Integer; rolling window size. Required when `method = "rolling"`, ignored otherwise. At least one more than the number of coefficients (3 without controls).
-- `robust_se`: Logical; if `TRUE`, compute Newey-West HAC standard errors using a Bartlett kernel with automatic bandwidth `floor(4*(n/100)^(2/9))`, where `n` is the number of observations in the regression (the window, for `method = "rolling"`). This corrects for serial correlation in fiscal data. Default `FALSE`.
+- `robust_se`: Logical; if `TRUE`, compute Newey-West HAC standard errors using a Bartlett kernel with automatic bandwidth `floor(4*(n/100)^(2/9))`, where `n` is the number of observations in the regression (the window, for `method = "rolling"`). They allow for serial correlation, but not fully in short samples: see below. Default `FALSE`.
 
 **Returns**
 
@@ -47,8 +47,9 @@ An S3 object of class `dk_bohn` with components:
 
 - `rho`: Estimated fiscal response coefficient (full sample or last rolling window).
 - `rho_se`: Standard error of `rho`.
-- `rho_pvalue`: p-value for the test H0: rho = 0.
-- `sustainable`: Logical; `TRUE` if `rho > 0` and `rho_pvalue < 0.05`. For `method = "quadratic"`, `TRUE` if `response > 0` and `response_pvalue < 0.05`.
+- `rho_pvalue`: Two-sided p-value of the usual t test of rho = 0. It is too low when debt moves slowly.
+- `sustainable`: `TRUE` if there is evidence of a stabilising response: `rho / rho_se` is above `t_critical`, with 20 observations or more. For `method = "quadratic"` it is `response / response_se`. It is evidence for one of Bohn's conditions, not a verdict on the debt.
+- `t_critical`: The Dickey-Fuller 5 per cent value for this number of observations.
 - `model`: The `lm` object from the full-sample (OLS/quadratic) or last-window (rolling) regression.
 - `method`: The method used (`"ols"`, `"rolling"`, or `"quadratic"`).
 - `rho_ts`: A data.frame with columns `index`, `rho`, `rho_lower`, `rho_upper` (95 percent interval, t distribution) if `method = "rolling"`; `NULL` otherwise.
@@ -301,7 +302,7 @@ dk_gfn(
   primary_balance,
   horizon = 5,
   gdp_growth = NULL,
-  average_maturity = NULL
+  share_due = NULL
 )
 ```
 
@@ -309,11 +310,11 @@ dk_gfn(
 
 - `debt`: Numeric scalar. Initial debt-to-GDP ratio.
 - `interest_rate`: Numeric scalar or vector of length `horizon`. Effective nominal interest rate on government debt.
-- `maturity_profile`: Numeric vector or scalar. If a vector, gives the share of GDP maturing in each year of the horizon. If a scalar, interpreted as the average maturity in years; debt is assumed to mature uniformly at `debt / maturity_profile` per year. With `horizon = 1` a single value could mean either. A value below 1 and no larger than `debt` is then read as the share of GDP maturing, with a message; a value of 1 or more and larger than `debt` as an average maturity; anything else is an error. Use `average_maturity` to avoid the question.
+- `maturity_profile`: Numeric vector of length `horizon`: the debt maturing in each year as a share of GDP. Or a single number, the average maturity in years, which is a rough guide and gives a warning. With `horizon = 1` a single value could mean either. A value below 1 and no larger than `debt` is then read as the share of GDP maturing, with a message; a value of 1 or more and larger than `debt` as an average maturity; anything else is an error. Use `share_due` to avoid the question.
 - `primary_balance`: Numeric scalar or vector of length `horizon`. Primary balance as a share of GDP (positive = surplus).
 - `horizon`: Integer scalar. Projection horizon in years. Default `5`.
 - `gdp_growth`: Numeric scalar or vector of length `horizon`. Nominal GDP growth rate. If `NULL` (default), GDP is assumed not to grow.
-- `average_maturity`: Numeric scalar. Average maturity of the debt in years, given instead of `maturity_profile`.
+- `share_due`: Numeric scalar or vector of length `horizon`, from 0 to 1. Share of the debt at the start of each year that falls due within it, given instead of `maturity_profile`.
 
 **Returns**
 
@@ -328,12 +329,11 @@ A `data.frame` with columns:
 **Example**
 
 ```r
-# Scalar average maturity of 7 years
-dk_gfn(debt = 0.90, interest_rate = 0.03,
-       maturity_profile = 7, primary_balance = -0.02,
-       gdp_growth = 0.04)
+# A quarter of the debt falls due within a year
+dk_gfn(debt = 0.90, interest_rate = 0.03, share_due = 0.25,
+       primary_balance = -0.02, gdp_growth = 0.04)
 
-# Explicit maturity profile
+# The debt that falls due in each year, as a share of GDP
 dk_gfn(debt = 0.90, interest_rate = 0.03,
        maturity_profile = c(0.15, 0.12, 0.10, 0.08, 0.05),
        primary_balance = -0.02, gdp_growth = 0.04)

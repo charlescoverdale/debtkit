@@ -1,4 +1,4 @@
-\begin{thebibliography}{11}
+\begin{thebibliography}{12}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -42,6 +42,12 @@ A.~R. Ghosh, J.~I. Kim, E.~G. Mendoza, J.~D. Ostry, and M.~S. Qureshi.
 {International Monetary Fund}.
 \newblock Staff guidance note on the sovereign risk and debt sustainability framework for market access countries.
 \newblock {IMF} policy paper, International Monetary Fund, 2022.
+
+\bibitem[MacKinnon(2010)]{mackinnon2010}
+J.~G. MacKinnon.
+\newblock Critical values for cointegration tests.
+\newblock Queen's Economics Department Working Paper 1227, Queen's University, 2010.
+\newblock URL \url{https://www.econ.queensu.ca/sites/econ.queensu.ca/files/qed_wp_1227.pdf}.
 
 \bibitem[Mendoza and Ostry(2008)]{mendoza2008international}
 E.~G. Mendoza and J.~D. Ostry.

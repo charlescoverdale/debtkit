@@ -22,10 +22,31 @@ tests were correct.
   Without `gdp_growth` the numbers are as before, and a message says that
   GDP is assumed not to grow.
 
+* `dk_gfn()` has a `share_due` argument: the share of the debt that falls due
+  within a year, which most debt offices publish. A single `maturity_profile`,
+  the average maturity, still works, but it says little about how much falls due
+  soon and now gives a warning. US marketable debt had an average maturity of 5.9
+  years in September 2025. That is read as 17% a year, and 33% fell due.
+  (`average_maturity`, which was in the development version for a few days, is
+  gone.)
+
+* `dk_gfn()` with an average maturity applies it to the debt of each year, as a
+  share of that year's GDP. It took the starting debt every year and left growth
+  out, which broke the package's own debt equation. **Results change**: with debt
+  of 90% of GDP, growth of 4%, a primary deficit of 2% and an average maturity of 7
+  years, maturing debt was 12.9% of GDP every year and is now 12.4% in the first
+  year and 13.0% in the fifth. When debt falls fast the difference is large: from
+  120% of GDP, with a primary surplus of 4% and an average maturity of 5 years,
+  financing needs in year 10 were 22.2% and are now 12.7%.
+
+* `dk_gfn()` stops when more debt falls due in a year than there is, and when a
+  maturity is negative. A profile typed in percentages gave financing needs of
+  1,505% of GDP.
+
 * `dk_gfn()` with `horizon = 1` no longer reads a one-year maturity profile
   as an average maturity. **Results change**: 15% of GDP maturing gave 600%
   and now gives 15%, with a message. A value that could mean either is an
-  error. The new `average_maturity` argument states the meaning.
+  error.
 
 * The `dk_gfn()` chart stacks a primary surplus below zero and marks the
   total. A surplus of 2% of GDP used to hide 2 points of the interest bar.
@@ -45,6 +66,23 @@ tests were correct.
 * `dk_heat_map()` stops when `debt_profile` has no names. It ignored the
   list. The help page now says that `change_st_debt` is a change in the
   share of total debt.
+
+* `dk_bohn_test()` asks for stronger evidence, and no longer prints
+  "Sustainable". Debt moves slowly and is built from past balances, so the usual t
+  test finds a response where there is none: in simulations, for 9 to 18% of
+  governments that ignored their debt, where 2.5% would be right. **Results
+  change**: `sustainable` is now `TRUE` only if the t-statistic is above the
+  Dickey-Fuller 5% value, about 2.9 and in the new field `t_critical`, with 20
+  observations or more. That cuts false findings to 2 to 9% in the same
+  simulations. A result with a t-statistic between 2 and 2.9 was `TRUE` and is now
+  `FALSE`, and so is any result from fewer than 20 years. Three observations could
+  be called sustainable before. `rho`, its standard error and its p-value have not
+  changed. The help page gives the conditions in Bohn (1998) that the function does
+  not test, and says how often the rule is wrong. It used to say that robust errors
+  correct for serial correlation, which is not so in short samples.
+
+* `dk_bohn_test()` gives a clear error when a control variable is named `debt`,
+  `debt2` or `pb`.
 
 * `dk_bohn_test(method = "quadratic")` bases its verdict on the response of
   the primary balance at the latest debt level, `rho + 2 * rho2 * d`, with a
@@ -100,21 +138,29 @@ tests were correct.
   years (it needs 6) or a constant series. Five years gave infinite
   variances. `years`, which was unused, now puts the series in date order.
 
-* `dk_sustainability_gap()` rates S1 with the S1 thresholds in the
-  Commission's 2012 report, 0 and 3 points of GDP. It used 2 and 6, which
-  are for S2. **Results change**: an S1 of 1 point was low and is now
-  medium, and an S1 of 4 points was medium and is now high.
+* `dk_sustainability_gap()` cites the source of its risk ratings: 2 and 6 points of
+  GDP for both S1 and S2, in the Commission's Debt Sustainability Monitor 2025.
+  These are the thresholds in version 0.1.4. For a few days in December 2026 the
+  development version rated S1 with 0 and 3, which the 2012 report used for an
+  adjustment phased in over years. The help page also said that the Commission
+  phases the adjustment in. It no longer does.
 
 * `dk_sustainability_gap()` counts `ageing_costs` in full in S1, as in S2.
   It counted half, without saying so. The Commission uses the same path of
   costs in both indicators, and the path assumed here is a step up at once.
   **Results change** when `ageing_costs` is not zero: in the README
-  example of version 0.1.4, S1 was 4.3 points and medium, and is now 5.3 points
-  and high. For costs
+  example of version 0.1.4, S1 was 4.3 points and is now 5.3 points. For costs
   that build up gradually, use about half of the final increase for S1.
 
 * `dk_sustainability_gap()` stops when `gdp_growth` is -1 or less, instead
   of returning `NaN` or `Inf`.
+
+* `dk_stress_test()` stops when `fx_share` is outside 0 to 1, and warns when
+  `exchange_shock` or `contingent_shock` looks like a percentage. A bank rescue
+  typed as 10, for 10% of GDP, took debt to more than 1,000% of GDP in silence.
+
+* The help page of `dk_fan_chart()` says that the bands take the estimated shocks as
+  exact, so the true range is wider.
 
 * `dk_stress_test()` treats `growth_shock` and `pb_shock` as the size of a
   reduction, whatever their sign, as their help described. **Results

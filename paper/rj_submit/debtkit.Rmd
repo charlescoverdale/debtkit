@@ -1,6 +1,6 @@
 ---
 title: "debtkit: Debt Sustainability Analysis and Fiscal Risk Assessment in R"
-date: "2026-12-27"
+date: "2026-12-29"
 abstract: >
   The debtkit package brings the main steps of a government debt
   sustainability analysis into R. It projects the debt-to-GDP ratio,
@@ -47,6 +47,13 @@ f3 <- function(x) formatC(x, format = "f", digits = 3)
 part <- function(year, col) 100 * N$decomp[[col]][N$decomp$year == year]
 share <- function(col) 100 * N$last[[col]]
 us_debt <- function(year) f1(100 * N$us$debt[N$us$year == year])
+# False findings in paper/bohn_size.R, ordinary errors: lowest to highest over how
+# persistent the balance is
+size <- function(years, rule) {
+  x <- N$size[N$size$n == years & N$size$rho == 0 & N$size$gap == -0.01, paste0(rule, "_ordinary")]
+  stopifnot(length(x) == 3)
+  paste(round(range(x)), collapse = " to ")
+}
 ```
 
 # Introduction
@@ -111,10 +118,21 @@ implement the new one.
 
 **Fiscal reaction function.** @bohn1998 finds that the US primary surplus
 rises with the debt ratio, and shows that such a response satisfies the
-government's intertemporal budget constraint. The regression is
+government's intertemporal budget constraint if everything else that moves the
+primary surplus is bounded and future income has a finite present value. The
+regression is
 $$pb_t = \alpha + \rho\, d_{t-1} + \gamma' X_t + \varepsilon_t.$$
 A positive $\rho$ is evidence of a stabilising response. A $\rho$ that is not
 positive is no such evidence, but does not prove that debt is unsustainable.
+Debt moves slowly and is built from past balances, so the usual $t$ test finds
+responses that are not there. \code{dk\_bohn\_test()} asks instead for a
+$t$ statistic above the 5 per cent value of @mackinnon2010 for the Dickey-Fuller
+test, a check that Bohn makes too, and for 20 observations. In simulations of
+governments that ignore their debt, with 50 years of data and an interest rate a
+point below growth, the usual test with ordinary standard errors found a response
+in `r size(50, "usual")` per cent of samples and this rule in
+`r size(50, "rule")`. The rule often misses real responses, and does worse when
+interest is above growth (\code{?dk\_bohn\_test}).
 @mendoza2008international apply the test to panels of advanced and emerging
 economies and find a positive response in both groups, but not where debt is
 high. @ghosh2013fiscal call the weakening of the response at high debt
@@ -123,10 +141,11 @@ high. @ghosh2013fiscal call the weakening of the response at high debt
 **Sustainability gaps.** S1 is the permanent change in the primary balance
 that brings debt to 60 per cent of GDP by a target year, and S2 is the change
 that keeps the ratio stable for ever, both after allowing for the cost of
-ageing. The Commission's latest monitor uses 2070 as the target year
-[@ec2025dsm]. The package takes the number of years as an argument, assumes
-constant interest and growth rates, and treats ageing costs as a single
-permanent step.
+ageing. The Commission's latest monitor uses 2070 as the target year, and calls a
+gap of less than 2 points of GDP low risk and one of more than 6 high, for S1 and
+S2 alike [@ec2025dsm]. The package uses the same scale. It takes the number of
+years as an argument, assumes constant interest and growth rates, and treats
+ageing costs as a single permanent step.
 
 # The functions
 
@@ -288,8 +307,10 @@ Figure \@ref(fig:bohn) runs Bohn's regression on two periods, without control
 variables and with Newey-West standard errors. For 1948 to 1995 the slope is
 `r f3(N$bohn$early$rho)` (standard error `r f3(N$bohn$early$rho_se)`): ten
 points more debt went with a primary balance
-`r f1(10 * N$bohn$early$rho)` points of GDP higher in the following year. For
-2004 to 2025 it is `r f3(N$bohn$late$rho)` (`r f3(N$bohn$late$rho_se)`), so
+`r f1(10 * N$bohn$early$rho)` points of GDP higher in the following year. The
+$t$ statistic is `r f1(N$bohn$early$rho / N$bohn$early$rho_se)`, against
+`r f1(N$bohn$early$t_critical)` needed. For
+2004 to 2025 the slope is `r f3(N$bohn$late$rho)` (`r f3(N$bohn$late$rho_se)`), so
 there is no evidence of a stabilising response.
 
 The second result needs care. It rests on 22 years, two of the largest
@@ -322,10 +343,12 @@ knitr::include_graphics("figures/fig5_bohn.pdf")
 # Correction
 
 The copies of this paper and its slides in the package's repository on 27 and
-28 December 2026 gave Bohn slopes of 0.063 (standard error 0.012) for 1948 to
-1995 and -0.063 (0.032) for 2004 to 2025. Those regressions used debt at the
+28 December 2026 gave Bohn slopes of 0.063 (standard error 0.012) and -0.063
+(0.032), and said that they were for 1948 to 1995 and 2004 to 2025. Those
+regressions started a year earlier, in 1947 and 2003, and used debt at the
 end of the same year. The ones above use debt at the end of the year before, as
-the text says and the test requires. The conclusions are the same.
+the text says and the test requires. The conclusions are the same. Those copies
+also left out the two conditions under which a positive response is enough.
 
 # Formulas for S1 and S2
 
