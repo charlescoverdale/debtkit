@@ -9,6 +9,9 @@ test_that("percentages are not taken for decimals", {
   expect_warning(dk_stress_test(.9, .03, 2, 0), "percentage")
   expect_warning(dk_stress_test(.9, .03, .04, 0, contingent_shock = 10), "contingent_shock.* percentage")
   expect_warning(dk_stress_test(.9, .03, .04, 0, exchange_shock = 15, fx_share = .2), "exchange_shock.* percentage")
+  expect_warning(dk_stress_test(.9, .03, .04, 0, exchange_shock = 3, fx_share = .2), "exchange_shock.* percentage")
+  # In a crisis the price of foreign currency can double
+  expect_no_warning(dk_stress_test(.9, .03, .04, 0, exchange_shock = 1, fx_share = .2))
   expect_warning(dk_heat_map(90, .1), "percentage")
   expect_warning(dk_heat_map(.9, .1, list(fx_share = 30)), "fx_share")
   expect_warning(dk_rg(4, .03), "percentage")

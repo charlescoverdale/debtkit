@@ -105,6 +105,11 @@ return to its average and the interest rate is above growth: about 20 per cent.
 Newey-West errors (\code{robust_se = TRUE}) bring that down to 11 with 50 years or
 more, but with 20 to 30 years they usually make false findings more common.
 
+With \code{method = "quadratic"} and a balance that is slow to return to its average,
+the rule can find two or three times as many responses that are not there. With the
+interest rate a point below growth it found one in 13 per cent of samples of 50
+years, against 6 per cent for a straight line.
+
 The rule also misses many real responses. A government that raised its primary
 balance by 0.1 for each 1 of extra debt passed in only 3 per cent of samples of
 50 years, about as often as one that ignored its debt. So a negative result says

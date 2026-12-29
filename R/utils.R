@@ -75,10 +75,12 @@ validate_growth <- function(x) {
 }
 
 # Everything is a decimal. Typing 4 for 4% gives a debt path that looks like an
-# answer. Inflation can carry growth past 100% a year, so this only warns.
+# answer. Inflation can carry growth past 100% a year, so this only warns. In a
+# currency crisis the price of foreign currency can double or triple.
 warn_if_percent <- function(...) {
   x <- list(...)
-  limit <- ifelse(names(x) == "debt", 10, 1)
+  limit <- c(debt = 10, exchange_shock = 3)[names(x)]
+  limit[is.na(limit)] <- 1
   big <- names(x)[mapply(function(v, l) any(abs(v) >= l), x, limit)]
   if (length(big)) {
     cli_warn(c(

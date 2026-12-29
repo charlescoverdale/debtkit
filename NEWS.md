@@ -156,8 +156,9 @@ tests were correct.
   of returning `NaN` or `Inf`.
 
 * `dk_stress_test()` stops when `fx_share` is outside 0 to 1, and warns when
-  `exchange_shock` or `contingent_shock` looks like a percentage. A bank rescue
-  typed as 10, for 10% of GDP, took debt to more than 1,000% of GDP in silence.
+  `exchange_shock` (3 or more) or `contingent_shock` (1 or more) looks like a
+  percentage. A bank rescue typed as 10, for 10% of GDP, took debt to more than
+  1,000% of GDP in silence.
 
 * The help page of `dk_fan_chart()` says that the bands take the estimated shocks as
   exact, so the true range is wider.
