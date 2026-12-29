@@ -123,18 +123,18 @@ test_that("S2 warns and stays finite and increasing in ageing costs when r <= g"
   }
 })
 
-test_that("S1 is rated with its own thresholds from the 2012 report", {
+test_that("S1 and S2 are rated with the thresholds of the 2025 monitor", {
   # r = g and debt on target, so both gaps are minus the structural balance
   rate <- function(gap) {
     z <- suppressWarnings(dk_sustainability_gap(.6, -gap, .02, .02))
     expect_equal(c(z$S1, z$S2), c(gap, gap))
     c(z$risk_S1, z$risk_S2)
   }
-  # Fiscal Sustainability Report 2012: S1 0 and 3 pp, S2 2 and 6 pp
+  # Debt Sustainability Monitor 2025, Annex A6: 2 and 6 pp for both
   expect_equal(rate(-.001), c("low", "low"))
-  expect_equal(rate(.01), c("medium", "low"))
-  expect_equal(rate(.025), c("medium", "medium"))
-  expect_equal(rate(.035), c("high", "medium"))
+  expect_equal(rate(.019), c("low", "low"))
+  expect_equal(rate(.021), c("medium", "medium"))
+  expect_equal(rate(.059), c("medium", "medium"))
   expect_equal(rate(.061), c("high", "high"))
 })
 

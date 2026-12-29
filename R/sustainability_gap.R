@@ -7,14 +7,17 @@
 #' **S1** measures the permanent adjustment in the structural primary balance
 #' needed to bring the debt-to-GDP ratio to `target_debt` in `target_year`
 #' years, taking into account projected increases in age-related expenditure.
-#' The adjustment is made in full in the first year. The Commission phases it
-#' in, which adds a cost of delay that is not included here.
+#' The adjustment is made in full in the first year, as in the Commission's Debt
+#' Sustainability Monitor 2025. That report aims for 60 per cent of GDP in 2070,
+#' and the 2012 one aimed for 2030 with an adjustment phased in up to 2020. The
+#' default here is 20 years. When debt is above the target, a nearer date makes S1
+#' larger, and its rating stricter, than the Commission's own.
 #'
 #' **S2** measures the permanent adjustment needed to stabilise the debt-to-GDP
 #' ratio over an infinite horizon, including the cost of future increases in
 #' age-related spending. It is defined only if the interest rate is above growth:
 #' otherwise debt can be rolled over for ever and the infinite sum behind it does
-#' not converge (Annex 8.1 of the report). You get the balance that stabilises
+#' not converge (Annex 8.1 of the 2012 report). You get the balance that stabilises
 #' debt all the same, with a warning.
 #'
 #' **Ageing costs** enter both indicators as the average increase in spending
@@ -24,9 +27,10 @@
 #' `ageing_costs` itself. If the increase builds up in a straight line over
 #' `target_year` years, use about half of it for S1.
 #'
-#' **Risk ratings** use the thresholds in the 2012 report. S1 is low below 0,
-#' medium from 0 to 3 and high above 3 percentage points of GDP. S2 is low
-#' below 2, medium from 2 to 6 and high above 6.
+#' **Risk ratings** use the Commission's current thresholds, which are the same for
+#' both: low below 2, medium from 2 to 6 and high above 6 percentage points of GDP
+#' (Debt Sustainability Monitor 2025, pages 58 and 63 and Annex A6). The 2012 report
+#' had 0 and 3 for S1, made for the phased adjustment.
 #'
 #' @param debt Numeric scalar. Current debt-to-GDP ratio.
 #' @param structural_balance Numeric scalar. Current structural primary
@@ -62,6 +66,10 @@
 #' European Commission (2012). *Fiscal Sustainability Report 2012*. European
 #' Economy 8/2012, Directorate-General for Economic and Financial Affairs.
 #' <https://ec.europa.eu/economy_finance/publications/european_economy/2012/fiscal-sustainability-report_en.htm>
+#'
+#' European Commission (2026). *Debt Sustainability Monitor 2025*. European Economy
+#' Institutional Paper 332.
+#' <https://economy-finance.ec.europa.eu/publications/debt-sustainability-monitor-2025_en>
 #'
 #' @export
 #' @examples
@@ -108,10 +116,11 @@ dk_sustainability_gap <- function(debt,
   ig_diff <- (r - g) / (1 + g)
 
   # -- Risk classification helper ---------------------------------------------
-  classify_gap <- function(gap, lower, upper) {
+  # The same for S1 and S2 in the Debt Sustainability Monitor 2025, Annex A6
+  classify_gap <- function(gap) {
     if (is.na(gap)) return(NA_character_)
-    if (gap < lower) return("low")
-    if (gap <= upper) return("medium")
+    if (gap < 0.02) return("low")
+    if (gap <= 0.06) return("medium")
     "high"
   }
 
@@ -143,7 +152,7 @@ dk_sustainability_gap <- function(debt,
     # A weighted average of costs over the period, all equal to ageing_costs
     # for the step increase that S2 assumes too
     S1 <- required_pb - structural_balance + ageing_costs
-    risk_S1 <- classify_gap(S1, lower = 0, upper = 0.03)
+    risk_S1 <- classify_gap(S1)
   }
 
   # -- S2 indicator -----------------------------------------------------------
@@ -164,7 +173,7 @@ dk_sustainability_gap <- function(debt,
     debt_stabilising_pb <- ig_diff * debt
     S2 <- debt_stabilising_pb - structural_balance + ageing_costs
 
-    risk_S2 <- classify_gap(S2, lower = 0.02, upper = 0.06)
+    risk_S2 <- classify_gap(S2)
   }
 
   structure(
