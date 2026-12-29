@@ -40,8 +40,8 @@ test_that("every plot method takes a title", {
     dk_fan_chart(.9, .03, .04, 0, shock_vcov = diag(3) * 1e-4, n_sim = 10),
     dk_stress_test(.9, .03, .04, .01),
     dk_compare(A = proj),
-    dk_gfn(.9, .03, 7, -.02, gdp_growth = .04),
-    bohn(), bohn(method = "quadratic"), bohn(method = "rolling", window = 10)
+    dk_gfn(.9, .03, primary_balance = -.02, gdp_growth = .04, share_due = .2),
+    bohn(), bohn(method = "quadratic"), bohn(method = "rolling", window = 20)
   )
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())

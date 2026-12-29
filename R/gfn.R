@@ -15,27 +15,52 @@
 #' as in [dk_project()], without a stock-flow adjustment, so interest here equals
 #' the interest effect in [dk_project()] and [dk_decompose()].
 #'
+#' @section Maturing debt:
+#' This is usually the largest part, and the result is only as good as what you put
+#' in. There are three ways to give it, best first:
+#'
+#' * `share_due`: the share of the debt that falls due within a year, 0.33 for a
+#'   third. Most debt offices publish it. Each year it is applied to the debt at the
+#'   end of the year before, divided by \eqn{1 + g_t}{1 + g(t)} like the interest. If
+#'   all debt falls due every year, financing needs equal the debt at the end of the
+#'   year in [dk_project()].
+#' * `maturity_profile` with one number for each year: the debt that falls due, as a
+#'   share of that year's GDP. A profile of today's debt leaves out what is borrowed
+#'   from now on and falls due before the horizon, short bills above all, so later
+#'   years come out too low.
+#' * `maturity_profile` with a single number: the average maturity in years. The
+#'   function then takes one over that number as `share_due`, and gives a warning,
+#'   because an average does not say how much falls due soon. If the debt falls due
+#'   in equal amounts over N years, its average maturity is M = (N + 1) / 2 and the
+#'   right share is 1 / (2M - 1), about half of 1 / M. With many short bills
+#'   the error goes the other way: US marketable debt had an average maturity of 5.9
+#'   years on 30 September 2025, which gives 17 per cent, and 33 per cent of it fell
+#'   due within a year (US Treasury, Monthly Statement of the Public Debt, table 3).
+#'
+#' Bills that are rolled over several times in a year count once.
+#'
+#' @section Growth:
 #' Without `gdp_growth`, GDP is assumed not to grow (\eqn{g = 0}). If GDP does
 #' grow, that overstates interest, and by more each year, so a message says so.
 #'
 #' @param debt Numeric scalar. Initial debt-to-GDP ratio.
 #' @param interest_rate Numeric scalar or vector of length `horizon`. Effective
 #'   nominal interest rate on government debt.
-#' @param maturity_profile Numeric vector or scalar. If a vector, gives the
-#'   share of GDP maturing in each year of the horizon. If a scalar, interpreted
-#'   as the average maturity in years; debt is assumed to mature uniformly at
-#'   `debt / maturity_profile` per year. With `horizon = 1` a single value could
-#'   mean either. A value below 1 and no larger than `debt` is then read as the
+#' @param maturity_profile Numeric vector of length `horizon`: the debt maturing in
+#'   each year as a share of GDP. Or a single number, the average maturity in years,
+#'   which is a rough guide and gives a warning. With `horizon = 1` a single value
+#'   could mean either. A value below 1 and no larger than `debt` is then read as the
 #'   share of GDP maturing, with a message; a value of 1 or more and larger than
-#'   `debt` as an average maturity; anything else is an error. Use
-#'   `average_maturity` to avoid the question.
+#'   `debt` as an average maturity; anything else is an error. Use `share_due` to
+#'   avoid the question.
 #' @param primary_balance Numeric scalar or vector of length `horizon`. Primary
 #'   balance as a share of GDP (positive = surplus).
 #' @param horizon Integer scalar. Projection horizon in years. Default `5`.
 #' @param gdp_growth Numeric scalar or vector of length `horizon`. Nominal GDP
 #'   growth rate. If `NULL` (default), GDP is assumed not to grow.
-#' @param average_maturity Numeric scalar. Average maturity of the debt in years,
-#'   given instead of `maturity_profile`.
+#' @param share_due Numeric scalar or vector of length `horizon`, from 0 to 1.
+#'   Share of the debt at the start of each year that falls due within it, given
+#'   instead of `maturity_profile`.
 #'
 #' @return A `data.frame` with columns:
 #' \describe{
@@ -53,12 +78,11 @@
 #'
 #' @export
 #' @examples
-#' # Scalar average maturity of 7 years
-#' dk_gfn(debt = 0.90, interest_rate = 0.03,
-#'        maturity_profile = 7, primary_balance = -0.02,
-#'        gdp_growth = 0.04)
+#' # A quarter of the debt falls due within a year
+#' dk_gfn(debt = 0.90, interest_rate = 0.03, share_due = 0.25,
+#'        primary_balance = -0.02, gdp_growth = 0.04)
 #'
-#' # Explicit maturity profile
+#' # The debt that falls due in each year, as a share of GDP
 #' dk_gfn(debt = 0.90, interest_rate = 0.03,
 #'        maturity_profile = c(0.15, 0.12, 0.10, 0.08, 0.05),
 #'        primary_balance = -0.02, gdp_growth = 0.04)
@@ -68,7 +92,7 @@ dk_gfn <- function(debt,
                    primary_balance,
                    horizon = 5,
                    gdp_growth = NULL,
-                   average_maturity = NULL) {
+                   share_due = NULL) {
 
   # -- Validate inputs --------------------------------------------------------
   validate_scalar(debt, "debt")
@@ -94,20 +118,25 @@ dk_gfn <- function(debt,
 
   # -- Interpret maturity profile ---------------------------------------------
   no_profile <- missing(maturity_profile) || is.null(maturity_profile)
-  if (no_profile == is.null(average_maturity)) {
-    cli_abort("Give one of {.arg maturity_profile} and {.arg average_maturity}.")
+  if (no_profile == is.null(share_due)) {
+    cli_abort(c("Give one of {.arg share_due} and {.arg maturity_profile}.",
+                "i" = "{.arg share_due} is the share of the debt that falls due within a year."))
   }
   if (no_profile) {
-    validate_positive_scalar(average_maturity, "average_maturity")
-    mat <- rep(debt / average_maturity, horizon)
+    validate_numeric_vector(share_due, "share_due")
+    if (any(share_due < 0 | share_due > 1)) {
+      cli_abort("{.arg share_due} is a share of the debt, so it must be between 0 and 1. 33 per cent is {.code 0.33}.")
+    }
+    due <- list(share = recycle_input(share_due, horizon, "share_due"))
   } else {
     validate_numeric_vector(maturity_profile, "maturity_profile")
-    mat <- resolve_maturity(maturity_profile, debt, horizon)
+    due <- resolve_maturity(maturity_profile, debt, horizon)
   }
 
   # -- Compute GFN for each year ----------------------------------------------
   # Debt rolls forward as in dk_project(); maturing debt is refinanced, so it
-  # does not change the stock
+  # does not change the stock. A share of last year's debt is divided by 1 + g to
+  # become a share of this year's GDP, as interest is
   d <- numeric(horizon)
   d[1] <- debt
 
@@ -121,7 +150,13 @@ dk_gfn <- function(debt,
 
     primary_deficit[t]   <- -pb[t]
     interest_payments[t] <- r[t] / (1 + g[t]) * d_t
-    maturing_debt[t]     <- mat[t]
+    maturing_debt[t]     <- if (is.null(due$share)) due$profile[t] else due$share[t] * d_t / (1 + g[t])
+    if (maturing_debt[t] > max(d_t, d_t / (1 + g[t])) + 1e-8) {
+      cli_abort(c(
+        "More debt falls due in year {t} than there is: {fmt_pct(maturing_debt[t])} of GDP, with debt of {fmt_pct(d_t)}.",
+        "i" = "Enter decimals: {.code 0.15} for 15% of GDP."
+      ))
+    }
     gfn[t]               <- primary_deficit[t] + interest_payments[t] +
       maturing_debt[t]
 
@@ -142,18 +177,23 @@ dk_gfn <- function(debt,
             debt = debt, horizon = horizon)
 }
 
-# A length-one profile is an average maturity in years, except that a one-year
-# horizon makes it ambiguous: a one-year profile also has length one.
-resolve_maturity <- function(x, debt, horizon) {
-  if (length(x) > 1) return(recycle_input(x, horizon, "maturity_profile"))
+# Returns either `profile`, the debt maturing each year as a share of GDP, or
+# `share`, the part of the debt that matures. A length-one profile is an average
+# maturity in years, except that a one-year horizon makes it ambiguous: a one-year
+# profile also has length one.
+resolve_maturity <- function(x, debt, horizon, call = rlang::caller_env()) {
+  if (any(x < 0)) cli_abort("{.arg maturity_profile} must not be negative.", call = call)
+  if (length(x) > 1) {
+    return(list(profile = recycle_input(x, horizon, "maturity_profile")))
+  }
 
   if (horizon == 1 && x >= 0 && x < 1 && x <= debt) {
     # As an average maturity this would have more debt maturing than exists
     cli_inform(c(
       "i" = "With {.code horizon = 1}, {.code maturity_profile = {x}} is read as the share of GDP maturing.",
-      " " = "Use {.arg average_maturity} for an average maturity in years."
+      " " = "Use {.arg share_due} for a share of the debt."
     ))
-    return(x)
+    return(list(profile = x))
   }
   if (x <= 0) {
     cli_abort("{.arg maturity_profile} must be positive when scalar.")
@@ -161,10 +201,18 @@ resolve_maturity <- function(x, debt, horizon) {
   if (horizon == 1 && (x < 1 || x <= debt)) {
     cli_abort(c(
       "With {.code horizon = 1}, {.code maturity_profile = {x}} could be a share of GDP or an average maturity in years.",
-      "i" = "Use {.arg average_maturity} instead. For a share of GDP {.code m}, that is {.code debt / m}."
+      "i" = "Use {.arg share_due} instead. For a share of GDP {.code m}, that is about {.code m / debt}."
     ))
   }
-  rep(debt / x, horizon)
+  if (x < 1) {
+    cli_abort("An average maturity of {x} years has more debt falling due each year than there is. Use {.arg share_due}.")
+  }
+  cli_warn(c(
+    "An average maturity is a poor guide to how much debt falls due each year.",
+    "i" = "{x} years is read as {fmt_pct(1 / x)} of the debt a year. It can be half that, or twice as much if there are many short bills.",
+    "i" = "Give {.arg share_due}, the share of the debt that falls due within a year, if you can find it."
+  ))
+  list(share = rep(1 / x, horizon))
 }
 
 #' @export
