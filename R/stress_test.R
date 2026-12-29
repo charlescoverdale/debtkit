@@ -124,10 +124,14 @@ dk_stress_test <- function(debt,
   validate_scalar(pb_shock, "pb_shock")
   validate_scalar(contingent_shock, "contingent_shock")
 
+  if (fx_share < 0 || fx_share > 1) {
+    cli_abort("{.arg fx_share} is a share of the debt, so it must be between 0 and 1. 20 per cent is {.code 0.20}.")
+  }
   warn_if_percent(debt = debt, interest_rate = interest_rate,
                   gdp_growth = gdp_growth, primary_balance = primary_balance,
                   growth_shock = growth_shock, interest_shock = interest_shock,
-                  pb_shock = pb_shock)
+                  pb_shock = pb_shock, exchange_shock = exchange_shock,
+                  contingent_shock = contingent_shock)
 
   # Both are documented as reductions, so 0.01 must not raise growth
   growth_shock <- -abs(growth_shock)

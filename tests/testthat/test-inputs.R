@@ -5,14 +5,23 @@ d <- dk_sample_data()
 test_that("percentages are not taken for decimals", {
   expect_warning(dk_project(90, 4, 3, 1), "look like percentages")
   expect_warning(dk_project(.9, 4, .03, .01), "interest_rate.* looks like a percentage")
-  expect_warning(dk_gfn(.9, 3, 7, 0, gdp_growth = .03), "percentage")
+  expect_warning(dk_gfn(.9, 3, primary_balance = 0, gdp_growth = .03, share_due = .2), "percentage")
   expect_warning(dk_stress_test(.9, .03, 2, 0), "percentage")
+  expect_warning(dk_stress_test(.9, .03, .04, 0, contingent_shock = 10), "contingent_shock.* percentage")
+  expect_warning(dk_stress_test(.9, .03, .04, 0, exchange_shock = 15, fx_share = .2), "exchange_shock.* percentage")
   expect_warning(dk_heat_map(90, .1), "percentage")
   expect_warning(dk_heat_map(.9, .1, list(fx_share = 30)), "fx_share")
   expect_warning(dk_rg(4, .03), "percentage")
   expect_warning(dk_sustainability_gap(.9, 1, .01, .02), "structural_balance")
+  # A share of the debt cannot be outside 0 to 1
+  expect_error(dk_stress_test(.9, .03, .04, 0, fx_share = 20), "between 0 and 1")
+  expect_error(dk_stress_test(.9, .03, .04, 0, fx_share = -.2), "between 0 and 1")
   # Debt of 260% of GDP and inflation of 60% are real
   expect_no_warning(dk_project(2.6, .5, .6, -.03))
+})
+
+test_that("a horizon too long to count is refused", {
+  expect_error(dk_project(.9, .03, .04, 0, horizon = 1e10), "single positive integer")
 })
 
 test_that("growth of -100% or less is refused everywhere", {

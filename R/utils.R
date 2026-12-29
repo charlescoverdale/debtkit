@@ -30,7 +30,7 @@ validate_scalar <- function(x, name) {
 
 validate_positive_integer <- function(x, name) {
   if (!is.numeric(x) || length(x) != 1 || is.na(x) || x < 1 ||
-      x != as.integer(x)) {
+      x != round(x) || x > .Machine$integer.max) {
     cli_abort("{.arg {name}} must be a single positive integer.")
   }
 }

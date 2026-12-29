@@ -22,6 +22,13 @@
 #' With `method = "normal"` or `shock_vcov`, the draws are independent from
 #' one year to the next and shocks do not persist.
 #'
+#' @section What the bands leave out:
+#' The simulations take the estimated size, correlation and persistence of the
+#' shocks as exact. They were measured from a few decades of data at most, so the
+#' true range is wider than the bands, most of all with few years of data or shocks
+#' that die out slowly. The bands also describe shocks like those of the past, not
+#' the chance of a change in policy.
+#'
 #' @param debt Numeric scalar; initial debt-to-GDP ratio.
 #' @param interest_rate Numeric scalar or vector of length `horizon`;
 #'   baseline interest rate path.
