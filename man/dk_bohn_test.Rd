@@ -36,8 +36,8 @@ of coefficients (3 without controls).}
 \item{robust_se}{Logical; if \code{TRUE}, compute Newey-West HAC standard errors
 using a Bartlett kernel with automatic bandwidth
 \code{floor(4*(n/100)^(2/9))}, where \code{n} is the number of observations in the
-regression (the window, for \code{method = "rolling"}). This corrects for
-serial correlation in fiscal data. Default \code{FALSE}.}
+regression (the window, for \code{method = "rolling"}). They allow for serial
+correlation, but not fully in short samples: see below. Default \code{FALSE}.}
 }
 \value{
 An S3 object of class \code{dk_bohn} with components:
@@ -45,10 +45,14 @@ An S3 object of class \code{dk_bohn} with components:
 \item{rho}{Estimated fiscal response coefficient (full sample or last
 rolling window).}
 \item{rho_se}{Standard error of \code{rho}.}
-\item{rho_pvalue}{p-value for the test H0: rho = 0.}
-\item{sustainable}{Logical; \code{TRUE} if \code{rho > 0} and \code{rho_pvalue < 0.05}.
-For \code{method = "quadratic"}, \code{TRUE} if \code{response > 0} and
-\code{response_pvalue < 0.05}.}
+\item{rho_pvalue}{Two-sided p-value of the usual t test of rho = 0. It is too
+low when debt moves slowly.}
+\item{sustainable}{\code{TRUE} if there is evidence of a stabilising response:
+\code{rho / rho_se} is above \code{t_critical}, with 20 observations or more. For
+\code{method = "quadratic"} it is \code{response / response_se}. It is evidence for one
+of Bohn's conditions, not a verdict on the debt.}
+\item{t_critical}{The Dickey-Fuller 5 per cent value for this number of
+observations.}
 \item{model}{The \code{lm} object from the full-sample (OLS/quadratic) or
 last-window (rolling) regression.}
 \item{method}{The method used (\code{"ols"}, \code{"rolling"}, or \code{"quadratic"}).}
@@ -75,9 +79,44 @@ where \code{pb} is the primary balance-to-GDP ratio, \code{d} is lagged
 debt-to-GDP, and \code{Z} is a matrix of control variables.
 }
 \details{
-A positive and statistically significant \code{rho} indicates that the
-government systematically raises the primary surplus in response to
-rising debt, satisfying a sufficient condition for debt sustainability.
+A positive \code{rho} means that the government has raised its primary surplus when
+its debt was higher. Bohn (1998) shows that this is enough for a government to
+keep within its budget in the long run, on two further conditions: everything
+else that moves the primary balance stays within bounds, and future income has a
+finite present value (Proposition 1 of his technical appendix). This function
+looks only at \code{rho}. It does not test the other two, and a response in the past
+is no promise for the future.
+}
+\section{When the function reports a response}{
+
+Annual debt moves slowly, and it is built from past primary balances. With such
+data the usual t test finds a response too often when there is none. Bohn points
+out that his t-statistics would also be significant by the critical values of
+Dickey and Fuller, and this function asks the same of yours. \code{sustainable} is
+\code{TRUE} if the t-statistic is above their 5 per cent value, which is 2.92 with 50
+observations (MacKinnon 2010), and there are at least 20 observations, the
+shortest sample behind that value.
+
+The rule was tried on simulated governments that never respond to their debt,
+with the interest rate a point below growth. In samples of 20 to 80 years the
+usual test, at 5 per cent, found a response in 9 to 18 per cent of them. This
+rule found one in 2 to 9 per cent. It does worst when the primary balance is slow to
+return to its average and the interest rate is above growth: about 20 per cent.
+Newey-West errors (\code{robust_se = TRUE}) bring that down to 11 with 50 years or
+more, but with 20 to 30 years they usually make false findings more common.
+
+The rule also misses many real responses. A government that raised its primary
+balance by 0.1 for each 1 of extra debt passed in only 3 per cent of samples of
+50 years, about as often as one that ignored its debt. So a negative result says
+little, unless debt has moved a lot or control variables take out most of the
+noise. The simulations are in
+\code{paper/bohn_size.R} in the package's repository.
+
+Bohn also finds that leaving out wartime spending and the business cycle hides the
+response in US data. Use \code{controls} for variables like these.
+}
+
+\section{Quadratic method}{
 
 With \code{method = "quadratic"} the regression adds \code{rho2 * d(t-1)^2}, so the
 response depends on the level of debt: it is \code{rho + 2 * rho2 * d}, and \code{rho}
@@ -85,6 +124,7 @@ alone is the response at zero debt. The verdict therefore tests the response
 at the latest debt level, the last value of \code{debt}, with a delta-method
 standard error.
 }
+
 \examples{
 # Simulate data with positive fiscal response
 set.seed(42)
@@ -100,8 +140,15 @@ Bohn, H. (1998). "The Behavior of U.S. Public Debt and
 Deficits." \emph{Quarterly Journal of Economics}, 113(3), 949--963.
 \doi{10.1162/003355398555793}
 
+Bohn, H. (1998). "Technical Appendix to The Behavior of U.S. Public Debt and
+Deficits." \url{https://econ.ucsb.edu/~bohn/papers/qje98app.pdf}
+
 Ghosh, A.R., Kim, J.I., Mendoza, E.G., Ostry, J.D. and Qureshi, M.S.
 (2013). "Fiscal Fatigue, Fiscal Space and Debt Sustainability in Advanced
 Economies." \emph{The Economic Journal}, 123(566), F4--F30.
 \doi{10.1111/ecoj.12010}
+
+MacKinnon, J.G. (2010). "Critical Values for Cointegration Tests." Queen's
+Economics Department Working Paper No. 1227.
+\url{https://www.econ.queensu.ca/sites/econ.queensu.ca/files/qed_wp_1227.pdf}
 }
