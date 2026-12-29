@@ -13,34 +13,21 @@
 #' looks only at `rho`. It does not test the other two, and a response in the past
 #' is no promise for the future.
 #'
-#' @section When the function reports a response:
+#' @section How far to trust the p-value:
 #' Annual debt moves slowly, and it is built from past primary balances. With such
-#' data the usual t test finds a response too often when there is none. Bohn points
-#' out that his t-statistics would also be significant by the critical values of
-#' Dickey and Fuller, and this function asks the same of yours. `sustainable` is
-#' `TRUE` if the t-statistic is above their 5 per cent value, which is 2.92 with 50
-#' observations (MacKinnon 2010), and there are at least 20 observations, the
-#' shortest sample behind that value.
-#'
-#' The rule was tried on simulated governments that never respond to their debt,
-#' with the interest rate a point below growth. In samples of 20 to 80 years the
-#' usual test, at 5 per cent, found a response in 9 to 18 per cent of them. This
-#' rule found one in 2 to 9 per cent. It does worst when the primary balance is slow to
-#' return to its average and the interest rate is above growth: about 20 per cent.
-#' Newey-West errors (`robust_se = TRUE`) bring that down to 11 with 50 years or
-#' more, but with 20 to 30 years they usually make false findings more common.
-#'
-#' With `method = "quadratic"` and a balance that is slow to return to its average,
-#' the rule can find two or three times as many responses that are not there. With the
-#' interest rate a point below growth it found one in 13 per cent of samples of 50
-#' years, against 6 per cent for a straight line.
-#'
-#' The rule also misses many real responses. A government that raised its primary
-#' balance by 0.1 for each 1 of extra debt passed in only 3 per cent of samples of
-#' 50 years, about as often as one that ignored its debt. So a negative result says
-#' little, unless debt has moved a lot or control variables take out most of the
-#' noise. The simulations are in
+#' data the usual t test finds a response too often when there is none. It was tried
+#' on simulated governments that never respond to their debt, with the interest rate
+#' a point below growth. In samples of 20 to 80 years it found a positive response at
+#' the 5 per cent level in 9 to 18 per cent of them, where 2.5 would be right. The
+#' worst case was 30 per cent, with interest above growth and a primary balance that
+#' is slow to return to its average. Newey-West errors (`robust_se = TRUE`) don't cure
+#' this, and with 20 or 30 years they often make it worse. The simulations are in
 #' `paper/bohn_size.R` in the package's repository.
+#'
+#' Bohn points out that his t-statistics would also be significant by the critical
+#' values of Dickey and Fuller, which are higher: about 2.9 at the 5 per cent level
+#' with 50 observations (MacKinnon 2010). That is a sensible check on
+#' `rho / rho_se` too.
 #'
 #' Bohn also finds that leaving out wartime spending and the business cycle hides the
 #' response in US data. Use `controls` for variables like these.
@@ -48,9 +35,9 @@
 #' @section Quadratic method:
 #' With `method = "quadratic"` the regression adds `rho2 * d(t-1)^2`, so the
 #' response depends on the level of debt: it is `rho + 2 * rho2 * d`, and `rho`
-#' alone is the response at zero debt. The verdict therefore tests the response
-#' at the latest debt level, the last value of `debt`, with a delta-method
-#' standard error.
+#' alone is the response at zero debt. The function therefore also gives the
+#' response at the latest debt level, the last value of `debt`, with a
+#' delta-method standard error.
 #'
 #' @param primary_balance Numeric vector of primary balance-to-GDP ratios.
 #' @param debt Numeric vector of lagged debt-to-GDP ratios (same length as
@@ -79,12 +66,6 @@
 #'   \item{rho_se}{Standard error of `rho`.}
 #'   \item{rho_pvalue}{Two-sided p-value of the usual t test of rho = 0. It is too
 #'     low when debt moves slowly.}
-#'   \item{sustainable}{`TRUE` if there is evidence of a stabilising response:
-#'     `rho / rho_se` is above `t_critical`, with 20 observations or more. For
-#'     `method = "quadratic"` it is `response / response_se`. It is evidence for one
-#'     of Bohn's conditions, not a verdict on the debt.}
-#'   \item{t_critical}{The Dickey-Fuller 5 per cent value for this number of
-#'     observations.}
 #'   \item{model}{The `lm` object from the full-sample (OLS/quadratic) or
 #'     last-window (rolling) regression.}
 #'   \item{method}{The method used (`"ols"`, `"rolling"`, or `"quadratic"`).}
@@ -245,15 +226,12 @@ dk_bohn_test <- function(primary_balance,
     response <- test_coef(fit, c(debt = 1, debt2 = 2 * latest))
 
     turning_point <- if (abs(rho2) > 1e-15) -rho / (2 * rho2) else NA_real_
-    verdict <- bohn_verdict(response, n_used)
 
     return(structure(
       list(
         rho          = rho,
         rho_se       = linear$se,
         rho_pvalue   = linear$pvalue,
-        sustainable  = verdict$found,
-        t_critical   = verdict$t_critical,
         model        = fit,
         method       = "quadratic",
         rho_ts       = NULL,
@@ -276,15 +254,12 @@ dk_bohn_test <- function(primary_balance,
   if (method == "ols") {
     fit <- stats::lm(pb ~ ., data = reg_data)
     test <- test_coef(fit, c(debt = 1))
-    verdict <- bohn_verdict(test, stats::nobs(fit))
 
     out <- structure(
       list(
         rho        = test$est,
         rho_se     = test$se,
         rho_pvalue = test$pvalue,
-        sustainable = verdict$found,
-        t_critical = verdict$t_critical,
         model      = fit,
         method     = "ols",
         rho_ts     = NULL,
@@ -334,15 +309,12 @@ dk_bohn_test <- function(primary_balance,
   rho_last   <- rho_vec[n_windows]
   se_last    <- se_vec[n_windows]
   pval_last  <- pval_vec[n_windows]
-  verdict <- bohn_verdict(list(est = rho_last, se = se_last), stats::nobs(last_fit))
 
   structure(
     list(
       rho        = rho_last,
       rho_se     = se_last,
       rho_pvalue = pval_last,
-      sustainable = verdict$found,
-      t_critical = verdict$t_critical,
       model      = last_fit,
       method     = "rolling",
       rho_ts     = rho_ts,
@@ -352,27 +324,6 @@ dk_bohn_test <- function(primary_balance,
     ),
     class = "dk_bohn"
   )
-}
-
-
-# Is there evidence of a stabilising response? Under no response, and with debt
-# close to a random walk that is built from past balances, the t-statistic lies
-# somewhere between Student's t and the Dickey-Fuller distribution. It gets closer
-# to the second the more the errors of the two equations move together. So the
-# one-sided 5% Dickey-Fuller value is the safe one to use when errors are not
-# serially correlated. With serial correlation nothing is guaranteed:
-# paper/bohn_size.R measures how often the rule goes wrong, and the help says so.
-#
-# MacKinnon (2010), Table 2, N = 1, constant and no trend, with the sign changed
-# because a stabilising response is positive. His samples start at 20.
-bohn_verdict <- function(test, n) {
-  t_critical <- 2.86154 + 2.8903 / n + 4.234 / n^2 + 40.040 / n^3
-  enough <- n >= 20
-  if (!enough) {
-    cli_warn("{n} observations are too few to look for a response: {.field sustainable} is {.val {FALSE}}. It takes at least 20.",
-             call = NULL)
-  }
-  list(found = enough && test$est / test$se > t_critical, t_critical = t_critical)
 }
 
 
@@ -402,33 +353,8 @@ print.dk_bohn <- function(x, ...) {
     cli_bullets(c(
       "*" = "Response at latest debt ({round(x$response_debt, 3)}): {round(x$response, 4)} (SE = {round(x$response_se, 4)}, p = {format.pval(x$response_pvalue, digits = 3)})"
     ))
-    if (x$rho2 < 0 && x$rho2_pvalue < 0.05) {
-      cli_bullets(c("!" = "rho2 is negative and significant: the response weakens as debt rises, a sign of fiscal fatigue."))
-    }
   }
-  quadratic <- x$method == "quadratic"
-  tested <- if (quadratic) "response at latest debt" else "rho"
-  value <- if (quadratic) x$response else x$rho
-  t <- value / if (quadratic) x$response_se else x$rho_se
-  if (x$sustainable) {
-    cli_bullets(c("v" = "Evidence of a stabilising response: {tested} > 0, with a t-statistic of {round(t, 2)}, above the {round(x$t_critical, 2)} that slow-moving debt calls for. Bohn's other conditions are not tested."))
-  } else {
-    # Bohn's condition is sufficient, not necessary: failing it is an
-    # absence of evidence, not evidence that debt is unsustainable.
-    why <- if (value <= 0) {
-      "<= 0"
-    } else if (t > x$t_critical) {
-      "> 0, but there are too few observations"
-    } else {
-      paste0("> 0, but its t-statistic of ", round(t, 2), " is not above the ",
-             round(x$t_critical, 2), " that slow-moving debt calls for")
-    }
-    cli_bullets(c("x" = "No evidence of a stabilising response: {tested} {why}. This is not proof that debt is unsustainable."))
-  }
-  used <- stats::nobs(x$model)
-  if (used < 50) {
-    cli_bullets(c("!" = "{used} observations are few for this test. See {.code ?dk_bohn_test} for how often it is wrong."))
-  }
+  cli_bullets(c("!" = "Debt moves slowly, so p-values like these are often too low. See {.code ?dk_bohn_test}."))
   invisible(x)
 }
 

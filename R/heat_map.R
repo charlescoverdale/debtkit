@@ -27,14 +27,11 @@
 #' }
 #'
 #' The IMF sets no foreign-currency benchmark for advanced economies, so
-#' `fx_share` is reported but not rated for them. It also has none for
-#' `share_st_debt` or `bank_share`: those thresholds (10 and 15 per cent, and 15
-#' and 25 per cent) are this package's own.
+#' `fx_share` is reported but not rated for them.
 #'
 #' The IMF's heat map is built differently. It rates debt and financing needs by
 #' whether they pass the benchmark in the baseline (high) or only in a stress test
-#' (medium), and it gives no overall rating. The overall rating here is this
-#' package's own.
+#' (medium). Like the IMF's, this one gives no overall rating.
 #'
 #' The IMF replaced this framework in 2022 with the Sovereign Risk and Debt
 #' Sustainability Framework, which works differently and is not implemented here.
@@ -45,10 +42,8 @@
 #' @param debt_profile Optional named list of debt-profile indicators (all as
 #'   ratios):
 #'   \describe{
-#'     \item{share_st_debt}{Share of short-term debt in total debt.}
 #'     \item{fx_share}{Share of foreign-currency-denominated debt.}
 #'     \item{nonresident_share}{Share of debt held by non-residents.}
-#'     \item{bank_share}{Share of debt held by domestic banks.}
 #'     \item{change_st_debt}{Year-on-year change in the share of short-term
 #'       debt in total debt (`0.01` for a rise of 1 percentage point).}
 #'   }
@@ -59,8 +54,6 @@
 #' \describe{
 #'   \item{ratings}{Named list of risk ratings (`"low"`, `"medium"`, or
 #'     `"high"`) for each indicator, `NA` where there is no benchmark.}
-#'   \item{overall}{Character. Overall risk level: `"high"` if any indicator is
-#'     high, `"medium"` if any is medium, otherwise `"low"`.}
 #'   \item{values}{Named list of input values.}
 #'   \item{thresholds}{The thresholds used for classification.}
 #'   \item{country_type}{The country type used.}
@@ -80,7 +73,7 @@
 #' hm <- dk_heat_map(
 #'   debt = 0.90,
 #'   gross_financing_needs = 0.18,
-#'   debt_profile = list(nonresident_share = 0.35, share_st_debt = 0.12),
+#'   debt_profile = list(nonresident_share = 0.35, change_st_debt = 0.005),
 #'   country_type = "ae"
 #' )
 #' hm
@@ -98,8 +91,7 @@ dk_heat_map <- function(debt,
     if (!is.list(debt_profile) || length(names(debt_profile)) != length(debt_profile)) {
       cli_abort("{.arg debt_profile} must be a named list or {.val NULL}.")
     }
-    valid_names <- c("share_st_debt", "fx_share", "nonresident_share",
-                     "bank_share", "change_st_debt")
+    valid_names <- c("fx_share", "nonresident_share", "change_st_debt")
     unknown <- setdiff(names(debt_profile), valid_names)
     if (length(unknown) > 0) {
       cli_warn("Unknown {.arg debt_profile} element{?s}: {.val {unknown}}.")
@@ -110,8 +102,7 @@ dk_heat_map <- function(debt,
   }
   do.call(warn_if_percent, c(
     list(debt = debt, gross_financing_needs = gross_financing_needs),
-    debt_profile[intersect(names(debt_profile), c("share_st_debt", "fx_share",
-                                                 "nonresident_share", "bank_share",
+    debt_profile[intersect(names(debt_profile), c("fx_share", "nonresident_share",
                                                  "change_st_debt"))]
   ))
 
@@ -123,10 +114,7 @@ dk_heat_map <- function(debt,
       # IMF (2013), Table 5b; no foreign-currency benchmark for AEs
       fx_share         = c(medium = NA_real_, high = NA_real_),
       nonresident_share = c(medium = 0.30, high = 0.45),
-      change_st_debt   = c(medium = 0.01, high = 0.015),
-      # This package's own: the IMF has no benchmark
-      share_st_debt    = c(medium = 0.10, high = 0.15),
-      bank_share       = c(medium = 0.15, high = 0.25)
+      change_st_debt   = c(medium = 0.01, high = 0.015)
     )
   } else {
     thresholds <- list(
@@ -135,10 +123,7 @@ dk_heat_map <- function(debt,
       # IMF (2013), Table 5a
       fx_share         = c(medium = 0.20, high = 0.60),
       nonresident_share = c(medium = 0.15, high = 0.45),
-      change_st_debt   = c(medium = 0.005, high = 0.01),
-      # This package's own: the IMF has no benchmark
-      share_st_debt    = c(medium = 0.10, high = 0.15),
-      bank_share       = c(medium = 0.15, high = 0.25)
+      change_st_debt   = c(medium = 0.005, high = 0.01)
     )
   }
 
@@ -162,8 +147,7 @@ dk_heat_map <- function(debt,
   values$gross_financing_needs  <- gross_financing_needs
 
   if (!is.null(debt_profile)) {
-    profile_indicators <- c("share_st_debt", "fx_share", "nonresident_share",
-                            "bank_share", "change_st_debt")
+    profile_indicators <- c("fx_share", "nonresident_share", "change_st_debt")
     for (nm in profile_indicators) {
       if (!is.null(debt_profile[[nm]])) {
         ratings[[nm]] <- classify(debt_profile[[nm]], thresholds[[nm]])
@@ -172,20 +156,9 @@ dk_heat_map <- function(debt,
     }
   }
 
-  # -- Overall risk -----------------------------------------------------------
-  all_ratings <- stats::na.omit(unlist(ratings))
-  if (any(all_ratings == "high")) {
-    overall <- "high"
-  } else if (any(all_ratings == "medium")) {
-    overall <- "medium"
-  } else {
-    overall <- "low"
-  }
-
   structure(
     list(
       ratings      = ratings,
-      overall      = overall,
       values       = values,
       thresholds   = thresholds,
       country_type = country_type
@@ -219,10 +192,8 @@ print.dk_heatmap <- function(x, ...) {
     switch(nm,
       debt                 = "Debt / GDP",
       gross_financing_needs = "Gross financing needs / GDP",
-      share_st_debt        = "Short-term debt share",
       fx_share             = "Foreign currency share",
       nonresident_share    = "Non-resident share",
-      bank_share           = "Domestic bank share",
       change_st_debt       = "Change in ST debt share",
       nm
     )
@@ -237,9 +208,6 @@ print.dk_heatmap <- function(x, ...) {
   }
 
   cat("\n")
-  cli_rule()
-  overall_col <- colour_rating(x$overall)
-  cat(sprintf("  Overall risk:                             %s\n", overall_col))
 
   invisible(x)
 }

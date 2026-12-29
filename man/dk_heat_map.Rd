@@ -20,10 +20,8 @@ of GDP.}
 \item{debt_profile}{Optional named list of debt-profile indicators (all as
 ratios):
 \describe{
-\item{share_st_debt}{Share of short-term debt in total debt.}
 \item{fx_share}{Share of foreign-currency-denominated debt.}
 \item{nonresident_share}{Share of debt held by non-residents.}
-\item{bank_share}{Share of debt held by domestic banks.}
 \item{change_st_debt}{Year-on-year change in the share of short-term
 debt in total debt (\code{0.01} for a rise of 1 percentage point).}
 }}
@@ -36,8 +34,6 @@ An S3 object of class \code{dk_heatmap} containing:
 \describe{
 \item{ratings}{Named list of risk ratings (\code{"low"}, \code{"medium"}, or
 \code{"high"}) for each indicator, \code{NA} where there is no benchmark.}
-\item{overall}{Character. Overall risk level: \code{"high"} if any indicator is
-high, \code{"medium"} if any is medium, otherwise \code{"low"}.}
 \item{values}{Named list of input values.}
 \item{thresholds}{The thresholds used for classification.}
 \item{country_type}{The country type used.}
@@ -72,14 +68,11 @@ Indicator \tab Advanced economies \tab Emerging markets \cr
 }
 
 The IMF sets no foreign-currency benchmark for advanced economies, so
-\code{fx_share} is reported but not rated for them. It also has none for
-\code{share_st_debt} or \code{bank_share}: those thresholds (10 and 15 per cent, and 15
-and 25 per cent) are this package's own.
+\code{fx_share} is reported but not rated for them.
 
 The IMF's heat map is built differently. It rates debt and financing needs by
 whether they pass the benchmark in the baseline (high) or only in a stress test
-(medium), and it gives no overall rating. The overall rating here is this
-package's own.
+(medium). Like the IMF's, this one gives no overall rating.
 
 The IMF replaced this framework in 2022 with the Sovereign Risk and Debt
 Sustainability Framework, which works differently and is not implemented here.
@@ -88,7 +81,7 @@ Sustainability Framework, which works differently and is not implemented here.
 hm <- dk_heat_map(
   debt = 0.90,
   gross_financing_needs = 0.18,
-  debt_profile = list(nonresident_share = 0.35, share_st_debt = 0.12),
+  debt_profile = list(nonresident_share = 0.35, change_st_debt = 0.005),
   country_type = "ae"
 )
 hm

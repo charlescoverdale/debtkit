@@ -17,16 +17,6 @@ test_that("rho is numeric scalar", {
   expect_length(result$rho, 1)
 })
 
-test_that("sustainable is logical", {
-  set.seed(42)
-  n <- 50
-  debt <- cumsum(rnorm(n, 0.01, 0.02)) + 0.6
-  pb <- 0.04 * debt + rnorm(n, 0, 0.005)
-  result <- dk_bohn_test(pb, debt)
-  expect_true(is.logical(result$sustainable))
-  expect_length(result$sustainable, 1)
-})
-
 test_that("with positively correlated pb and debt, rho > 0", {
   set.seed(42)
   n <- 100
@@ -134,7 +124,7 @@ nw_se <- function(fit) {
   sqrt((B %*% t(X) %*% (W * tcrossprod(resid(fit))) %*% X %*% B)[2, 2])
 }
 
-test_that("the quadratic Bohn verdict is about the response at current debt", {
+test_that("the quadratic method gives the response at current debt", {
   set.seed(1)
   d <- seq(.8, 1.4, length.out = 40)
   y <- .30 * d - .25 * d^2 + rnorm(40, 0, .001)
@@ -146,17 +136,15 @@ test_that("the quadratic Bohn verdict is about the response at current debt", {
   expect_equal(b$response_se, at_latest[["Std. Error"]])
   expect_equal(b$response_pvalue, at_latest[["Pr(>|t|)"]])
   expect_equal(b$response_debt, 1.4)
-  expect_false(b$sustainable)
   # rho is still the coefficient on debt
   expect_equal(b$rho, coef(lm(y ~ d + I(d^2)))[["d"]])
-  out <- paste(cli::cli_fmt(print(b)), collapse = " ")
-  expect_match(out, "No evidence of a stabilising response: response at latest debt <= 0")
+  expect_lt(b$response, 0)
 
   # Flat at zero debt and rising after: rho is about 0, the response is not
   y2 <- .10 * d^2 + rnorm(40, 0, .001)
   b2 <- dk_bohn_test(y2, d, method = "quadratic")
   expect_gt(b2$rho_pvalue, .05)
-  expect_true(b2$sustainable)
+  expect_lt(b2$response_pvalue, .001)
 })
 
 test_that("rolling Bohn regressions use HAC standard errors when asked", {
@@ -173,7 +161,7 @@ test_that("rolling Bohn regressions use HAC standard errors when asked", {
 
 test_that("the rolling band is a t interval", {
   s <- bohn_data()
-  expect_warning(roll <- dk_bohn_test(s$pb, s$debt, method = "rolling", window = 10), "too few")
+  roll <- dk_bohn_test(s$pb, s$debt, method = "rolling", window = 10)
   for (k in c(1, 31)) {
     i <- k:(k + 9)
     ci <- confint(lm(s$pb[i] ~ s$debt[i]))[2, ]
@@ -212,58 +200,26 @@ test_that("debt that does not vary gives a clear error", {
   expect_error(dk_bohn_test(rnorm(10), rep(.6, 10)), "does not vary")
 })
 
-test_that("the Bohn verdict uses the Dickey-Fuller value and names no verdict on debt", {
-  set.seed(11)
-  d <- seq(.3, 1.1, length.out = 48)
-  e <- rnorm(48)
-  e <- residuals(lm(e ~ d))
-  # A slope with a t-statistic of exactly t
-  with_t <- function(t) {
-    se <- summary(lm(e ~ d))$coefficients[2, 2]
-    dk_bohn_test(e + t * se * d, d)
-  }
-  # MacKinnon (2010), Table 2: 5% with a constant and 48 observations
-  limit <- 2.86154 + 2.8903 / 48 + 4.234 / 48^2 + 40.040 / 48^3
-  expect_equal(with_t(2)$t_critical, limit)
-  # Significant by the usual t test (2.01), but not enough when debt moves slowly
-  between <- with_t(2.5)
-  expect_lt(between$rho_pvalue, .05)
-  expect_false(between$sustainable)
-  expect_false(with_t(limit - .01)$sustainable)
-  expect_true(with_t(limit + .01)$sustainable)
-  expect_false(with_t(-5)$sustainable)
-
-  out <- paste(cli::cli_fmt(print(with_t(5))), collapse = " ")
-  expect_match(out, "Evidence of a stabilising response")
-  expect_no_match(out, "Sustainable")
-  expect_match(paste(cli::cli_fmt(print(between)), collapse = " "), "not above the 2.92")
+test_that("the result gives no verdict, and says that p-values are often too low", {
+  s <- bohn_data()
+  b <- dk_bohn_test(s$pb, s$debt)
+  expect_false(any(c("sustainable", "t_critical") %in% names(b)))
+  out <- paste(cli::cli_fmt(print(b)), collapse = " ")
+  expect_match(out, "often too low")
+  expect_no_match(out, "[Ss]ustainable|[Ee]vidence")
 })
 
-test_that("a few observations give no evidence", {
-  expect_warning(b <- dk_bohn_test(c(.01, .02, .031), c(.5, .6, .7), robust_se = TRUE), "too few")
-  expect_false(b$sustainable)
-  expect_match(paste(cli::cli_fmt(print(b)), collapse = " "), "too few\\s+observations")
-  set.seed(1)
-  d <- seq(.4, 1, length.out = 20)
-  y <- .1 * d + rnorm(20, 0, .001)
-  expect_no_warning(b <- dk_bohn_test(y, d))
-  expect_true(b$sustainable)
-  expect_warning(b <- dk_bohn_test(y[-1], d[-1]), "19 observations")
-  expect_false(b$sustainable)
-})
-
-test_that("governments that ignore their debt seldom pass", {
-  # The usual 5% test passed 16% of these. See paper/bohn_size.R
+test_that("the usual test finds too many responses, as the help page says", {
+  # 5% two-sided is 2.5% on the positive side. See paper/bohn_size.R
   set.seed(20)
-  passed <- replicate(400, {
+  found <- replicate(400, {
     noise <- as.numeric(stats::arima.sim(list(ar = .5), 51, sd = .017))
     debt <- .6
     for (t in 1:51) debt[t + 1] <- debt[t] * (.99 + rnorm(1, 0, .02)) - noise[t]
     b <- dk_bohn_test(noise[2:51], debt[2:51])
-    c(b$sustainable, b$rho > 0 && b$rho_pvalue < .05)
+    b$rho > 0 && b$rho_pvalue < .05
   })
-  expect_lt(mean(passed[1, ]), .07)
-  expect_gt(mean(passed[2, ]), .08)
+  expect_gt(mean(found), .08)
 })
 
 test_that("a control named like the function's own columns gives a clear error", {

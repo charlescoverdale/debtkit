@@ -1,5 +1,22 @@
 # debtkit (development version)
 
+## Ratings and verdicts removed
+
+These were the package's own, with no published source.
+
+* `dk_heat_map()` has no `overall` rating, and no longer rates `share_st_debt` or
+  `bank_share`. The IMF's 2013 guidance has no benchmark for either and gives no
+  overall rating. The ratings that are left use its benchmarks.
+
+* `dk_bohn_test()` gives no verdict: the `sustainable` element and the line that said
+  "Sustainable" are gone. In 0.1.4 it was `TRUE` whenever `rho` was positive with a
+  p-value below 5%. Debt moves slowly and is built from past balances, so that test
+  finds a response where there is none: in simulations, for 9 to 18% of governments
+  that ignored their debt, where 2.5% would be right. `rho`, its standard error and
+  its p-value have not changed. The help page says how far to trust them and gives
+  the conditions in Bohn (1998) that the function does not test. It used to say that
+  robust errors correct for serial correlation, which is not so in short samples.
+
 ## Bug fixes
 
 These came from an audit of every exported function against independent
@@ -60,37 +77,21 @@ tests were correct.
   share, high at 1.5 points for advanced economies (was 2). An emerging
   market with half its debt in foreign currency was high and is now medium.
   The IMF has no foreign-currency benchmark for advanced economies, so that
-  indicator is shown as not rated (was 15 and 25%). The help page says that
-  the thresholds for `share_st_debt` and `bank_share` are the package's own.
+  indicator is shown as not rated (was 15 and 25%).
 
 * `dk_heat_map()` stops when `debt_profile` has no names. It ignored the
   list. The help page now says that `change_st_debt` is a change in the
   share of total debt.
 
-* `dk_bohn_test()` asks for stronger evidence, and no longer prints
-  "Sustainable". Debt moves slowly and is built from past balances, so the usual t
-  test finds a response where there is none: in simulations, for 9 to 18% of
-  governments that ignored their debt, where 2.5% would be right. **Results
-  change**: `sustainable` is now `TRUE` only if the t-statistic is above the
-  Dickey-Fuller 5% value, about 2.9 and in the new field `t_critical`, with 20
-  observations or more. That cuts false findings to 2 to 9% in the same
-  simulations. A result with a t-statistic between 2 and 2.9 was `TRUE` and is now
-  `FALSE`, and so is any result from fewer than 20 years. Three observations could
-  be called sustainable before. `rho`, its standard error and its p-value have not
-  changed. The help page gives the conditions in Bohn (1998) that the function does
-  not test, and says how often the rule is wrong. It used to say that robust errors
-  correct for serial correlation, which is not so in short samples.
-
 * `dk_bohn_test()` gives a clear error when a control variable is named `debt`,
   `debt2` or `pb`.
 
-* `dk_bohn_test(method = "quadratic")` bases its verdict on the response of
-  the primary balance at the latest debt level, `rho + 2 * rho2 * d`, with a
-  delta-method standard error. **Results change**: it used `rho` alone, the
-  response at zero debt, and could print "Sustainable" when the response was
-  negative at every debt level in the data. With debt of 80 to 140% of GDP,
-  `rho` = 0.30 and `rho2` = -0.25, the response at the latest debt is -0.40
-  and the condition is now not met. New fields: `response`, `response_se`,
+* `dk_bohn_test(method = "quadratic")` also gives the response of the
+  primary balance at the latest debt level, `rho + 2 * rho2 * d`, with a
+  delta-method standard error. It gave `rho` alone, the response at zero debt, and
+  could print "Sustainable" when the response was negative at every debt level in
+  the data. With debt of 80 to 140% of GDP, `rho` = 0.30 and `rho2` = -0.25, the
+  response at the latest debt is -0.40. New fields: `response`, `response_se`,
   `response_pvalue` and `response_debt`. The plot shows this response too,
   and the help page now says that it is zero at `turning_point`, where the
   primary balance peaks.
@@ -209,8 +210,7 @@ A second reading, with every argument tried on wrong and unusual input:
 
 * `dk_heat_map()` rates a value exactly on the upper benchmark as medium, as
   the IMF does. **Results change** for such values, for example debt of 85%
-  of GDP in an advanced economy. The help page gives the benchmarks and says
-  that the overall rating is the package's own: the IMF's heat map has none.
+  of GDP in an advanced economy. The help page gives the benchmarks.
 
 * `dk_sustainability_gap()` warns that S2 has no meaning when the interest
   rate is not above growth. The value then is the adjustment that keeps debt

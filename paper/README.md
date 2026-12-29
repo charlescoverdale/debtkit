@@ -2,7 +2,8 @@
 
 - `rj_submit/debtkit.Rmd` is the current paper, and `slides/slides.qmd` the
   current slides.
-- `bohn_size.R` simulates how often `dk_bohn_test()` is wrong. The help page and
+- `bohn_size.R` simulates how often the t test in `dk_bohn_test()` finds a response
+  that is not there. The help page and
   the paper quote it.
 - `get_data.R` downloads the data, `make_figures.R` draws the figures and saves
   every number the paper quotes.

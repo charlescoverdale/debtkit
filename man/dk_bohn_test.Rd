@@ -47,12 +47,6 @@ rolling window).}
 \item{rho_se}{Standard error of \code{rho}.}
 \item{rho_pvalue}{Two-sided p-value of the usual t test of rho = 0. It is too
 low when debt moves slowly.}
-\item{sustainable}{\code{TRUE} if there is evidence of a stabilising response:
-\code{rho / rho_se} is above \code{t_critical}, with 20 observations or more. For
-\code{method = "quadratic"} it is \code{response / response_se}. It is evidence for one
-of Bohn's conditions, not a verdict on the debt.}
-\item{t_critical}{The Dickey-Fuller 5 per cent value for this number of
-observations.}
 \item{model}{The \code{lm} object from the full-sample (OLS/quadratic) or
 last-window (rolling) regression.}
 \item{method}{The method used (\code{"ols"}, \code{"rolling"}, or \code{"quadratic"}).}
@@ -87,35 +81,22 @@ finite present value (Proposition 1 of his technical appendix). This function
 looks only at \code{rho}. It does not test the other two, and a response in the past
 is no promise for the future.
 }
-\section{When the function reports a response}{
+\section{How far to trust the p-value}{
 
 Annual debt moves slowly, and it is built from past primary balances. With such
-data the usual t test finds a response too often when there is none. Bohn points
-out that his t-statistics would also be significant by the critical values of
-Dickey and Fuller, and this function asks the same of yours. \code{sustainable} is
-\code{TRUE} if the t-statistic is above their 5 per cent value, which is 2.92 with 50
-observations (MacKinnon 2010), and there are at least 20 observations, the
-shortest sample behind that value.
-
-The rule was tried on simulated governments that never respond to their debt,
-with the interest rate a point below growth. In samples of 20 to 80 years the
-usual test, at 5 per cent, found a response in 9 to 18 per cent of them. This
-rule found one in 2 to 9 per cent. It does worst when the primary balance is slow to
-return to its average and the interest rate is above growth: about 20 per cent.
-Newey-West errors (\code{robust_se = TRUE}) bring that down to 11 with 50 years or
-more, but with 20 to 30 years they usually make false findings more common.
-
-With \code{method = "quadratic"} and a balance that is slow to return to its average,
-the rule can find two or three times as many responses that are not there. With the
-interest rate a point below growth it found one in 13 per cent of samples of 50
-years, against 6 per cent for a straight line.
-
-The rule also misses many real responses. A government that raised its primary
-balance by 0.1 for each 1 of extra debt passed in only 3 per cent of samples of
-50 years, about as often as one that ignored its debt. So a negative result says
-little, unless debt has moved a lot or control variables take out most of the
-noise. The simulations are in
+data the usual t test finds a response too often when there is none. It was tried
+on simulated governments that never respond to their debt, with the interest rate
+a point below growth. In samples of 20 to 80 years it found a positive response at
+the 5 per cent level in 9 to 18 per cent of them, where 2.5 would be right. The
+worst case was 30 per cent, with interest above growth and a primary balance that
+is slow to return to its average. Newey-West errors (\code{robust_se = TRUE}) don't cure
+this, and with 20 or 30 years they often make it worse. The simulations are in
 \code{paper/bohn_size.R} in the package's repository.
+
+Bohn points out that his t-statistics would also be significant by the critical
+values of Dickey and Fuller, which are higher: about 2.9 at the 5 per cent level
+with 50 observations (MacKinnon 2010). That is a sensible check on
+\code{rho / rho_se} too.
 
 Bohn also finds that leaving out wartime spending and the business cycle hides the
 response in US data. Use \code{controls} for variables like these.
@@ -125,9 +106,9 @@ response in US data. Use \code{controls} for variables like these.
 
 With \code{method = "quadratic"} the regression adds \code{rho2 * d(t-1)^2}, so the
 response depends on the level of debt: it is \code{rho + 2 * rho2 * d}, and \code{rho}
-alone is the response at zero debt. The verdict therefore tests the response
-at the latest debt level, the last value of \code{debt}, with a delta-method
-standard error.
+alone is the response at zero debt. The function therefore also gives the
+response at the latest debt level, the last value of \code{debt}, with a
+delta-method standard error.
 }
 
 \examples{

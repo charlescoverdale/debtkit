@@ -40,7 +40,7 @@ stopifnot(round(now$debt, 3) == 1.155, round(now$interest_rate, 3) == 0.019,
 [![CRAN status](https://www.r-pkg.org/badges/version/debtkit)](https://CRAN.R-project.org/package=debtkit) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/debtkit)](https://CRAN.R-project.org/package=debtkit) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/debtkit)](https://CRAN.R-project.org/package=debtkit) [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-**This package is experimental.** It uses simple versions of official methods, and some thresholds are the package's own.
+**This package is experimental.** It uses simple versions of official methods, so its results can differ from the official ones.
 
 Analyse whether a government's debt is on a sustainable path, with simple versions of the methods that the IMF and the European Commission use.
 
@@ -84,7 +84,7 @@ A search of CRAN in December 2026 found no other package for debt sustainability
 - The IMF has a [public template](https://www.imf.org/en/publications/dsa/sovereign-risk-and-debt-sustainability-analysis-for-market-access-countries) for its own framework. Use it if you need the IMF's result: `debtkit` has simpler versions of the tests in the IMF's 2013 guidance, and nothing from the framework that replaced it in 2022
 - [eu-debt-sustainability-analysis](https://github.com/lennardwelslau/eu-debt-sustainability-analysis) (Python) replicates the European Commission's model for EU countries. Use it for questions about the EU's fiscal rules
 
-`debtkit` works for any country and any numbers: a forecast, a scenario or a textbook exercise. Each step is one function.
+We built `debtkit` to work for any country and any numbers: a forecast, a scenario or a textbook exercise. Each step is one function.
 
 ## Installation
 
@@ -273,7 +273,7 @@ dk_sustainability_gap(debt = tail(past$debt, 1),
 
 ```{r, include = FALSE}
 bohn <- dk_bohn_test(fra$primary_balance[2:22], fra$debt[1:21], robust_se = TRUE)
-stopifnot(bohn$rho < 0, !bohn$sustainable)
+stopifnot(bohn$rho < 0)
 gap <- suppressWarnings(dk_sustainability_gap(now$debt, now$primary_balance, next6$gdp_growth[6],
                                               next6$interest_rate[6]))
 by2070 <- suppressWarnings(dk_sustainability_gap(now$debt, now$primary_balance, next6$gdp_growth[6],

@@ -18,7 +18,7 @@ MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/
 <!-- badges: end -->
 
 **This package is experimental.** It uses simple versions of official
-methods, and some thresholds are the package’s own.
+methods, so its results can differ from the official ones.
 
 Analyse whether a government’s debt is on a sustainable path, with
 simple versions of the methods that the IMF and the European Commission
@@ -70,8 +70,8 @@ sustainability analysis. Outside R there are:
   (Python) replicates the European Commission’s model for EU countries.
   Use it for questions about the EU’s fiscal rules
 
-`debtkit` works for any country and any numbers: a forecast, a scenario
-or a textbook exercise. Each step is one function.
+We built `debtkit` to work for any country and any numbers: a forecast,
+a scenario or a textbook exercise. Each step is one function.
 
 ## Installation
 
@@ -310,10 +310,8 @@ dk_bohn_test(primary_balance = past$primary_balance[-1],
 #> * Method: ols (HAC)
 #> * Observations: 21
 #> * rho = -0.0423 (SE = 0.0209, p = 0.0579)
-#> x No evidence of a stabilising response: rho <= 0. This is not proof that debt
-#>   is unsustainable.
-#> ! 21 observations are few for this test. See `?dk_bohn_test` for how often it
-#>   is wrong.
+#> ! Debt moves slowly, so p-values like these are often too low. See
+#>   `?dk_bohn_test`.
 ```
 
 Not in these years: after years of higher debt, the primary balance was

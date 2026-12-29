@@ -210,6 +210,11 @@ p5 <- ggplot(df5, aes(lagged, pb, colour = period, shape = period)) +
   theme_wp()
 save_figure("fig5_bohn.pdf", p5)
 
+# MacKinnon (2010), Table 2: 5 per cent, a constant and no trend. The sign is changed
+# because a stabilising response is positive.
+n1 <- bohn$early$n_obs
+dickey_fuller <- 2.86154 + 2.8903 / n1 + 4.234 / n1^2 + 40.040 / n1^3
+
 # ---- Numbers quoted in the paper ---------------------------------------------
 at <- function(year, col) 100 * d1[[col]][d1$year == year]
 terminal <- 100 * stress$terminal
@@ -219,7 +224,8 @@ numbers <- list(
   fan = q, baseline = 100 * fan$baseline, prob_above = fan$prob_above,
   var_root = max(Mod(eigen(shocks$var_coefficients)$values)),
   terminal = terminal,
-  bohn = lapply(bohn, `[`, c("rho", "rho_se", "rho_pvalue", "t_critical", "sustainable", "n_obs")),
+  bohn = lapply(bohn, `[`, c("rho", "rho_se", "rho_pvalue", "n_obs")),
+  dickey_fuller = dickey_fuller,
   size = read.csv("paper/data/bohn_size.csv"),  # from paper/bohn_size.R
   imf = do.call(rbind, lapply(split(imf, imf$country), function(x) {
     x <- x[!is.na(x$value), ]
@@ -250,8 +256,8 @@ stopifnot(
   # "positive in the first period, negative in the second"
   bohn$early$rho > 0, bohn$early$rho_pvalue < 0.01,
   bohn$late$rho < 0, bohn$late$rho_pvalue > 0.05,
-  # "the t statistic is above the one needed" and "no evidence"
-  bohn$early$sustainable, !bohn$late$sustainable
+  # "well above" the Dickey-Fuller value
+  bohn$early$rho / bohn$early$rho_se > 1.5 * dickey_fuller
 )
 saveRDS(numbers, "paper/rj_submit/numbers.rds", version = 2)
 print(round(terminal, 1)); print(round(q, 1)); print(numbers$imf); str(numbers$bohn)

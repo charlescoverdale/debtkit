@@ -49,8 +49,8 @@ share <- function(col) 100 * N$last[[col]]
 us_debt <- function(year) f1(100 * N$us$debt[N$us$year == year])
 # False findings in paper/bohn_size.R, ordinary errors: lowest to highest over how
 # persistent the balance is
-size <- function(years, rule) {
-  x <- N$size[N$size$n == years & N$size$rho == 0 & N$size$gap == -0.01, paste0(rule, "_ordinary")]
+size <- function(years) {
+  x <- N$size[N$size$n == years & N$size$gap == -0.01, "ordinary"]
   stopifnot(length(x) == 3)
   paste(round(range(x)), collapse = " to ")
 }
@@ -125,14 +125,14 @@ $$pb_t = \alpha + \rho\, d_{t-1} + \gamma' X_t + \varepsilon_t.$$
 A positive $\rho$ is evidence of a stabilising response. A $\rho$ that is not
 positive is no such evidence, but does not prove that debt is unsustainable.
 Debt moves slowly and is built from past balances, so the usual $t$ test finds
-responses that are not there. \code{dk\_bohn\_test()} asks instead for a
-$t$ statistic above the 5 per cent value of @mackinnon2010 for the Dickey-Fuller
-test, a check that Bohn makes too, and for 20 observations. In simulations of
-governments that ignore their debt, with 50 years of data and an interest rate a
-point below growth, the usual test with ordinary standard errors found a response
-in `r size(50, "usual")` per cent of samples and this rule in
-`r size(50, "rule")`. The rule often misses real responses, and does worse when
-interest is above growth (\code{?dk\_bohn\_test}).
+responses that are not there. In simulations of governments that ignore their
+debt, with 50 years of data and an interest rate a point below growth, the 5 per
+cent test with ordinary standard errors found a positive response in
+`r size(50)` per cent of samples, where 2.5 would be right. So
+\code{dk\_bohn\_test()} gives the slope and its standard error, warns that the
+$p$ value is often too low, and gives no verdict. Bohn also compares his $t$
+statistics with the critical values of the Dickey-Fuller test, which are higher
+[@mackinnon2010].
 @mendoza2008international apply the test to panels of advanced and emerging
 economies and find a positive response in both groups, but not where debt is
 high. @ghosh2013fiscal call the weakening of the response at high debt
@@ -308,8 +308,8 @@ variables and with Newey-West standard errors. For 1948 to 1995 the slope is
 `r f3(N$bohn$early$rho)` (standard error `r f3(N$bohn$early$rho_se)`): ten
 points more debt went with a primary balance
 `r f1(10 * N$bohn$early$rho)` points of GDP higher in the following year. The
-$t$ statistic is `r f1(N$bohn$early$rho / N$bohn$early$rho_se)`, against
-`r f1(N$bohn$early$t_critical)` needed. For
+$t$ statistic is `r f1(N$bohn$early$rho / N$bohn$early$rho_se)`, well above the
+`r f1(N$dickey_fuller)` that the Dickey-Fuller test would ask for at 5 per cent. For
 2004 to 2025 the slope is `r f3(N$bohn$late$rho)` (`r f3(N$bohn$late$rho_se)`), so
 there is no evidence of a stabilising response.
 
@@ -329,8 +329,8 @@ knitr::include_graphics("figures/fig5_bohn.pdf")
    simplified form, and not the one that replaced it in 2022.
 2. The heat map compares debt and gross financing needs with the IMF's
    benchmarks (85 and 20 per cent of GDP for advanced economies, 70 and 15
-   for emerging markets). The overall rating is the package's own: the IMF's
-   heat map does not produce one.
+   for emerging markets). The IMF rates by whether a country passes them in the
+   baseline or only under stress.
 3. Fan charts use a first-order vector autoregression with constant
    parameters. Models with changing volatility, such as the one
    @stock2007why use for inflation, are out of scope.

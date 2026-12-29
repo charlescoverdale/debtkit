@@ -48,8 +48,6 @@ An S3 object of class `dk_bohn` with components:
 - `rho`: Estimated fiscal response coefficient (full sample or last rolling window).
 - `rho_se`: Standard error of `rho`.
 - `rho_pvalue`: Two-sided p-value of the usual t test of rho = 0. It is too low when debt moves slowly.
-- `sustainable`: `TRUE` if there is evidence of a stabilising response: `rho / rho_se` is above `t_critical`, with 20 observations or more. For `method = "quadratic"` it is `response / response_se`. It is evidence for one of Bohn's conditions, not a verdict on the debt.
-- `t_critical`: The Dickey-Fuller 5 per cent value for this number of observations.
 - `model`: The `lm` object from the full-sample (OLS/quadratic) or last-window (rolling) regression.
 - `method`: The method used (`"ols"`, `"rolling"`, or `"quadratic"`).
 - `rho_ts`: A data.frame with columns `index`, `rho`, `rho_lower`, `rho_upper` (95 percent interval, t distribution) if `method = "rolling"`; `NULL` otherwise.
@@ -363,10 +361,8 @@ dk_heat_map(
 - `debt`: Numeric scalar. Debt-to-GDP ratio.
 - `gross_financing_needs`: Numeric scalar. Gross financing needs as a share of GDP.
 - `debt_profile`: Optional named list of debt-profile indicators (all as ratios):
-  - `share_st_debt`: Share of short-term debt in total debt.
   - `fx_share`: Share of foreign-currency-denominated debt.
   - `nonresident_share`: Share of debt held by non-residents.
-  - `bank_share`: Share of debt held by domestic banks.
   - `change_st_debt`: Year-on-year change in the share of short-term debt in total debt (`0.01` for a rise of 1 percentage point).
 - `country_type`: Character. Either `"ae"` (advanced economy, default) or `"em"` (emerging market).
 
@@ -375,7 +371,6 @@ dk_heat_map(
 An S3 object of class `dk_heatmap` containing:
 
 - `ratings`: Named list of risk ratings (`"low"`, `"medium"`, or `"high"`) for each indicator, `NA` where there is no benchmark.
-- `overall`: Character. Overall risk level: `"high"` if any indicator is high, `"medium"` if any is medium, otherwise `"low"`.
 - `values`: Named list of input values.
 - `thresholds`: The thresholds used for classification.
 - `country_type`: The country type used.
@@ -386,7 +381,7 @@ An S3 object of class `dk_heatmap` containing:
 hm <- dk_heat_map(
   debt = 0.90,
   gross_financing_needs = 0.18,
-  debt_profile = list(nonresident_share = 0.35, share_st_debt = 0.12),
+  debt_profile = list(nonresident_share = 0.35, change_st_debt = 0.005),
   country_type = "ae"
 )
 hm

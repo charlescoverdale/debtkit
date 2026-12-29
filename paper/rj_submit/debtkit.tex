@@ -79,14 +79,14 @@ regression is
 A positive \(\rho\) is evidence of a stabilising response. A \(\rho\) that is not
 positive is no such evidence, but does not prove that debt is unsustainable.
 Debt moves slowly and is built from past balances, so the usual \(t\) test finds
-responses that are not there. \code{dk\_bohn\_test()} asks instead for a
-\(t\) statistic above the 5 per cent value of \citet{mackinnon2010} for the Dickey-Fuller
-test, a check that Bohn makes too, and for 20 observations. In simulations of
-governments that ignore their debt, with 50 years of data and an interest rate a
-point below growth, the usual test with ordinary standard errors found a response
-in 12 to 16 per cent of samples and this rule in
-3 to 6. The rule often misses real responses, and does worse when
-interest is above growth (\code{?dk\_bohn\_test}).
+responses that are not there. In simulations of governments that ignore their
+debt, with 50 years of data and an interest rate a point below growth, the 5 per
+cent test with ordinary standard errors found a positive response in
+12 to 16 per cent of samples, where 2.5 would be right. So
+\code{dk\_bohn\_test()} gives the slope and its standard error, warns that the
+\(p\) value is often too low, and gives no verdict. Bohn also compares his \(t\)
+statistics with the critical values of the Dickey-Fuller test, which are higher
+\citep{mackinnon2010}.
 \citet{mendoza2008international} apply the test to panels of advanced and emerging
 economies and find a positive response in both groups, but not where debt is
 high. \citet{ghosh2013fiscal} call the weakening of the response at high debt
@@ -285,8 +285,8 @@ variables and with Newey-West standard errors. For 1948 to 1995 the slope is
 0.066 (standard error 0.012): ten
 points more debt went with a primary balance
 0.7 points of GDP higher in the following year. The
-\(t\) statistic is 5.6, against
-2.9 needed. For
+\(t\) statistic is 5.6, well above the
+2.9 that the Dickey-Fuller test would ask for at 5 per cent. For
 2004 to 2025 the slope is -0.040 (0.034), so
 there is no evidence of a stabilising response.
 
@@ -316,8 +316,8 @@ business cycle, and \code{dk\_bohn\_test()} accepts such variables through
 \item
   The heat map compares debt and gross financing needs with the IMF's
   benchmarks (85 and 20 per cent of GDP for advanced economies, 70 and 15
-  for emerging markets). The overall rating is the package's own: the IMF's
-  heat map does not produce one.
+  for emerging markets). The IMF rates by whether a country passes them in the
+  baseline or only under stress.
 \item
   Fan charts use a first-order vector autoregression with constant
   parameters. Models with changing volatility, such as the one
