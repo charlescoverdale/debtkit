@@ -1,37 +1,31 @@
 # debtkit
 
-**Analyse whether a government’s debt is on a sustainable path, with
-simple versions of the methods that the IMF and European Commission
-use.**
+**This package is experimental.** It uses simple versions of official
+methods, so its results can differ from the official ones.
 
-## Why debt sustainability analysis?
+Analyse whether a government’s debt is on a sustainable path, with
+simple versions of the methods that the IMF and the European Commission
+use.
 
-Every government borrows money. The central question in public finance
-is whether a government can keep servicing that debt, or whether the
-debt ratio will spiral upward until something breaks. France, for
-example, owed 116 per cent of a year’s GDP at the end of 2025, up from
-67 per cent in 2004. Can that go on?
+## What is debt sustainability analysis?
 
-Debt sustainability analysis (DSA) is the standard framework for
-answering this question. The IMF, the European Commission, finance
-ministries and central banks all use it. The core idea is simple. Next
-year’s debt-to-GDP ratio depends on four things: this year’s debt, the
-interest rate on that debt, how fast the economy is growing, and whether
-the government is running a surplus or deficit before interest payments
-(the *primary balance*). When the interest rate is above GDP growth, the
-debt ratio rises unless the government runs a primary surplus. When
-growth is above the interest rate, it can fall even with a small primary
-deficit.
+Debt sustainability analysis is the standard way to judge whether a
+government can keep paying its debts. It looks at debt as a share of
+GDP. The change in that share from one year to the next depends mainly
+on three things: the interest rate on the debt, how fast the economy
+grows, and the primary balance, which is the government’s surplus or
+deficit before interest. If the interest rate is higher than growth, the
+debt ratio rises unless the government runs a primary surplus.
 
-What makes it hard is that nobody knows three of those four numbers for
-the years ahead, and they move together: a recession cuts growth and
-opens a deficit at the same time. So one projection is not enough. A
-full DSA also asks what drove debt in the past, how wide the range of
-outcomes is, what happens if things go wrong, and how much the budget
-would have to change. All of these are well-established methods, but
-tedious to code from scratch. `debtkit` packages them into R functions
-with charts, so you can go from raw fiscal data to an assessment in a
-few lines of code.
+`debtkit` has functions for the main steps:
+
+- Project debt under a set of assumptions
+- Split past changes in debt into interest, growth and the primary
+  balance
+- Simulate a range of outcomes, and test some bad ones
+- Calculate how much the budget would have to change to meet a target
+
+You supply the data. The package doesn’t download anything.
 
 ## How is this different from what already exists?
 
@@ -60,8 +54,8 @@ sustainability analysis. Outside R there are:
   (Python) replicates the European Commission’s model for EU countries.
   Use it for questions about the EU’s fiscal rules
 
-`debtkit` works for any country and any numbers: a forecast, a scenario
-or a textbook exercise. Each step is one function.
+We built `debtkit` to work for any country and any numbers: a forecast,
+a scenario or a textbook exercise. Each step is one function.
 
 ## Installation
 
@@ -149,8 +143,8 @@ future <- france[france$year > 2025, ]
 [`dk_decompose()`](https://charlescoverdale.github.io/debtkit/reference/dk_decompose.md)
 splits each year’s change in debt into four parts: interest costs
 pushing debt up, GDP growth pulling it down, the primary balance, and a
-remainder (the *stock-flow adjustment*, SFA in the chart: asset sales,
-bank rescues, revisions).
+remainder (the *stock-flow adjustment*, SFA in the table and Other in
+the chart: asset sales, bank rescues, revisions).
 
 ``` r
 
@@ -166,7 +160,7 @@ decomp
 #> *  Primary balance: 56.9 pp
 #> *  Stock-flow adj.: 1.9 pp
 
-plot(decomp)
+# plot(decomp) draws a quick version of this chart
 ```
 
 ![Stacked bars of yearly changes in French government debt from 2005 to
@@ -174,6 +168,8 @@ plot(decomp)
 the primary deficit was large and the economy shrank. In other years
 growth pulls debt down and interest and deficits push it
 up.](reference/figures/README-decompose-1.png)
+
+_(The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/debtkit/blob/main/README.Rmd).)
 
 Interest is not the reason French debt went up: growth took off more
 than interest added. The reason is the primary balance, which was in
@@ -211,13 +207,13 @@ fan
 #>     90% of GDP: 100%
 #>     120% of GDP: 66.5%
 
-plot(fan)
+# plot(fan) draws a quick version of this chart
 ```
 
-![Fan chart of French government debt from 2025 to 2031. The baseline
-rises from 116 to about 124 per cent of GDP. The band holding 80 per
-cent of the simulated paths widens every
-year.](reference/figures/README-fan-1.png)
+![Chart of French government debt from 2004, with the IMF's forecast to
+2031 and a fan of simulated paths. The forecast rises from 116 to about
+124 per cent of GDP. The band holding 80 per cent of the simulated paths
+widens every year.](reference/figures/README-fan-1.png)
 
 The baseline matches the debt the IMF itself forecasts for each year to
 within a twentieth of a point of GDP. The fan is what a single line
@@ -317,10 +313,8 @@ dk_bohn_test(primary_balance = past$primary_balance[-1],
 #> * Method: ols (HAC)
 #> * Observations: 21
 #> * rho = -0.0423 (SE = 0.0209, p = 0.0579)
-#> x No evidence of a stabilising response: rho <= 0. This is not proof that debt
-#>   is unsustainable.
-#> ! 21 observations are few for this test. See `?dk_bohn_test` for how often it
-#>   is wrong.
+#> ! Debt moves slowly, so p-values like these are often too low. See
+#>   `?dk_bohn_test`.
 ```
 
 Not in these years: after years of higher debt, the primary balance was

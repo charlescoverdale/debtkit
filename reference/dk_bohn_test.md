@@ -75,17 +75,6 @@ An S3 object of class `dk_bohn` with components:
   Two-sided p-value of the usual t test of rho = 0. It is too low when
   debt moves slowly.
 
-- sustainable:
-
-  `TRUE` if there is evidence of a stabilising response: `rho / rho_se`
-  is above `t_critical`, with 20 observations or more. For
-  `method = "quadratic"` it is `response / response_se`. It is evidence
-  for one of Bohn's conditions, not a verdict on the debt.
-
-- t_critical:
-
-  The Dickey-Fuller 5 per cent value for this number of observations.
-
 - model:
 
   The `lm` object from the full-sample (OLS/quadratic) or last-window
@@ -147,38 +136,23 @@ within bounds, and future income has a finite present value (Proposition
 not test the other two, and a response in the past is no promise for the
 future.
 
-## When the function reports a response
+## How far to trust the p-value
 
 Annual debt moves slowly, and it is built from past primary balances.
 With such data the usual t test finds a response too often when there is
-none. Bohn points out that his t-statistics would also be significant by
-the critical values of Dickey and Fuller, and this function asks the
-same of yours. `sustainable` is `TRUE` if the t-statistic is above their
-5 per cent value, which is 2.92 with 50 observations (MacKinnon 2010),
-and there are at least 20 observations, the shortest sample behind that
-value.
-
-The rule was tried on simulated governments that never respond to their
+none. It was tried on simulated governments that never respond to their
 debt, with the interest rate a point below growth. In samples of 20 to
-80 years the usual test, at 5 per cent, found a response in 9 to 18 per
-cent of them. This rule found one in 2 to 9 per cent. It does worst when
-the primary balance is slow to return to its average and the interest
-rate is above growth: about 20 per cent. Newey-West errors
-(`robust_se = TRUE`) bring that down to 11 with 50 years or more, but
-with 20 to 30 years they usually make false findings more common.
+80 years it found a positive response at the 5 per cent level in 9 to 18
+per cent of them, where 2.5 would be right. The worst case was 30 per
+cent, with interest above growth and a primary balance that is slow to
+return to its average. Newey-West errors (`robust_se = TRUE`) don't cure
+this, and with 20 or 30 years they often make it worse. The simulations
+are in `paper/bohn_size.R` in the package's repository.
 
-With `method = "quadratic"` and a balance that is slow to return to its
-average, the rule can find two or three times as many responses that are
-not there. With the interest rate a point below growth it found one in
-13 per cent of samples of 50 years, against 6 per cent for a straight
-line.
-
-The rule also misses many real responses. A government that raised its
-primary balance by 0.1 for each 1 of extra debt passed in only 3 per
-cent of samples of 50 years, about as often as one that ignored its
-debt. So a negative result says little, unless debt has moved a lot or
-control variables take out most of the noise. The simulations are in
-`paper/bohn_size.R` in the package's repository.
+Bohn points out that his t-statistics would also be significant by the
+critical values of Dickey and Fuller, which are higher: about 2.9 at the
+5 per cent level with 50 observations (MacKinnon 2010). That is a
+sensible check on `rho / rho_se` too.
 
 Bohn also finds that leaving out wartime spending and the business cycle
 hides the response in US data. Use `controls` for variables like these.
@@ -187,9 +161,9 @@ hides the response in US data. Use `controls` for variables like these.
 
 With `method = "quadratic"` the regression adds `rho2 * d(t-1)^2`, so
 the response depends on the level of debt: it is `rho + 2 * rho2 * d`,
-and `rho` alone is the response at zero debt. The verdict therefore
-tests the response at the latest debt level, the last value of `debt`,
-with a delta-method standard error.
+and `rho` alone is the response at zero debt. The function therefore
+also gives the response at the latest debt level, the last value of
+`debt`, with a delta-method standard error.
 
 ## References
 
@@ -224,7 +198,6 @@ print(result)
 #> • Method: ols
 #> • Observations: 50
 #> • rho = 0.0365 (SE = 0.0058, p = 8.47e-08)
-#> ✔ Evidence of a stabilising response: rho > 0, with a t-statistic of 6.31,
-#>   above the 2.92 that slow-moving debt calls for. Bohn's other conditions are
-#>   not tested.
+#> ! Debt moves slowly, so p-values like these are often too low. See
+#>   `?dk_bohn_test`.
 ```

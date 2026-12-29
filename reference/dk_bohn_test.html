@@ -112,16 +112,6 @@ rolling window).</p></dd>
 <dd><p>Two-sided p-value of the usual t test of rho = 0. It is too
 low when debt moves slowly.</p></dd>
 
-<dt>sustainable</dt>
-<dd><p><code>TRUE</code> if there is evidence of a stabilising response:
-<code>rho / rho_se</code> is above <code>t_critical</code>, with 20 observations or more. For
-<code>method = "quadratic"</code> it is <code>response / response_se</code>. It is evidence for one
-of Bohn's conditions, not a verdict on the debt.</p></dd>
-
-<dt>t_critical</dt>
-<dd><p>The Dickey-Fuller 5 per cent value for this number of
-observations.</p></dd>
-
 <dt>model</dt>
 <dd><p>The <code>lm</code> object from the full-sample (OLS/quadratic) or
 last-window (rolling) regression.</p></dd>
@@ -174,33 +164,22 @@ looks only at <code>rho</code>. It does not test the other two, and a response i
 is no promise for the future.</p>
     </div>
     <div class="section level2">
-    <h2 id="when-the-function-reports-a-response">When the function reports a response<a class="anchor" aria-label="anchor" href="#when-the-function-reports-a-response"></a></h2>
+    <h2 id="how-far-to-trust-the-p-value">How far to trust the p-value<a class="anchor" aria-label="anchor" href="#how-far-to-trust-the-p-value"></a></h2>
 
 
 <p>Annual debt moves slowly, and it is built from past primary balances. With such
-data the usual t test finds a response too often when there is none. Bohn points
-out that his t-statistics would also be significant by the critical values of
-Dickey and Fuller, and this function asks the same of yours. <code>sustainable</code> is
-<code>TRUE</code> if the t-statistic is above their 5 per cent value, which is 2.92 with 50
-observations (MacKinnon 2010), and there are at least 20 observations, the
-shortest sample behind that value.</p>
-<p>The rule was tried on simulated governments that never respond to their debt,
-with the interest rate a point below growth. In samples of 20 to 80 years the
-usual test, at 5 per cent, found a response in 9 to 18 per cent of them. This
-rule found one in 2 to 9 per cent. It does worst when the primary balance is slow to
-return to its average and the interest rate is above growth: about 20 per cent.
-Newey-West errors (<code>robust_se = TRUE</code>) bring that down to 11 with 50 years or
-more, but with 20 to 30 years they usually make false findings more common.</p>
-<p>With <code>method = "quadratic"</code> and a balance that is slow to return to its average,
-the rule can find two or three times as many responses that are not there. With the
-interest rate a point below growth it found one in 13 per cent of samples of 50
-years, against 6 per cent for a straight line.</p>
-<p>The rule also misses many real responses. A government that raised its primary
-balance by 0.1 for each 1 of extra debt passed in only 3 per cent of samples of
-50 years, about as often as one that ignored its debt. So a negative result says
-little, unless debt has moved a lot or control variables take out most of the
-noise. The simulations are in
+data the usual t test finds a response too often when there is none. It was tried
+on simulated governments that never respond to their debt, with the interest rate
+a point below growth. In samples of 20 to 80 years it found a positive response at
+the 5 per cent level in 9 to 18 per cent of them, where 2.5 would be right. The
+worst case was 30 per cent, with interest above growth and a primary balance that
+is slow to return to its average. Newey-West errors (<code>robust_se = TRUE</code>) don't cure
+this, and with 20 or 30 years they often make it worse. The simulations are in
 <code>paper/bohn_size.R</code> in the package's repository.</p>
+<p>Bohn points out that his t-statistics would also be significant by the critical
+values of Dickey and Fuller, which are higher: about 2.9 at the 5 per cent level
+with 50 observations (MacKinnon 2010). That is a sensible check on
+<code>rho / rho_se</code> too.</p>
 <p>Bohn also finds that leaving out wartime spending and the business cycle hides the
 response in US data. Use <code>controls</code> for variables like these.</p>
     </div>
@@ -210,9 +189,9 @@ response in US data. Use <code>controls</code> for variables like these.</p>
 
 <p>With <code>method = "quadratic"</code> the regression adds <code>rho2 * d(t-1)^2</code>, so the
 response depends on the level of debt: it is <code>rho + 2 * rho2 * d</code>, and <code>rho</code>
-alone is the response at zero debt. The verdict therefore tests the response
-at the latest debt level, the last value of <code>debt</code>, with a delta-method
-standard error.</p>
+alone is the response at zero debt. The function therefore also gives the
+response at the latest debt level, the last value of <code>debt</code>, with a
+delta-method standard error.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -244,9 +223,8 @@ Economics Department Working Paper No. 1227.
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Method: ols</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Observations: 50</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> rho = 0.0365 (SE = 0.0058, p = 8.47e-08)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Evidence of a stabilising response: rho &gt; 0, with a t-statistic of 6.31,</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   above the 2.92 that slow-moving debt calls for. Bohn's other conditions are</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   not tested.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> Debt moves slowly, so p-values like these are often too low. See</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `?dk_bohn_test`.</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

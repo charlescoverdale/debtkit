@@ -31,10 +31,6 @@ dk_heat_map(
 
   Optional named list of debt-profile indicators (all as ratios):
 
-  share_st_debt
-
-  :   Share of short-term debt in total debt.
-
   fx_share
 
   :   Share of foreign-currency-denominated debt.
@@ -42,10 +38,6 @@ dk_heat_map(
   nonresident_share
 
   :   Share of debt held by non-residents.
-
-  bank_share
-
-  :   Share of debt held by domestic banks.
 
   change_st_debt
 
@@ -65,11 +57,6 @@ An S3 object of class `dk_heatmap` containing:
 
   Named list of risk ratings (`"low"`, `"medium"`, or `"high"`) for each
   indicator, `NA` where there is no benchmark.
-
-- overall:
-
-  Character. Overall risk level: `"high"` if any indicator is high,
-  `"medium"` if any is medium, otherwise `"low"`.
 
 - values:
 
@@ -107,14 +94,12 @@ total debt:
 | `change_st_debt`    | 1 and 1.5          | 0.5 and 1        |
 
 The IMF sets no foreign-currency benchmark for advanced economies, so
-`fx_share` is reported but not rated for them. It also has none for
-`share_st_debt` or `bank_share`: those thresholds (10 and 15 per cent,
-and 15 and 25 per cent) are this package's own.
+`fx_share` is reported but not rated for them.
 
 The IMF's heat map is built differently. It rates debt and financing
 needs by whether they pass the benchmark in the baseline (high) or only
-in a stress test (medium), and it gives no overall rating. The overall
-rating here is this package's own.
+in a stress test (medium). Like the IMF's, this one gives no overall
+rating.
 
 The IMF replaced this framework in 2022 with the Sovereign Risk and Debt
 Sustainability Framework, which works differently and is not implemented
@@ -137,7 +122,7 @@ Countries*. IMF Policy Paper.
 hm <- dk_heat_map(
   debt = 0.90,
   gross_financing_needs = 0.18,
-  debt_profile = list(nonresident_share = 0.35, share_st_debt = 0.12),
+  debt_profile = list(nonresident_share = 0.35, change_st_debt = 0.005),
   country_type = "ae"
 )
 hm
@@ -146,9 +131,7 @@ hm
 #> 
 #>   Debt / GDP                          90%    HIGH
 #>   Gross financing needs / GDP         18%    MEDIUM
-#>   Short-term debt share               12%    MEDIUM
 #>   Non-resident share                  35%    MEDIUM
+#>   Change in ST debt share            0.5%    LOW
 #> 
-#> ────────────────────────────────────────────────────────────────────────────────
-#>   Overall risk:                             HIGH
 ```
