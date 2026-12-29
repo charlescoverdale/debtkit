@@ -10,6 +10,9 @@ output:
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5,
   fig.path = "man/figures/README-", dpi = 150)
+# The style of the charts. Their code is in the chunks with echo = FALSE
+source(".github/chart-style.R")
+knitr::opts_chunk$set(dev = "ragg_png", dpi = 200, fig.width = 8, fig.height = 4.6)
 options(cli.num_colors = 1L, cli.unicode = FALSE, width = 80)
 library(debtkit)
 pct <- function(x, digits = 0) formatC(100 * x, format = "f", digits = digits)
@@ -34,22 +37,25 @@ stopifnot(round(now$debt, 3) == 1.155, round(now$interest_rate, 3) == 0.019,
 # debtkit
 
 <!-- badges: start -->
-[![CRAN status](https://www.r-pkg.org/badges/version/debtkit)](https://CRAN.R-project.org/package=debtkit)
-[![CRAN downloads](https://cranlogs.r-pkg.org/badges/debtkit)](https://CRAN.R-project.org/package=debtkit)
-[![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/debtkit)](https://CRAN.R-project.org/package=debtkit)
-[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![CRAN status](https://www.r-pkg.org/badges/version/debtkit)](https://CRAN.R-project.org/package=debtkit) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/debtkit)](https://CRAN.R-project.org/package=debtkit) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/debtkit)](https://CRAN.R-project.org/package=debtkit) [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-**Analyse whether a government's debt is on a sustainable path, with simple versions of the methods that the IMF and European Commission use.**
+**This package is experimental.** It uses simple versions of official methods, and some thresholds are the package's own.
 
-## Why debt sustainability analysis?
+Analyse whether a government's debt is on a sustainable path, with simple versions of the methods that the IMF and the European Commission use.
 
-Every government borrows money. The central question in public finance is whether a government can keep servicing that debt, or whether the debt ratio will spiral upward until something breaks. France, for example, owed `r pct(now$debt)` per cent of a year's GDP at the end of 2025, up from `r pct(fra$debt[1])` per cent in 2004. Can that go on?
+## What is debt sustainability analysis?
 
-Debt sustainability analysis (DSA) is the standard framework for answering this question. The IMF, the European Commission, finance ministries and central banks all use it. The core idea is simple. Next year's debt-to-GDP ratio depends on four things: this year's debt, the interest rate on that debt, how fast the economy is growing, and whether the government is running a surplus or deficit before interest payments (the *primary balance*). When the interest rate is above GDP growth, the debt ratio rises unless the government runs a primary surplus. When growth is above the interest rate, it can fall even with a small primary deficit.
+Debt sustainability analysis is the standard way to judge whether a government can keep paying its debts. It looks at debt as a share of GDP. The change in that share from one year to the next depends mainly on three things: the interest rate on the debt, how fast the economy grows, and the primary balance, which is the government's surplus or deficit before interest. If the interest rate is higher than growth, the debt ratio rises unless the government runs a primary surplus.
 
-What makes it hard is that nobody knows three of those four numbers for the years ahead, and they move together: a recession cuts growth and opens a deficit at the same time. So one projection is not enough. A full DSA also asks what drove debt in the past, how wide the range of outcomes is, what happens if things go wrong, and how much the budget would have to change. All of these are well-established methods, but tedious to code from scratch. `debtkit` packages them into R functions with charts, so you can go from raw fiscal data to an assessment in a few lines of code.
+`debtkit` has functions for the main steps:
+
+- Project debt under a set of assumptions
+- Split past changes in debt into interest, growth and the primary balance
+- Simulate a range of outcomes, and test some bad ones
+- Calculate how much the budget would have to change to meet a target
+
+You supply the data. The package doesn't download anything.
 
 ## How is this different from what already exists?
 
@@ -146,15 +152,40 @@ past   <- france[france$year <= 2025, ]
 future <- france[france$year > 2025, ]
 ```
 
-`dk_decompose()` splits each year's change in debt into four parts: interest costs pushing debt up, GDP growth pulling it down, the primary balance, and a remainder (the *stock-flow adjustment*, SFA in the chart: asset sales, bank rescues, revisions).
+`dk_decompose()` splits each year's change in debt into four parts: interest costs pushing debt up, GDP growth pulling it down, the primary balance, and a remainder (the *stock-flow adjustment*, SFA in the table and Other in the chart: asset sales, bank rescues, revisions).
 
-```{r decompose, fig.alt = "Stacked bars of yearly changes in French government debt from 2005 to 2025, in points of GDP. The largest increases are in 2009 and 2020, when the primary deficit was large and the economy shrank. In other years growth pulls debt down and interest and deficits push it up."}
+```{r}
 decomp <- dk_decompose(past$debt, past$interest_rate, past$gdp_growth,
                        past$primary_balance, years = past$year)
 decomp
 
-plot(decomp)
+# plot(decomp) draws a quick version of this chart
 ```
+
+```{r decompose, echo = FALSE, fig.cap = "", fig.alt = "Stacked bars of yearly changes in French government debt from 2005 to 2025, in points of GDP. The largest increases are in 2009 and 2020, when the primary deficit was large and the economy shrank. In other years growth pulls debt down and interest and deficits push it up."}
+local({
+  dd <- decomp$data
+  long <- data.frame(year = rep(dd$year, 4), what = rep(c("Primary deficit", "Interest", "Growth", "Other"), each = nrow(dd)),
+                     points = 100 * c(dd$primary_balance_effect, dd$interest_effect, dd$growth_effect, dd$sfa))
+  paint <- c("Primary deficit" = red, Interest = gold, Growth = blue, Other = "#c3cad2")
+  long$what <- factor(long$what, names(paint))
+  total <- data.frame(year = dd$year, points = 100 * dd$change)
+  ggplot(long, aes(year, points)) +
+    geom_col(aes(fill = what), width = 0.76) +
+    geom_hline(yintercept = 0, colour = ink, linewidth = 0.4) +
+    geom_point(data = total, colour = "white", size = 3.2) + geom_point(data = total, colour = ink, size = 2) +
+    scale_fill_manual(values = paint, breaks = names(paint)) +
+    scale_y_continuous(breaks = seq(-10, 20, 5), labels = minus) +
+    scale_x_continuous(breaks = seq(2005, 2025, 5)) +
+    words("French debt has risen because of deficits, not interest",
+          "Change in government debt each year, percentage points of GDP. The dots are the total",
+          "International Monetary Fund, and calculations with debtkit") +
+    theme_readme() + theme(legend.position = "top", legend.justification = "left", legend.title = element_blank(), legend.margin = margin(0, 0, 0, -8),
+                           legend.text = element_text(size = 12, colour = ink), legend.key.size = unit(11, "pt"))
+})
+```
+
+<sub>The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/debtkit/blob/main/README.Rmd).</sub>
 
 ```{r, include = FALSE}
 part <- colSums(decomp$data[c("interest_effect", "growth_effect", "primary_balance_effect")])
@@ -168,7 +199,7 @@ Interest is not the reason French debt went up: growth took off more than intere
 
 Now use the IMF's own forecasts for 2026 to 2031 as the baseline. They have the primary deficit falling from `r pct(-now$primary_balance, 1)` per cent of GDP in 2025 to `r pct(-next6$primary_balance[6], 1)` in 2031. `dk_estimate_shocks()` measures how growth, interest rates and the budget have varied together in the past, and how far a shock carries over to the next year. `dk_fan_chart()` then simulates thousands of futures.
 
-```{r fan, fig.alt = "Fan chart of French government debt from 2025 to 2031. The baseline rises from 116 to about 124 per cent of GDP. The band holding 80 per cent of the simulated paths widens every year."}
+```{r}
 shocks <- dk_estimate_shocks(past$gdp_growth, past$interest_rate, past$primary_balance)
 
 fan <- dk_fan_chart(debt = tail(past$debt, 1), interest_rate = future$interest_rate,
@@ -177,7 +208,30 @@ fan <- dk_fan_chart(debt = tail(past$debt, 1), interest_rate = future$interest_r
                     shocks = shocks, horizon = 6, n_sim = 5000, seed = 1)
 fan
 
-plot(fan)
+# plot(fan) draws a quick version of this chart
+```
+
+```{r fan, echo = FALSE, fig.cap = "", fig.alt = "Chart of French government debt from 2004, with the IMF's forecast to 2031 and a fan of simulated paths. The forecast rises from 116 to about 124 per cent of GDP. The band holding 80 per cent of the simulated paths widens every year."}
+local({
+  q <- 100 * fan$quantiles
+  band <- data.frame(year = 2025:2031, low = q[1, ], lower = q[2, ], upper = q[4, ], high = q[5, ], base = 100 * fan$baseline)
+  seen <- data.frame(year = past$year, debt = 100 * past$debt)
+  end <- band[7, ]
+  ggplot(band, aes(year)) +
+    geom_ribbon(aes(ymin = low, ymax = high), fill = "#dbe6f1") +
+    geom_ribbon(aes(ymin = lower, ymax = upper), fill = "#afc8df") +
+    geom_line(aes(y = base), colour = blue, linewidth = 1, linetype = "21") +
+    geom_line(aes(y = debt), seen, colour = blue, linewidth = 1.2) +
+    tag(2031.2, c(end$high, end$base, end$low), c(sprintf("%.0f%%", end$high), sprintf("IMF forecast %.0f%%", end$base), sprintf("%.0f%%", end$low)), c(muted, blue, muted)) +
+    tag(2024.6, 121, "2025", muted, hjust = 1, bold = FALSE) +
+    scale_y_continuous(breaks = seq(60, 140, 20), limits = c(60, 145), expand = c(0, 0)) +
+    scale_x_continuous(breaks = seq(2005, 2030, 5), expand = expansion(c(0.02, 0.01))) +
+    coord_cartesian(clip = "off") +
+    words(sprintf("Simulations put France's debt at %.0f%% to %.0f%% of GDP in 2031", end$low, end$high),
+          "Government debt, per cent of GDP. The bands hold 80 and 50 per cent of the simulated paths",
+          "International Monetary Fund, and calculations with debtkit") +
+    theme_readme(right = 118)
+})
 ```
 
 ```{r, include = FALSE}
