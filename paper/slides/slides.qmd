@@ -180,7 +180,7 @@ The order depends on the size of the shocks. The interest rate test
 raises the rate on all debt at once, while in practice only new and refinanced
 debt pays the new rate. The exchange rate test does nothing for US dollar debt.
 The combined test is half the growth and half the interest rate shock, a mix of
-the package's own. The IMF's is the harshest of its set.
+the package's own. The IMF's applies the largest effect of every single shock at once.
 :::
 
 

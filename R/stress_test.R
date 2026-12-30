@@ -28,7 +28,9 @@
 #' These are simpler than the IMF's own tests, and not the same size. The IMF's
 #' combined shock applies the largest effect of the individual shocks to every
 #' variable, while the one here applies half of the growth and interest rate
-#' shocks and leaves the others out, so it is milder. The interest rate shock is
+#' shocks and leaves the others out, so it is milder. (The framework of the IMF and World
+#' Bank for low-income countries does halve the shocks it combines, but it combines all of
+#' them.) The interest rate shock is
 #' harsher: here it reaches all debt at once, and in the IMF's example (Figure 4
 #' of the note) the average rate takes years to rise. In the IMF's tests a worse
 #' deficit also raises the interest rate, and lower growth also worsens the

@@ -21,9 +21,9 @@ These were the package's own, with no published source.
 
 * The README, the paper and the slides now say that the combined stress test is half
   the growth shock with half the interest rate shock, a mix of the package's own that
-  ends below some of its parts. The IMF's combined test is the harshest of its set. They
-  also say that the "medium" band of `dk_heat_map()` for debt and financing needs is not
-  the IMF's.
+  ends below some of its parts. The IMF's applies the largest effect of every single
+  shock. They also say that the "medium" band of `dk_heat_map()` for debt and financing
+  needs is not the IMF's.
 
 ## Bug fixes
 

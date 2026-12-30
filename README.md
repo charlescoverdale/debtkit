@@ -257,7 +257,8 @@ on all its debt: 12 points more debt after five years. That is a severe
 test, because a rise in market rates only reaches the average rate as
 old bonds are replaced. The combined test is mild: it is half the growth
 shock and half the interest rate shock, a mix of the package’s own,
-where the IMF’s combined test is the harshest of its set.
+where the IMF’s combined test applies the largest effect of every single
+shock at once.
 
 ### 5. How much fiscal adjustment is needed?
 
