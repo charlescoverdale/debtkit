@@ -339,56 +339,6 @@ dk_gfn(debt = 0.90, interest_rate = 0.03,
 
 ---
 
-## `dk_heat_map()`
-
-**IMF-Style Risk Heat Map**
-
-Classifies sovereign debt risk as low, medium, or high from debt-to-GDP, gross financing needs, and optional debt-profile indicators, using thresholds in the IMF's 2013 guidance note. Advanced economies and emerging markets use different thresholds. A value is low below the first threshold, high above the second and medium in between.
-
-**Usage**
-
-```r
-dk_heat_map(
-  debt,
-  gross_financing_needs,
-  debt_profile = NULL,
-  country_type = c("ae", "em")
-)
-```
-
-**Arguments**
-
-- `debt`: Numeric scalar. Debt-to-GDP ratio.
-- `gross_financing_needs`: Numeric scalar. Gross financing needs as a share of GDP.
-- `debt_profile`: Optional named list of debt-profile indicators (all as ratios):
-  - `fx_share`: Share of foreign-currency-denominated debt.
-  - `nonresident_share`: Share of debt held by non-residents.
-  - `change_st_debt`: Year-on-year change in the share of short-term debt in total debt (`0.01` for a rise of 1 percentage point).
-- `country_type`: Character. Either `"ae"` (advanced economy, default) or `"em"` (emerging market).
-
-**Returns**
-
-An S3 object of class `dk_heatmap` containing:
-
-- `ratings`: Named list of risk ratings (`"low"`, `"medium"`, or `"high"`) for each indicator, `NA` where there is no benchmark.
-- `values`: Named list of input values.
-- `thresholds`: The thresholds used for classification.
-- `country_type`: The country type used.
-
-**Example**
-
-```r
-hm <- dk_heat_map(
-  debt = 0.90,
-  gross_financing_needs = 0.18,
-  debt_profile = list(nonresident_share = 0.35, change_st_debt = 0.005),
-  country_type = "ae"
-)
-hm
-```
-
----
-
 ## `dk_project()`
 
 **Project Debt-to-GDP Path**

@@ -1,6 +1,6 @@
 # debtkit
 
-> Analyses government debt sustainability using the standard debt dynamics framework from Blanchard (1990) <doi:10.1787/435618162862> and simplified versions of the tools in the International Monetary Fund's 2013 guidance note on debt sustainability analysis. Projects debt-to-GDP paths, decomposes historical debt changes into interest, growth, and primary balance contributions, and estimates fiscal reaction functions following Bohn (1998) <doi:10.1162/003355398555793>. Produces fan charts by simulation, stress tests, gross financing needs and a heat map of debt risks, and computes simple versions of the S1 and S2 sustainability gap indicators used by the European Commission. All functions compute from data you supply, from any source; nothing is downloaded. Install with `install.packages("debtkit")`.
+> Analyses government debt sustainability using the standard debt dynamics framework from Blanchard (1990) <doi:10.1787/435618162862> and simplified versions of the tools in the International Monetary Fund's 2013 guidance note on debt sustainability analysis. Projects debt-to-GDP paths, decomposes historical debt changes into interest, growth, and primary balance contributions, and estimates fiscal reaction functions following Bohn (1998) <doi:10.1162/003355398555793>. Produces fan charts by simulation, stress tests and gross financing needs, and computes simple versions of the S1 and S2 sustainability gap indicators used by the European Commission. All functions compute from data you supply, from any source; nothing is downloaded. Install with `install.packages("debtkit")`.
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/debtkit/main/llms-full.txt
 
@@ -14,7 +14,6 @@ Version: 0.1.4.9000. License: MIT.
 - [`dk_estimate_shocks()`](https://charlescoverdale.github.io/debtkit/reference/dk_estimate_shocks.html): Estimate Joint Distribution of Macro Shocks
 - [`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.html): Stochastic Debt Fan Chart
 - [`dk_gfn()`](https://charlescoverdale.github.io/debtkit/reference/dk_gfn.html): Gross Financing Needs
-- [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.html): IMF-Style Risk Heat Map
 - [`dk_project()`](https://charlescoverdale.github.io/debtkit/reference/dk_project.html): Project Debt-to-GDP Path
 - [`dk_rg()`](https://charlescoverdale.github.io/debtkit/reference/dk_rg.html): Interest Rate-Growth Differential and Debt-Stabilising Primary Balance
 - [`dk_sample_data()`](https://charlescoverdale.github.io/debtkit/reference/dk_sample_data.html): Sample Fiscal Data

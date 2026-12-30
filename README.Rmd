@@ -317,7 +317,6 @@ Not in these years: after years of higher debt, the primary balance was worse, n
 | `dk_estimate_shocks()` | Measures how growth, interest rates and the primary balance have varied together |
 | `dk_fan_chart()` | Simulates many paths from those shocks, with the chance of passing 60, 90 and 120 per cent of GDP |
 | `dk_stress_test()` | Six scenarios based on the IMF's, with fixed shocks or shocks sized from past data |
-| `dk_heat_map()` | Sets debt and financing needs against the IMF's 2013 benchmarks. The "medium" band for these two is the package's own |
 | `dk_sustainability_gap()` | The European Commission's S1 and S2: the change in the budget needed |
 
 ### Data to practise on
@@ -332,7 +331,7 @@ Not in these years: after years of higher debt, the primary balance was worse, n
 - Use nominal GDP growth with a nominal interest rate. Real growth leaves out inflation and makes debt look worse. `r local({f <- function(g) pct(tail(dk_project(0.90, 0.03, g, 0, horizon = 10)$debt_path, 1), 1); sprintf("With debt of 90 per cent of GDP, a 3 per cent interest rate, 1 per cent real growth, 2 per cent inflation and a balanced primary budget, debt after ten years is %s per cent of GDP with nominal growth and %s with real growth", f(1.01 * 1.02 - 1), f(0.01))})`
 - The interest rate is the average on all existing debt, not today's market rate. Divide interest payments by last year's debt
 - Any input can be one number for every year or one per year
-- `plot()` works on everything except the heat map, the shocks, the sustainability gaps and `dk_rg()`
+- `plot()` works on everything except the shocks, the sustainability gaps and `dk_rg()`
 
 ## Academic references
 

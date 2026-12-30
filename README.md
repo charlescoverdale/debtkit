@@ -346,7 +346,6 @@ treat that as a description, not a verdict.
 | `dk_estimate_shocks()` | Measures how growth, interest rates and the primary balance have varied together |
 | `dk_fan_chart()` | Simulates many paths from those shocks, with the chance of passing 60, 90 and 120 per cent of GDP |
 | `dk_stress_test()` | Six scenarios based on the IMF’s, with fixed shocks or shocks sized from past data |
-| `dk_heat_map()` | Sets debt and financing needs against the IMF’s 2013 benchmarks. The “medium” band for these two is the package’s own |
 | `dk_sustainability_gap()` | The European Commission’s S1 and S2: the change in the budget needed |
 
 ### Data to practise on
@@ -367,8 +366,8 @@ treat that as a description, not a verdict.
 - The interest rate is the average on all existing debt, not today’s
   market rate. Divide interest payments by last year’s debt
 - Any input can be one number for every year or one per year
-- `plot()` works on everything except the heat map, the shocks, the
-  sustainability gaps and `dk_rg()`
+- `plot()` works on everything except the shocks, the sustainability
+  gaps and `dk_rg()`
 
 ## Academic references
 

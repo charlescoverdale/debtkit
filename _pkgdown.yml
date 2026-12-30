@@ -31,10 +31,9 @@ reference:
       - dk_compare
 
   - title: "Visualisation"
-    desc: "Fan charts and heat maps"
+    desc: "Fan charts"
     contents:
       - dk_fan_chart
-      - dk_heat_map
 
   - title: "Data"
     desc: "Sample data"

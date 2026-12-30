@@ -7,10 +7,9 @@ abstract: >
   splits past changes in it into interest, growth, the primary balance
   and a residual, simulates fan charts from historical shocks, runs six
   stress tests based on those the International Monetary Fund used until
-  2022, projects gross financing needs, scores a country against the
-  Fund's 2013 benchmarks, tests whether the primary balance responds to
-  debt following Bohn (1998), and computes the European Commission's S1
-  and S2 gaps in a simple form. The functions take plain numbers, so any
+  2022, projects gross financing needs, tests whether the primary balance
+  responds to debt following Bohn (1998), and computes the European
+  Commission's S1 and S2 gaps in a simple form. The functions take plain numbers, so any
   data source can be used. The paper describes the methods, says where
   they are simpler than the official ones, and applies them to US federal
   debt from 2004 to 2025.
@@ -152,7 +151,7 @@ ageing costs as a single permanent step.
 
 # The functions
 
-There are twelve functions, all with the prefix \code{dk\_}
+There are eleven functions, all with the prefix \code{dk\_}
 (Table \@ref(tab:functions)). Inputs are decimals, so 90 per cent of GDP is
 0.90; values that look like percentages, such as an interest rate of 4, give
 a warning. Each modelling function returns an object with a \code{print()}
@@ -162,8 +161,8 @@ method, and most have a \code{plot()} method.
 tab <- data.frame(
   Function = c("dk_project()", "dk_compare()", "dk_rg()", "dk_decompose()",
                "dk_estimate_shocks()", "dk_fan_chart()", "dk_stress_test()",
-               "dk_bohn_test()", "dk_gfn()", "dk_heat_map()",
-               "dk_sustainability_gap()", "dk_sample_data()"),
+               "dk_bohn_test()", "dk_gfn()", "dk_sustainability_gap()",
+               "dk_sample_data()"),
   Purpose = c("Project the debt ratio under given assumptions",
               "Compare several projections",
               "Interest-growth differential and debt-stabilising balance",
@@ -173,10 +172,9 @@ tab <- data.frame(
               "Six stress tests",
               "Response of the primary balance to debt",
               "Gross financing needs: deficits plus maturing debt",
-              "Debt and financing needs against IMF benchmarks",
               "S1 and S2 indicators",
               "Invented data for examples"))
-stopifnot(nrow(tab) == 12)
+stopifnot(nrow(tab) == 11)
 if (knitr::is_latex_output()) {
   tab$Function <- paste0("\\texttt{", gsub("_", "\\_", tab$Function, fixed = TRUE), "}")
 }
@@ -330,21 +328,15 @@ knitr::include_graphics("figures/fig5_bohn.pdf")
 
 # Limitations
 
-1. The stress tests and the heat map follow the IMF's 2013 framework, in
-   simplified form, and not the one that replaced it in 2022.
-2. The heat map compares debt and gross financing needs with the IMF's
-   benchmarks (85 and 20 per cent of GDP for advanced economies, 70 and 15
-   for emerging markets). The IMF rates by whether a country passes them in the
-   baseline or only under stress. The package calls debt or financing needs
-   medium when they lie between the level at which the IMF asks for a deeper
-   analysis and the benchmark, a band of its own.
-3. Fan charts use a first-order vector autoregression with constant
+1. The stress tests follow the IMF's 2013 framework, in simplified form, and
+   not the one that replaced it in 2022.
+2. Fan charts use a first-order vector autoregression with constant
    parameters. Models with changing volatility, such as the one
    @stock2007why use for inflation, are out of scope.
-4. S1 and S2 assume constant interest and growth rates and a single step in
+3. S1 and S2 assume constant interest and growth rates and a single step in
    ageing costs, which the user must supply. S2 needs an interest rate above
    the growth rate, and the package warns when it is not.
-5. Projections use an average interest rate on all debt. They do not model
+4. Projections use an average interest rate on all debt. They do not model
    how quickly a change in market rates passes through as debt is refinanced.
 
 # Correction

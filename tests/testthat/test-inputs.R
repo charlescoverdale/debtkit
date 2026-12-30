@@ -12,8 +12,6 @@ test_that("percentages are not taken for decimals", {
   expect_warning(dk_stress_test(.9, .03, .04, 0, exchange_shock = 3, fx_share = .2), "exchange_shock.* percentage")
   # In a crisis the price of foreign currency can double
   expect_no_warning(dk_stress_test(.9, .03, .04, 0, exchange_shock = 1, fx_share = .2))
-  expect_warning(dk_heat_map(90, .1), "percentage")
-  expect_warning(dk_heat_map(.9, .1, list(fx_share = 30)), "fx_share")
   expect_warning(dk_rg(4, .03), "percentage")
   expect_warning(dk_sustainability_gap(.9, 1, .01, .02), "structural_balance")
   # A share of the debt cannot be outside 0 to 1
@@ -47,21 +45,6 @@ test_that("a missing year is not read as a one-year change", {
     dk_estimate_shocks(d$gdp_growth, d$interest_rate, d$primary_balance, years = c(NA, d$years[-1])),
     "must not contain NA"
   )
-})
-
-test_that("a value on a benchmark is medium, as in the IMF's tables", {
-  rate <- function(x, type) {
-    unlist(dk_heat_map(x[1], x[2], list(nonresident_share = x[3], change_st_debt = x[4]), type)$ratings)
-  }
-  # IMF (2013), paragraph 7 and Tables 5a, 5b and 7
-  low  <- list(ae = c(.60, .15, .30, .010), em = c(.50, .10, .15, .005))
-  high <- list(ae = c(.85, .20, .45, .015), em = c(.70, .15, .45, .010))
-  for (type in c("ae", "em")) {
-    expect_setequal(rate(low[[type]] - 1e-6, type), "low")
-    expect_setequal(rate(low[[type]], type), "medium")
-    expect_setequal(rate(high[[type]], type), "medium")
-    expect_setequal(rate(high[[type]] + 1e-6, type), "high")
-  }
 })
 
 test_that("bootstrapped shocks have the covariance matrix that is reported", {

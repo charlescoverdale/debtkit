@@ -7,7 +7,7 @@
 \maketitle
 
 \abstract{%
-The debtkit package brings the main steps of a government debt sustainability analysis into R. It projects the debt-to-GDP ratio, splits past changes in it into interest, growth, the primary balance and a residual, simulates fan charts from historical shocks, runs six stress tests based on those the International Monetary Fund used until 2022, projects gross financing needs, scores a country against the Fund's 2013 benchmarks, tests whether the primary balance responds to debt following Bohn (1998), and computes the European Commission's S1 and S2 gaps in a simple form. The functions take plain numbers, so any data source can be used. The paper describes the methods, says where they are simpler than the official ones, and applies them to US federal debt from 2004 to 2025.
+The debtkit package brings the main steps of a government debt sustainability analysis into R. It projects the debt-to-GDP ratio, splits past changes in it into interest, growth, the primary balance and a residual, simulates fan charts from historical shocks, runs six stress tests based on those the International Monetary Fund used until 2022, projects gross financing needs, tests whether the primary balance responds to debt following Bohn (1998), and computes the European Commission's S1 and S2 gaps in a simple form. The functions take plain numbers, so any data source can be used. The paper describes the methods, says where they are simpler than the official ones, and applies them to US federal debt from 2004 to 2025.
 }
 
 \section{Introduction}\label{introduction}
@@ -106,7 +106,7 @@ ageing costs as a single permanent step.
 
 \section{The functions}\label{the-functions}
 
-There are twelve functions, all with the prefix \code{dk\_}
+There are eleven functions, all with the prefix \code{dk\_}
 (Table \ref{tab:functions}). Inputs are decimals, so 90 per cent of GDP is
 0.90; values that look like percentages, such as an interest rate of 4, give
 a warning. Each modelling function returns an object with a \code{print()}
@@ -130,9 +130,8 @@ Function & Purpose\\
 \texttt{dk\_stress\_test()} & Six stress tests\\
 \texttt{dk\_bohn\_test()} & Response of the primary balance to debt\\
 \texttt{dk\_gfn()} & Gross financing needs: deficits plus maturing debt\\
-\texttt{dk\_heat\_map()} & Debt and financing needs against IMF benchmarks\\
-\addlinespace
 \texttt{dk\_sustainability\_gap()} & S1 and S2 indicators\\
+\addlinespace
 \texttt{dk\_sample\_data()} & Invented data for examples\\
 \bottomrule
 \end{tabular}
@@ -316,15 +315,8 @@ business cycle, and \code{dk\_bohn\_test()} accepts such variables through
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  The stress tests and the heat map follow the IMF's 2013 framework, in
-  simplified form, and not the one that replaced it in 2022.
-\item
-  The heat map compares debt and gross financing needs with the IMF's
-  benchmarks (85 and 20 per cent of GDP for advanced economies, 70 and 15
-  for emerging markets). The IMF rates by whether a country passes them in the
-  baseline or only under stress. The package calls debt or financing needs
-  medium when they lie between the level at which the IMF asks for a deeper
-  analysis and the benchmark, a band of its own.
+  The stress tests follow the IMF's 2013 framework, in simplified form, and
+  not the one that replaced it in 2022.
 \item
   Fan charts use a first-order vector autoregression with constant
   parameters. Models with changing volatility, such as the one

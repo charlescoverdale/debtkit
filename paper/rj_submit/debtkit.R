@@ -26,8 +26,8 @@ size <- function(years) {
 tab <- data.frame(
   Function = c("dk_project()", "dk_compare()", "dk_rg()", "dk_decompose()",
                "dk_estimate_shocks()", "dk_fan_chart()", "dk_stress_test()",
-               "dk_bohn_test()", "dk_gfn()", "dk_heat_map()",
-               "dk_sustainability_gap()", "dk_sample_data()"),
+               "dk_bohn_test()", "dk_gfn()", "dk_sustainability_gap()",
+               "dk_sample_data()"),
   Purpose = c("Project the debt ratio under given assumptions",
               "Compare several projections",
               "Interest-growth differential and debt-stabilising balance",
@@ -37,10 +37,9 @@ tab <- data.frame(
               "Six stress tests",
               "Response of the primary balance to debt",
               "Gross financing needs: deficits plus maturing debt",
-              "Debt and financing needs against IMF benchmarks",
               "S1 and S2 indicators",
               "Invented data for examples"))
-stopifnot(nrow(tab) == 12)
+stopifnot(nrow(tab) == 11)
 if (knitr::is_latex_output()) {
   tab$Function <- paste0("\\texttt{", gsub("_", "\\_", tab$Function, fixed = TRUE), "}")
 }

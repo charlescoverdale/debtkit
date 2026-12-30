@@ -65,13 +65,13 @@ possible. 45 seconds.
 
 ## What debtkit offers
 
-1. **Twelve functions**: projections, decomposition, fan charts, stress tests, financing needs, benchmarks, reaction functions, S1 and S2
+1. **Eleven functions**: projections, decomposition, fan charts, stress tests, financing needs, reaction functions, S1 and S2
 2. **Plain numbers in**: no tie to any data source, inputs as shares of GDP
 3. **Checked input**: a warning for 4 typed instead of 0.04, an error for missing years
 
 \vspace{0.5em}
 
-**What it is not**: an official assessment. The stress tests and benchmarks are simple versions of the IMF's 2013 framework. I know of no other R package for this. These slides describe version 0.1.4.9000 on GitHub.
+**What it is not**: an official assessment. The stress tests are simple versions of those in the IMF's 2013 framework. I know of no other R package for this. These slides describe version 0.1.4.9000 on GitHub.
 
 ::: notes
 Say early that these are simpler versions. The IMF and the Commission add
@@ -230,7 +230,7 @@ what happens if something goes wrong.
 
 ## What debtkit does not do
 
-- **The IMF's 2022 framework**: the stress tests and benchmarks follow the 2013 one
+- **The IMF's 2022 framework**: the stress tests follow the 2013 one
 - **Linked shocks**: in the IMF's tests a worse deficit also raises the interest rate; here each shock moves one variable
 - **Refinancing**: a rate change reaches all debt at once
 - **Ageing costs**: the user supplies them for S1 and S2, as one permanent step
