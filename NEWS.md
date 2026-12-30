@@ -2,16 +2,19 @@
 
 ## Ratings and verdicts removed
 
-These were the package's own, with no published source.
+These were the package's own, in whole or in part, with no published source.
 
 * `dk_heat_map()` is gone. It rated debt against the IMF's 2013 guidance, which the IMF
   replaced in 2022, and part of the rating was the package's own: the overall rating,
   the "medium" band for debt and financing needs, and the ratings of `share_st_debt` and
   `bank_share`. If you used it: some of its debt-profile benchmarks were not the IMF's
-  either. For debt held by non-residents it had 45 and 65% for advanced economies, where
-  the IMF has 30 and 45, and for debt in foreign currency 30 and 45% for emerging
-  markets, where the IMF has 20 and 60. It also rated a value exactly on the upper
-  benchmark as high, where the IMF has medium.
+  either, as shares of total debt. For debt held by non-residents it had 45 and 65% for
+  advanced economies, where the IMF has 30 and 45, and 30 and 45% for emerging markets,
+  where the IMF has 15 and 45. For debt in foreign currency it had 30 and 45% for
+  emerging markets, where the IMF has 20 and 60, and 15 and 25% for advanced economies,
+  where the IMF has none. For the yearly change in the short-term share, high began at 2
+  points for advanced economies, where the IMF has 1.5. It also rated a value exactly on
+  the upper benchmark as high, where the IMF has medium.
 
 * `dk_bohn_test()` gives no verdict: the `sustainable` element and the line that said
   "Sustainable" are gone. In 0.1.4 it was `TRUE` whenever `rho` was positive with a

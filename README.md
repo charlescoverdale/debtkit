@@ -389,7 +389,7 @@ treat that as a description, not a verdict.
   Debt Sustainability Analysis in Market-Access Countries*. Policy
   Paper.
   [doi:10.5089/9781498341844.007](https://doi.org/10.5089/9781498341844.007).
-  The benchmarks and stress tests that `debtkit` simplifies
+  The stress tests that `debtkit` simplifies
 
 The help pages name the source of each method, including the European
 Commission’s reports behind S1 and S2.

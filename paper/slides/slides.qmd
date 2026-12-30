@@ -37,7 +37,7 @@ on its present course?
 
 \begin{center}
 \normalsize\itshape
-The usual steps of a debt sustainability analysis, as twelve R functions.
+The usual steps of a debt sustainability analysis, as eleven R functions.
 \end{center}
 
 ::: notes

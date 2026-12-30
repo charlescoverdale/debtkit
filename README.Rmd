@@ -338,7 +338,7 @@ Not in these years: after years of higher debt, the primary balance was worse, n
 - Blanchard, O.J. (1990). "Suggestions for a New Set of Fiscal Indicators." *OECD Economics Department Working Papers*, No. 79. [doi:10.1787/435618162862](https://doi.org/10.1787/435618162862). Simple indicators of whether a government's budget can go on as it is
 - Bohn, H. (1998). "The Behavior of U.S. Public Debt and Deficits." *Quarterly Journal of Economics*, 113(3), 949-963. [doi:10.1162/003355398555793](https://doi.org/10.1162/003355398555793). The regression in `dk_bohn_test()`, applied to the United States
 - Celasun, O., Debrun, X. and Ostry, J.D. (2006). "Primary Surplus Behavior and Risks to Fiscal Sustainability in Emerging Market Countries: A 'Fan-Chart' Approach." *IMF Staff Papers*, 53(3), 401-425. [doi:10.2307/30035919](https://doi.org/10.2307/30035919). Fan charts for debt, simulated from how growth, interest rates and the budget have behaved
-- International Monetary Fund (2013). *Staff Guidance Note for Public Debt Sustainability Analysis in Market-Access Countries*. Policy Paper. [doi:10.5089/9781498341844.007](https://doi.org/10.5089/9781498341844.007). The benchmarks and stress tests that `debtkit` simplifies
+- International Monetary Fund (2013). *Staff Guidance Note for Public Debt Sustainability Analysis in Market-Access Countries*. Policy Paper. [doi:10.5089/9781498341844.007](https://doi.org/10.5089/9781498341844.007). The stress tests that `debtkit` simplifies
 
 The help pages name the source of each method, including the European Commission's reports behind S1 and S2.
 
