@@ -64,6 +64,13 @@ order_years <- function(years) {
       "i" = "Analyse the years on each side of it separately."
     ))
   }
+  # Data every second or fifth year would pass for yearly data
+  if (length(step) && step[1] > 1 + 1e-8) {
+    cli_warn(c(
+      "{.arg years} are {step[1]} years apart, and each step is read as one year.",
+      "i" = "Use yearly data, or give interest, growth and balances for the whole step."
+    ))
+  }
   o
 }
 

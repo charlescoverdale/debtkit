@@ -159,12 +159,11 @@ print.dk_projection <- function(x, ...) {
   initial <- x$debt_path[1]
   terminal <- x$debt_path[x$horizon + 1]
 
-  # Debt-stabilising primary balance: [(r - g) / (1 + g)] * d
-  # Use average r, g over the horizon
-
-  r_avg <- mean(x$inputs$interest_rate)
-  g_avg <- mean(x$inputs$gdp_growth)
-  dk_pb <- ((r_avg - g_avg) / (1 + g_avg)) * c(initial, terminal)
+  # Debt-stabilising primary balance: [(r - g) / (1 + g)] * d, with the rates of
+  # the year in question
+  r <- x$inputs$interest_rate[c(1, x$horizon)]
+  g <- x$inputs$gdp_growth[c(1, x$horizon)]
+  dk_pb <- (r - g) / (1 + g) * c(initial, terminal)
 
   cli_h1("Debt Sustainability Projection")
   cli_bullets(c(
@@ -172,8 +171,8 @@ print.dk_projection <- function(x, ...) {
     "*" = "Initial debt/GDP: {fmt_pct(initial)}",
     "*" = "Terminal debt/GDP: {fmt_pct(terminal)}",
     "*" = "Change: {fmt_pp(terminal - initial)}",
-    "*" = "Debt-stabilising primary balance at initial debt: {fmt_pct(dk_pb[1])}",
-    "*" = "Debt-stabilising primary balance at terminal debt: {fmt_pct(dk_pb[2])}"
+    "*" = "Debt-stabilising primary balance at initial debt and first-year rates: {fmt_pct(dk_pb[1])}",
+    "*" = "Debt-stabilising primary balance at terminal debt and last-year rates: {fmt_pct(dk_pb[2])}"
   ))
 
   invisible(x)

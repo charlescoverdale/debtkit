@@ -138,6 +138,22 @@ test_that("a projection prints the stabilising balance for a stated debt level",
   out <- cli::cli_fmt(print(p))
   now <- (.06 - .02) / 1.02 * .5
   end <- (.06 - .02) / 1.02 * p$debt_path[11]
-  expect_true(any(grepl(sprintf("at initial debt: %.0f%%", 100 * now), out)))
-  expect_true(any(grepl(sprintf("at terminal debt: %.1f%%", 100 * end), out)))
+  expect_true(any(grepl(sprintf("at initial debt and first-year rates: %.0f%%", 100 * now), out)))
+  expect_true(any(grepl(sprintf("at terminal debt and last-year rates: %.1f%%", 100 * end), out)))
+})
+
+test_that("the stabilising balance at terminal debt uses the last year's rates", {
+  # Interest climbs from 1 to 5 per cent with growth of 3 per cent. The average rate
+  # equals growth, so with averages the balance was 0 while debt was about to rise
+  p <- dk_project(debt = 1, interest_rate = seq(0.01, 0.05, 0.01), gdp_growth = 0.03,
+                  primary_balance = 0, horizon = 5)
+  end <- p$debt_path[6]
+  needed <- 100 * (0.05 - 0.03) / 1.03 * end
+  expect_gt(needed, 1.9)
+  out <- cli::cli_fmt(print(p))
+  expect_true(any(grepl(sprintf("last-year rates: %.1f%%", needed), out)))
+  expect_true(any(grepl(sprintf("first-year rates: %.1f%%", 100 * (0.01 - 0.03) / 1.03), out)))
+  # That balance does hold debt where it is
+  held <- dk_project(end, 0.05, 0.03, needed / 100, horizon = 3)
+  expect_equal(held$debt_path, rep(end, 4))
 })

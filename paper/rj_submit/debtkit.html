@@ -2647,7 +2647,10 @@ countries with market access <span class="citation" data-cites="imf2013">(<a hre
 primary balance, the exchange rate, a combination, and contingent
 liabilities. They are simpler than the originals. In the IMF’s tests a worse
 deficit also raises the interest rate and lower growth also worsens the
-primary balance, while here each shock moves only its own variable. The Fund
+primary balance, while here each shock moves only its own variable. The IMF’s
+combined test applies the largest effect of the single shocks to every variable.
+The one here is the package’s own mix, half the growth shock with half the
+interest rate shock, so it is milder than some of its parts. The Fund
 has since replaced this framework <span class="citation" data-cites="imf2022">(<a href="#ref-imf2022" role="doc-biblioref">International Monetary Fund 2022</a>)</span>, and the package does not
 implement the new one.</p>
 <p><strong>Fiscal reaction function.</strong> <span class="citation" data-cites="bohn1998">Bohn (<a href="#ref-bohn1998" role="doc-biblioref">1998</a>)</span> finds that the US primary surplus
@@ -2880,7 +2883,9 @@ end highest, at 116.3 and
 115.9 per cent of GDP in 2030, against
 106.4 in the baseline. The exchange rate test has
 no effect here, since the share of debt in foreign currency is set to zero.</p>
-<p>The order says as much about the size of the shocks as about the country.
+<p>The order says as much about the size of the shocks as about the country. The
+combined test ends below the interest rate test because it uses half of each
+shock, not because the two offset each other.
 The interest rate test raises the rate on all debt by two points at once,
 although in practice only new and refinanced debt pays the new rate. Shocks
 should be chosen for the question at hand; the argument
@@ -2923,7 +2928,9 @@ simplified form, and not the one that replaced it in 2022.</li>
 <li>The heat map compares debt and gross financing needs with the IMF’s
 benchmarks (85 and 20 per cent of GDP for advanced economies, 70 and 15
 for emerging markets). The IMF rates by whether a country passes them in the
-baseline or only under stress.</li>
+baseline or only under stress. The package calls debt or financing needs
+medium when they lie between the level at which the IMF asks for a deeper
+analysis and the benchmark, a band of its own.</li>
 <li>Fan charts use a first-order vector autoregression with constant
 parameters. Models with changing volatility, such as the one
 <span class="citation" data-cites="stock2007why">Stock and Watson (<a href="#ref-stock2007why" role="doc-biblioref">2007</a>)</span> use for inflation, are out of scope.</li>

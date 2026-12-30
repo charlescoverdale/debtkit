@@ -36,8 +36,8 @@
 #' With `method = "quadratic"` the regression adds `rho2 * d(t-1)^2`, so the
 #' response depends on the level of debt: it is `rho + 2 * rho2 * d`, and `rho`
 #' alone is the response at zero debt. The function therefore also gives the
-#' response at the latest debt level, the last value of `debt`, with a
-#' delta-method standard error.
+#' response at the latest debt level, the last value of `debt` among the rows the
+#' regression uses, with a delta-method standard error.
 #'
 #' @param primary_balance Numeric vector of primary balance-to-GDP ratios.
 #' @param debt Numeric vector of lagged debt-to-GDP ratios (same length as
@@ -336,7 +336,7 @@ print.dk_bohn <- function(x, ...) {
     "*" = "Observations: {x$n_obs}"
   ))
   if (x$method == "rolling") {
-    cli_bullets(c("*" = "Window size: {x$window}"))
+    cli_bullets(c("*" = "Window size: {x$window}. The figures below are for the last window."))
   }
   cli_bullets(c(
     "*" = "rho = {round(x$rho, 4)} (SE = {round(x$rho_se, 4)}, p = {format.pval(x$rho_pvalue, digits = 3)})"

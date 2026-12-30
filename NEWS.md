@@ -17,12 +17,28 @@ These were the package's own, with no published source.
   the conditions in Bohn (1998) that the function does not test. It used to say that
   robust errors correct for serial correlation, which is not so in short samples.
 
+## Plainer about what is the package's own
+
+* The README, the paper and the slides now say that the combined stress test is half
+  the growth shock with half the interest rate shock, a mix of the package's own that
+  ends below some of its parts. The IMF's combined test is the harshest of its set. They
+  also say that the "medium" band of `dk_heat_map()` for debt and financing needs is not
+  the IMF's.
+
 ## Bug fixes
 
 These came from an audit of every exported function against independent
 calculations and the sources the help pages cite. Projections,
 decompositions of data in date order, r minus g, S2 and the default stress
 tests were correct.
+
+* The printed "debt-stabilising primary balance at terminal debt" uses the interest and
+  growth rates of the last year. It used the averages of the whole path. With interest
+  climbing from 1 to 5% and growth of 3%, it said 0% where holding the debt takes a
+  surplus of 1.9% of GDP. Projections with constant rates print the same as before.
+
+* `dk_decompose()` and `dk_estimate_shocks()` warn when `years` are two or more apart.
+  Each step was read as one year, without a word.
 
 * `rlang` is now installed with the package. On a computer without it, every
   error message was replaced by "there is no package called 'rlang'".

@@ -93,7 +93,8 @@ it does nothing.
 \item \strong{Primary balance shock}: primary balance reduced by \code{pb_shock} for
 the first two years.
 \item \strong{Combined shock}: simultaneous growth shock of \code{growth_shock / 2}
-and interest rate shock of \code{interest_shock / 2}.
+and interest rate shock of \code{interest_shock / 2}. This mix is the package's
+own, and usually ends below the interest rate shock on its own.
 \item \strong{Contingent liabilities}: one-off debt increase of
 \code{contingent_shock} in year 1.
 }

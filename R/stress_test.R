@@ -19,7 +19,8 @@
 #'   \item **Primary balance shock**: primary balance reduced by `pb_shock` for
 #'     the first two years.
 #'   \item **Combined shock**: simultaneous growth shock of `growth_shock / 2`
-#'     and interest rate shock of `interest_shock / 2`.
+#'     and interest rate shock of `interest_shock / 2`. This mix is the package's
+#'     own, and usually ends below the interest rate shock on its own.
 #'   \item **Contingent liabilities**: one-off debt increase of
 #'     `contingent_shock` in year 1.
 #' }

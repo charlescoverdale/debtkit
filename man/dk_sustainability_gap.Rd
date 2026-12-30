@@ -81,7 +81,9 @@ over the period, weighted by the accumulated interest-growth factor
 (equations 4 and 8 in Annex 8.1 of the 2012 report). Both assume that
 spending rises by \code{ageing_costs} at once and stays there, so the average is
 \code{ageing_costs} itself. If the increase builds up in a straight line over
-\code{target_year} years, use about half of it for S1.
+\code{target_year} years, use about half of it for S1. S2 looks at all future years, so
+there use the average with later years counted for less: \code{0.9} of the full increase if
+it takes 20 years to build up and the interest rate is a point above growth.
 
 \strong{Risk ratings} use the Commission's current thresholds, which are the same for
 both: low below 2, medium from 2 to 6 and high above 6 percentage points of GDP

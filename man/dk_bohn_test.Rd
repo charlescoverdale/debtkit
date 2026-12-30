@@ -107,8 +107,8 @@ response in US data. Use \code{controls} for variables like these.
 With \code{method = "quadratic"} the regression adds \code{rho2 * d(t-1)^2}, so the
 response depends on the level of debt: it is \code{rho + 2 * rho2 * d}, and \code{rho}
 alone is the response at zero debt. The function therefore also gives the
-response at the latest debt level, the last value of \code{debt}, with a
-delta-method standard error.
+response at the latest debt level, the last value of \code{debt} among the rows the
+regression uses, with a delta-method standard error.
 }
 
 \examples{

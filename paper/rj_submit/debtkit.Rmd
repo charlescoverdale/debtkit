@@ -112,7 +112,10 @@ countries with market access [@imf2013]: growth, the interest rate, the
 primary balance, the exchange rate, a combination, and contingent
 liabilities. They are simpler than the originals. In the IMF's tests a worse
 deficit also raises the interest rate and lower growth also worsens the
-primary balance, while here each shock moves only its own variable. The Fund
+primary balance, while here each shock moves only its own variable. The IMF's
+combined test applies the largest effect of the single shocks to every variable.
+The one here is the package's own mix, half the growth shock with half the
+interest rate shock, so it is milder than some of its parts. The Fund
 has since replaced this framework [@imf2022], and the package does not
 implement the new one.
 
@@ -291,7 +294,9 @@ end highest, at `r f1(N$terminal[["interest_rate"]])` and
 `r f1(N$terminal[["baseline"]])` in the baseline. The exchange rate test has
 no effect here, since the share of debt in foreign currency is set to zero.
 
-The order says as much about the size of the shocks as about the country.
+The order says as much about the size of the shocks as about the country. The
+combined test ends below the interest rate test because it uses half of each
+shock, not because the two offset each other.
 The interest rate test raises the rate on all debt by two points at once,
 although in practice only new and refinanced debt pays the new rate. Shocks
 should be chosen for the question at hand; the argument \code{calibrate}
@@ -330,7 +335,9 @@ knitr::include_graphics("figures/fig5_bohn.pdf")
 2. The heat map compares debt and gross financing needs with the IMF's
    benchmarks (85 and 20 per cent of GDP for advanced economies, 70 and 15
    for emerging markets). The IMF rates by whether a country passes them in the
-   baseline or only under stress.
+   baseline or only under stress. The package calls debt or financing needs
+   medium when they lie between the level at which the IMF asks for a deeper
+   analysis and the benchmark, a band of its own.
 3. Fan charts use a first-order vector autoregression with constant
    parameters. Models with changing volatility, such as the one
    @stock2007why use for inflation, are out of scope.

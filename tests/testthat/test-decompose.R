@@ -128,3 +128,15 @@ test_that("dk_decompose() puts years in order first", {
   expect_error(dk_decompose(c(.5, .6), c(.1, .1), c(.1, .1), c(0, 0), c(2020, 2020)),
                "duplicates")
 })
+
+test_that("steps of more than a year are not passed off as one", {
+  d <- dk_sample_data()
+  every <- seq(1, length(d$years), 2)
+  expect_warning(
+    dk_decompose(d$debt[every], d$interest_rate[every], d$gdp_growth[every],
+                 d$primary_balance[every], years = d$years[every]),
+    "2 years apart"
+  )
+  expect_no_warning(dk_decompose(d$debt, d$interest_rate, d$gdp_growth,
+                                 d$primary_balance, years = d$years))
+})
