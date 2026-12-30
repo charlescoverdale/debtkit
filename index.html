@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Debt Sustainability Analysis and Fiscal Risk Assessment">
-<meta name="description" content="Analyses government debt sustainability using the standard debt dynamics framework from Blanchard (1990) &lt;doi:10.1787/435618162862&gt; and simplified versions of the tools in the International Monetary Fund's 2013 guidance note on debt sustainability analysis. Projects debt-to-GDP paths, decomposes historical debt changes into interest, growth, and primary balance contributions, and estimates fiscal reaction functions following Bohn (1998) &lt;doi:10.1162/003355398555793&gt;. Produces fan charts by simulation, stress tests, gross financing needs and a heat map of debt risks, and computes simple versions of the S1 and S2 sustainability gap indicators used by the European Commission. All functions compute from data you supply, from any source; nothing is downloaded.">
-<meta property="og:description" content="Analyses government debt sustainability using the standard debt dynamics framework from Blanchard (1990) &lt;doi:10.1787/435618162862&gt; and simplified versions of the tools in the International Monetary Fund's 2013 guidance note on debt sustainability analysis. Projects debt-to-GDP paths, decomposes historical debt changes into interest, growth, and primary balance contributions, and estimates fiscal reaction functions following Bohn (1998) &lt;doi:10.1162/003355398555793&gt;. Produces fan charts by simulation, stress tests, gross financing needs and a heat map of debt risks, and computes simple versions of the S1 and S2 sustainability gap indicators used by the European Commission. All functions compute from data you supply, from any source; nothing is downloaded.">
+<meta name="description" content="Analyses government debt sustainability using the standard debt dynamics framework from Blanchard (1990) &lt;doi:10.1787/435618162862&gt; and simplified versions of the tools in the International Monetary Fund's 2013 guidance note on debt sustainability analysis. Projects debt-to-GDP paths, decomposes historical debt changes into interest, growth, and primary balance contributions, and estimates fiscal reaction functions following Bohn (1998) &lt;doi:10.1162/003355398555793&gt;. Produces fan charts by simulation, stress tests and gross financing needs, and computes simple versions of the S1 and S2 sustainability gap indicators used by the European Commission. All functions compute from data you supply, from any source; nothing is downloaded.">
+<meta property="og:description" content="Analyses government debt sustainability using the standard debt dynamics framework from Blanchard (1990) &lt;doi:10.1787/435618162862&gt; and simplified versions of the tools in the International Monetary Fund's 2013 guidance note on debt sustainability analysis. Projects debt-to-GDP paths, decomposes historical debt changes into interest, growth, and primary balance contributions, and estimates fiscal reaction functions following Bohn (1998) &lt;doi:10.1162/003355398555793&gt;. Produces fan charts by simulation, stress tests and gross financing needs, and computes simple versions of the S1 and S2 sustainability gap indicators used by the European Commission. All functions compute from data you supply, from any source; nothing is downloaded.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -380,10 +380,6 @@
 <td>Six scenarios based on the IMF’s, with fixed shocks or shocks sized from past data</td>
 </tr>
 <tr>
-<td><code><a href="reference/dk_heat_map.html">dk_heat_map()</a></code></td>
-<td>Sets debt and financing needs against the IMF’s 2013 benchmarks. The “medium” band for these two is the package’s own</td>
-</tr>
-<tr>
 <td><code><a href="reference/dk_sustainability_gap.html">dk_sustainability_gap()</a></code></td>
 <td>The European Commission’s S1 and S2: the change in the budget needed</td>
 </tr>
@@ -417,7 +413,7 @@
 <li>The interest rate is the average on all existing debt, not today’s market rate. Divide interest payments by last year’s debt</li>
 <li>Any input can be one number for every year or one per year</li>
 <li>
-<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> works on everything except the heat map, the shocks, the sustainability gaps and <code><a href="reference/dk_rg.html">dk_rg()</a></code>
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> works on everything except the shocks, the sustainability gaps and <code><a href="reference/dk_rg.html">dk_rg()</a></code>
 </li>
 </ul>
 </div>
@@ -429,7 +425,7 @@
 <li>Blanchard, O.J. (1990). “Suggestions for a New Set of Fiscal Indicators.” <em>OECD Economics Department Working Papers</em>, No. 79. <a href="https://doi.org/10.1787/435618162862" class="external-link">doi:10.1787/435618162862</a>. Simple indicators of whether a government’s budget can go on as it is</li>
 <li>Bohn, H. (1998). “The Behavior of U.S. Public Debt and Deficits.” <em>Quarterly Journal of Economics</em>, 113(3), 949-963. <a href="https://doi.org/10.1162/003355398555793" class="external-link">doi:10.1162/003355398555793</a>. The regression in <code><a href="reference/dk_bohn_test.html">dk_bohn_test()</a></code>, applied to the United States</li>
 <li>Celasun, O., Debrun, X. and Ostry, J.D. (2006). “Primary Surplus Behavior and Risks to Fiscal Sustainability in Emerging Market Countries: A ‘Fan-Chart’ Approach.” <em>IMF Staff Papers</em>, 53(3), 401-425. <a href="https://doi.org/10.2307/30035919" class="external-link">doi:10.2307/30035919</a>. Fan charts for debt, simulated from how growth, interest rates and the budget have behaved</li>
-<li>International Monetary Fund (2013). <em>Staff Guidance Note for Public Debt Sustainability Analysis in Market-Access Countries</em>. Policy Paper. <a href="https://doi.org/10.5089/9781498341844.007" class="external-link">doi:10.5089/9781498341844.007</a>. The benchmarks and stress tests that <code>debtkit</code> simplifies</li>
+<li>International Monetary Fund (2013). <em>Staff Guidance Note for Public Debt Sustainability Analysis in Market-Access Countries</em>. Policy Paper. <a href="https://doi.org/10.5089/9781498341844.007" class="external-link">doi:10.5089/9781498341844.007</a>. The stress tests that <code>debtkit</code> simplifies</li>
 </ul>
 <p>The help pages name the source of each method, including the European Commission’s reports behind S1 and S2.</p>
 </div>

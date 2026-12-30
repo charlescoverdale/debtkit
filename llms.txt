@@ -349,7 +349,6 @@ treat that as a description, not a verdict.
 | [`dk_estimate_shocks()`](https://charlescoverdale.github.io/debtkit/reference/dk_estimate_shocks.md) | Measures how growth, interest rates and the primary balance have varied together |
 | [`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md) | Simulates many paths from those shocks, with the chance of passing 60, 90 and 120 per cent of GDP |
 | [`dk_stress_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_stress_test.md) | Six scenarios based on the IMF’s, with fixed shocks or shocks sized from past data |
-| [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md) | Sets debt and financing needs against the IMF’s 2013 benchmarks. The “medium” band for these two is the package’s own |
 | [`dk_sustainability_gap()`](https://charlescoverdale.github.io/debtkit/reference/dk_sustainability_gap.md) | The European Commission’s S1 and S2: the change in the budget needed |
 
 ### Data to practise on
@@ -371,8 +370,7 @@ treat that as a description, not a verdict.
   market rate. Divide interest payments by last year’s debt
 - Any input can be one number for every year or one per year
 - [`plot()`](https://rdrr.io/r/graphics/plot.default.html) works on
-  everything except the heat map, the shocks, the sustainability gaps
-  and
+  everything except the shocks, the sustainability gaps and
   [`dk_rg()`](https://charlescoverdale.github.io/debtkit/reference/dk_rg.md)
 
 ## Academic references
@@ -397,7 +395,7 @@ treat that as a description, not a verdict.
   Debt Sustainability Analysis in Market-Access Countries*. Policy
   Paper.
   [doi:10.5089/9781498341844.007](https://doi.org/10.5089/9781498341844.007).
-  The benchmarks and stress tests that `debtkit` simplifies
+  The stress tests that `debtkit` simplifies
 
 The help pages name the source of each method, including the European
 Commission’s reports behind S1 and S2.
@@ -482,12 +480,10 @@ IMF-style macro stress tests
 
 ## Visualisation
 
-Fan charts and heat maps
+Fan charts
 
 - [`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md)
   : Stochastic Debt Fan Chart
-- [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md)
-  : IMF-Style Risk Heat Map
 
 ## Data
 

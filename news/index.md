@@ -4,12 +4,23 @@
 
 ### Ratings and verdicts removed
 
-These were the package’s own, with no published source.
+These were the package’s own, in whole or in part, with no published
+source.
 
-- [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md)
-  has no `overall` rating, and no longer rates `share_st_debt` or
-  `bank_share`. The IMF’s 2013 guidance has no benchmark for either and
-  gives no overall rating. The ratings that are left use its benchmarks.
+- `dk_heat_map()` is gone. It rated debt against the IMF’s 2013
+  guidance, which the IMF replaced in 2022, and part of the rating was
+  the package’s own: the overall rating, the “medium” band for debt and
+  financing needs, and the ratings of `share_st_debt` and `bank_share`.
+  If you used it: some of its debt-profile benchmarks were not the IMF’s
+  either, as shares of total debt. For debt held by non-residents it had
+  45 and 65% for advanced economies, where the IMF has 30 and 45, and 30
+  and 45% for emerging markets, where the IMF has 15 and 45. For debt in
+  foreign currency it had 30 and 45% for emerging markets, where the IMF
+  has 20 and 60, and 15 and 25% for advanced economies, where the IMF
+  has none. For the yearly change in the short-term share, high began at
+  2 points for advanced economies, where the IMF has 1.5. It also rated
+  a value exactly on the upper benchmark as high, where the IMF has
+  medium.
 
 - [`dk_bohn_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_bohn_test.md)
   gives no verdict: the `sustainable` element and the line that said
@@ -28,10 +39,7 @@ These were the package’s own, with no published source.
 - The README, the paper and the slides now say that the combined stress
   test is half the growth shock with half the interest rate shock, a mix
   of the package’s own that ends below some of its parts. The IMF’s
-  applies the largest effect of every single shock. They also say that
-  the “medium” band of
-  [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md)
-  for debt and financing needs is not the IMF’s.
+  applies the largest effect of every single shock.
 
 ### Bug fixes
 
@@ -107,23 +115,6 @@ stress tests were correct.
   [`dk_gfn()`](https://charlescoverdale.github.io/debtkit/reference/dk_gfn.md)
   chart stacks a primary surplus below zero and marks the total. A
   surplus of 2% of GDP used to hide 2 points of the interest bar.
-
-- [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md)
-  uses the debt-profile benchmarks in the IMF’s 2013 guidance note
-  (Tables 5a and 5b), as its help page said. **Results change**, as
-  shares of total debt, medium and high: held by non-residents, 30 and
-  45% for advanced economies (was 45 and 65) and 15 and 45% for emerging
-  markets (was 30 and 45); in foreign currency, 20 and 60% for emerging
-  markets (was 30 and 45); yearly change in the short-term share, high
-  at 1.5 points for advanced economies (was 2). An emerging market with
-  half its debt in foreign currency was high and is now medium. The IMF
-  has no foreign-currency benchmark for advanced economies, so that
-  indicator is shown as not rated (was 15 and 25%).
-
-- [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md)
-  stops when `debt_profile` has no names. It ignored the list. The help
-  page now says that `change_st_debt` is a change in the share of total
-  debt.
 
 - [`dk_bohn_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_bohn_test.md)
   gives a clear error when a control variable is named `debt`, `debt2`
@@ -273,11 +264,6 @@ A second reading, with every argument tried on wrong and unusual input:
   sorted and used once each. The chart is in per cent of GDP, and its
   legend names each band in the shade it is drawn in, and only the lines
   that are drawn.
-
-- [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md)
-  rates a value exactly on the upper benchmark as medium, as the IMF
-  does. **Results change** for such values, for example debt of 85% of
-  GDP in an advanced economy. The help page gives the benchmarks.
 
 - [`dk_sustainability_gap()`](https://charlescoverdale.github.io/debtkit/reference/dk_sustainability_gap.md)
   warns that S2 has no meaning when the interest rate is not above
@@ -446,8 +432,7 @@ CRAN release: 2026-03-31
 - Six standardised IMF stress tests via
   [`dk_stress_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_stress_test.md),
   with optional data-driven calibration.
-- IMF-style heat map risk assessment via
-  [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md).
+- IMF-style heat map risk assessment via `dk_heat_map()`.
 - Gross financing needs projection via
   [`dk_gfn()`](https://charlescoverdale.github.io/debtkit/reference/dk_gfn.md).
 - European Commission S1/S2 sustainability gap indicators via

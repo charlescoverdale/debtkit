@@ -9,11 +9,10 @@ paths, decomposes historical debt changes into interest, growth, and
 primary balance contributions, and estimates fiscal reaction functions
 following Bohn (1998)
 [doi:10.1162/003355398555793](https://doi.org/10.1162/003355398555793) .
-Produces fan charts by simulation, stress tests, gross financing needs
-and a heat map of debt risks, and computes simple versions of the S1 and
-S2 sustainability gap indicators used by the European Commission. All
-functions compute from data you supply, from any source; nothing is
-downloaded.
+Produces fan charts by simulation, stress tests and gross financing
+needs, and computes simple versions of the S1 and S2 sustainability gap
+indicators used by the European Commission. All functions compute from
+data you supply, from any source; nothing is downloaded.
 
 ## See also
 

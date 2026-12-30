@@ -36,12 +36,10 @@ IMF-style macro stress tests
 
 ## Visualisation
 
-Fan charts and heat maps
+Fan charts
 
 - [`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md)
   : Stochastic Debt Fan Chart
-- [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md)
-  : IMF-Style Risk Heat Map
 
 ## Data
 
