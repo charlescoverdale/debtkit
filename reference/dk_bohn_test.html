@@ -190,8 +190,8 @@ response in US data. Use <code>controls</code> for variables like these.</p>
 <p>With <code>method = "quadratic"</code> the regression adds <code>rho2 * d(t-1)^2</code>, so the
 response depends on the level of debt: it is <code>rho + 2 * rho2 * d</code>, and <code>rho</code>
 alone is the response at zero debt. The function therefore also gives the
-response at the latest debt level, the last value of <code>debt</code>, with a
-delta-method standard error.</p>
+response at the latest debt level, the last value of <code>debt</code> among the rows the
+regression uses, with a delta-method standard error.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

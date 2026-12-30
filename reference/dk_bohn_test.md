@@ -163,7 +163,8 @@ With `method = "quadratic"` the regression adds `rho2 * d(t-1)^2`, so
 the response depends on the level of debt: it is `rho + 2 * rho2 * d`,
 and `rho` alone is the response at zero debt. The function therefore
 also gives the response at the latest debt level, the last value of
-`debt`, with a delta-method standard error.
+`debt` among the rows the regression uses, with a delta-method standard
+error.
 
 ## References
 

@@ -160,13 +160,16 @@ it does nothing.</p></li>
 <li><p><strong>Primary balance shock</strong>: primary balance reduced by <code>pb_shock</code> for
 the first two years.</p></li>
 <li><p><strong>Combined shock</strong>: simultaneous growth shock of <code>growth_shock / 2</code>
-and interest rate shock of <code>interest_shock / 2</code>.</p></li>
+and interest rate shock of <code>interest_shock / 2</code>. This mix is the package's
+own, and usually ends below the interest rate shock on its own.</p></li>
 <li><p><strong>Contingent liabilities</strong>: one-off debt increase of
 <code>contingent_shock</code> in year 1.</p></li>
 </ol><p>These are simpler than the IMF's own tests, and not the same size. The IMF's
 combined shock applies the largest effect of the individual shocks to every
 variable, while the one here applies half of the growth and interest rate
-shocks and leaves the others out, so it is milder. The interest rate shock is
+shocks and leaves the others out, so it is milder. (The framework of the IMF and World
+Bank for low-income countries does halve the shocks it combines, but it combines all of
+them.) The interest rate shock is
 harsher: here it reaches all debt at once, and in the IMF's example (Figure 4
 of the note) the average rate takes years to rise. In the IMF's tests a worse
 deficit also raises the interest rate, and lower growth also worsens the

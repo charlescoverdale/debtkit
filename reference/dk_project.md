@@ -114,7 +114,7 @@ proj
 #> • Initial debt/GDP: 69%
 #> • Terminal debt/GDP: 53.1%
 #> • Change: -15.9 pp
-#> • Debt-stabilising primary balance at initial debt: -0.7%
-#> • Debt-stabilising primary balance at terminal debt: -0.5%
+#> • Debt-stabilising primary balance at initial debt and first-year rates: -0.7%
+#> • Debt-stabilising primary balance at terminal debt and last-year rates: -0.5%
 plot(proj)
 ```

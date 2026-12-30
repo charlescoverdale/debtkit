@@ -100,8 +100,8 @@ proj
 #> * Initial debt/GDP: 115.5%
 #> * Terminal debt/GDP: 134.6%
 #> * Change: 19.1 pp
-#> * Debt-stabilising primary balance at initial debt: -1%
-#> * Debt-stabilising primary balance at terminal debt: -1.2%
+#> * Debt-stabilising primary balance at initial debt and first-year rates: -1%
+#> * Debt-stabilising primary balance at terminal debt and last-year rates: -1.2%
 ```
 
 If nothing changes, debt reaches 135 per cent of GDP in ten years, even
@@ -254,7 +254,10 @@ dk_stress_test(debt = tail(past$debt, 1), interest_rate = future$interest_rate[1
 The worst for France is an interest rate two points higher than forecast
 on all its debt: 12 points more debt after five years. That is a severe
 test, because a rise in market rates only reaches the average rate as
-old bonds are replaced.
+old bonds are replaced. The combined test is mild: it is half the growth
+shock and half the interest rate shock, a mix of the package’s own,
+where the IMF’s combined test applies the largest effect of every single
+shock at once.
 
 ### 5. How much fiscal adjustment is needed?
 
@@ -346,7 +349,7 @@ treat that as a description, not a verdict.
 | [`dk_estimate_shocks()`](https://charlescoverdale.github.io/debtkit/reference/dk_estimate_shocks.md) | Measures how growth, interest rates and the primary balance have varied together |
 | [`dk_fan_chart()`](https://charlescoverdale.github.io/debtkit/reference/dk_fan_chart.md) | Simulates many paths from those shocks, with the chance of passing 60, 90 and 120 per cent of GDP |
 | [`dk_stress_test()`](https://charlescoverdale.github.io/debtkit/reference/dk_stress_test.md) | Six scenarios based on the IMF’s, with fixed shocks or shocks sized from past data |
-| [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md) | Rates debt and financing needs as low, medium or high against the IMF’s 2013 benchmarks |
+| [`dk_heat_map()`](https://charlescoverdale.github.io/debtkit/reference/dk_heat_map.md) | Sets debt and financing needs against the IMF’s 2013 benchmarks. The “medium” band for these two is the package’s own |
 | [`dk_sustainability_gap()`](https://charlescoverdale.github.io/debtkit/reference/dk_sustainability_gap.md) | The European Commission’s S1 and S2: the change in the budget needed |
 
 ### Data to practise on
@@ -430,7 +433,7 @@ from 2015 includes what the government pays to its own accounts.
 ## Licence
 
 MIT. The French figures are from the International Monetary Fund’s World
-Economic Outlook database, downloaded on 29 December 2026.
+Economic Outlook database, downloaded on 30 December 2026.
 
 Please report problems at [GitHub
 Issues](https://github.com/charlescoverdale/debtkit/issues).

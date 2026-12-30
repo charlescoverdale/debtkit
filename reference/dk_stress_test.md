@@ -129,7 +129,9 @@ The six scenarios are:
     the first two years.
 
 5.  **Combined shock**: simultaneous growth shock of `growth_shock / 2`
-    and interest rate shock of `interest_shock / 2`.
+    and interest rate shock of `interest_shock / 2`. This mix is the
+    package's own, and usually ends below the interest rate shock on its
+    own.
 
 6.  **Contingent liabilities**: one-off debt increase of
     `contingent_shock` in year 1.
@@ -137,12 +139,14 @@ The six scenarios are:
 These are simpler than the IMF's own tests, and not the same size. The
 IMF's combined shock applies the largest effect of the individual shocks
 to every variable, while the one here applies half of the growth and
-interest rate shocks and leaves the others out, so it is milder. The
-interest rate shock is harsher: here it reaches all debt at once, and in
-the IMF's example (Figure 4 of the note) the average rate takes years to
-rise. In the IMF's tests a worse deficit also raises the interest rate,
-and lower growth also worsens the primary balance; here each shock moves
-only its own variable. To include such effects, run
+interest rate shocks and leaves the others out, so it is milder. (The
+framework of the IMF and World Bank for low-income countries does halve
+the shocks it combines, but it combines all of them.) The interest rate
+shock is harsher: here it reaches all debt at once, and in the IMF's
+example (Figure 4 of the note) the average rate takes years to rise. In
+the IMF's tests a worse deficit also raises the interest rate, and lower
+growth also worsens the primary balance; here each shock moves only its
+own variable. To include such effects, run
 [`dk_project()`](https://charlescoverdale.github.io/debtkit/reference/dk_project.md)
 on paths of your own.
 
