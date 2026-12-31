@@ -9,7 +9,7 @@ was non-zero (204.9 pp of GDP for the help page example, now 3.9 pp). It
 now adds the annuity value, as the European Commission's definition
 requires. The printed verdict of `dk_bohn_test()` is reworded so that a
 failed sufficient condition is not reported as "Not sustainable". Also one
-citation correction and one documentation addition, below.
+citation correction and one change to the `seed` argument, below.
 
 ## Corrected DOI
 
@@ -25,16 +25,12 @@ verified against CrossRef that its title and year match the claim.
 Corrected in DESCRIPTION and in the references for `dk_decompose()`,
 `dk_project()` and `dk_rg()`.
 
-## Documentation of the `seed` argument
+## The `seed` argument
 
-`dk_fan_chart(seed = )` calls `set.seed()` without restoring the previous
-state, so the caller's random stream is left reseeded. The behaviour is
-unchanged in this release. The save-and-restore implementation was removed
-at your request in 0.1.2 because it manipulated `.GlobalEnv`, so rather
-than reinstate it I have documented the behaviour and the workaround in a
-"Random number generation" section on the help page. If you would prefer
-the restore back in a form that does not touch `.GlobalEnv` directly, I am
-happy to add it.
+`dk_fan_chart(seed = )` no longer leaves the caller's random numbers reseeded.
+`withr::local_seed()` puts them back, so withr is a new import, at the version
+that does this reliably (3.0.3). debtkit itself does not write to `.GlobalEnv`:
+the code that did was removed at your request in 0.1.2.
 
 ## R CMD check results
 

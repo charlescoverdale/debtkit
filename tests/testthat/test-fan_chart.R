@@ -211,3 +211,16 @@ test_that("a shock can be switched off", {
   expect_error(dk_fan_chart(.9, .03, .04, 0, shock_vcov = diag(c(1, -1, 1))), "negative eigenvalue")
   expect_error(dk_fan_chart(.9, .03, .04, 0, shock_vcov = matrix(1:9, 3)), "symmetric")
 })
+
+test_that("a seed holds for the call only", {
+  fan <- function(seed) dk_fan_chart(.9, .03, .04, 0, shock_vcov = diag(3) * 1e-4, n_sim = 50, seed = seed)
+  set.seed(7)
+  a <- rnorm(3)
+  set.seed(7)
+  one <- fan(1)
+  expect_equal(rnorm(3), a)
+  # The numbers are those of set.seed()
+  set.seed(1)
+  expect_equal(fan(NULL)$simulations, one$simulations)
+  expect_equal(fan(1), one)
+})

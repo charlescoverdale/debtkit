@@ -246,7 +246,7 @@ dk_fan_chart(
 - `n_sim`: Integer; number of Monte Carlo simulations (default 1000).
 - `horizon`: Integer; projection horizon in years (default 5).
 - `confidence`: Numeric vector of quantile levels for fan bands (default `c(0.10, 0.25, 0.50, 0.75, 0.90)`).
-- `seed`: Optional integer seed for reproducibility.
+- `seed`: Optional integer seed, so that the same call gives the same chart. The random numbers that R draws after the call are not affected.
 
 **Returns**
 

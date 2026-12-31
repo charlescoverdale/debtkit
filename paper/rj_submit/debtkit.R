@@ -13,12 +13,19 @@ f3 <- function(x) formatC(x, format = "f", digits = 3)
 part <- function(year, col) 100 * N$decomp[[col]][N$decomp$year == year]
 share <- function(col) 100 * N$last[[col]]
 us_debt <- function(year) f1(100 * N$us$debt[N$us$year == year])
-# False findings in paper/bohn_size.R, ordinary errors: lowest to highest over how
-# persistent the balance is
-size <- function(years) {
-  x <- N$size[N$size$n == years & N$size$gap == -0.01, "ordinary"]
+# False findings in paper/bohn_size.R: lowest to highest over how persistent the
+# balance is. `errors` is "ordinary" or "robust" (Newey-West)
+size <- function(years, errors) {
+  x <- N$size[N$size$n == years & N$size$gap == -0.01, errors]
   stopifnot(length(x) == 3)
   paste(round(range(x)), collapse = " to ")
+}
+
+
+## ----starts, include = FALSE--------------------------------------------------
+t_range <- function(from, to) {
+  x <- N$starts[N$starts$first >= from & N$starts$first <= to, ]
+  paste(f1(range(x$ordinary, x$robust)), collapse = " to ")
 }
 
 
@@ -84,7 +91,7 @@ knitr::kable(
 knitr::include_graphics("figures/fig3_fan.pdf")
 
 
-## ----stress, fig.cap = "US federal debt held by the public under the six stress tests, 2025 to 2030, with default shock sizes.", fig.alt = "A line chart of six paths from about 99 per cent of GDP in 2025. The contingent liability path jumps to about 111 per cent in 2026. By 2030 the interest rate path is highest at about 116, just above contingent liabilities. The combined path reaches about 112, the growth and primary balance paths about 108 and the baseline about 106."----
+## ----stress, fig.cap = "US federal debt held by the public under the six stress tests, 2025 to 2030, with default shock sizes. The growth and primary balance paths lie almost on top of each other.", fig.alt = "A line chart of six paths from about 99 per cent of GDP in 2025. The contingent liability path jumps to about 111 per cent in 2026. By 2030 the interest rate path is highest at about 116, just above contingent liabilities. The combined path reaches about 112, the growth and primary balance paths about 108 and the baseline about 106."----
 knitr::include_graphics("figures/fig4_stress.pdf")
 
 

@@ -103,7 +103,10 @@ Point at r minus g. When r is below g, debt can fall even with a small
 primary deficit. A reaction coefficient that is not positive is no evidence of
 a stabilising response, but it does not prove that debt is unsustainable.
 Debt moves slowly, so the usual p value is often too low. Bohn also checks his
-t statistics against the Dickey-Fuller values, about 2.9 and not 2.
+t statistics against the Dickey-Fuller values, about 2.9 and not 2. For
+governments that ignore their debt, with interest a point below growth, the usual
+test finds a response in 9 to 25 per cent of samples of 50 years with the Newey-West
+errors used here, where 2.5 would be right.
 :::
 
 
@@ -172,7 +175,7 @@ the past, not a change in policy, and rest on only 23 years.
 
 \vspace{-0.4em}
 
-{\footnotesize\itshape Federal debt under six tests with default shock sizes. The interest rate and contingent liability tests end highest.}
+{\footnotesize\itshape Federal debt under six tests with default shock sizes. The interest rate and contingent liability tests end highest. The growth and primary balance paths lie almost on top of each other.}
 ```
 
 ::: notes
@@ -193,11 +196,13 @@ the package's own. The IMF's applies the largest effect of every single shock at
 
 \vspace{-0.4em}
 
-{\footnotesize\itshape US federal primary balance and debt a year earlier. Slope 0.066 for 1948 to 1995 (standard error 0.012), and -0.040 for 2004 to 2025 (0.034). No control variables.}
+{\footnotesize\itshape US federal primary balance and debt a year earlier. Slope 0.066 (standard error 0.012) for 1948 to 1995, not significant for starts from 1957 on, and -0.040 (0.034) for 2004 to 2025. No controls.}
 ```
 
 ::: notes
-Clear in the post-war decades, absent since 2004. The second period is
+There for 1948 to 1995, absent since 2004. The first result rests on the years
+just after the war: the t statistic is above the Dickey-Fuller value for starts up to
+1956 and below it for starts from 1957, with either kind of standard error. The second period is
 short and holds a financial crisis and a pandemic, and nothing here controls
 for them. Bohn controls for wartime spending and the business cycle.
 :::

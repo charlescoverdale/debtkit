@@ -44,7 +44,8 @@ A zero variance switches a shock off. Ignored if \code{shocks} is provided.}
 \item{confidence}{Numeric vector of quantile levels for fan bands
 (default \code{c(0.10, 0.25, 0.50, 0.75, 0.90)}).}
 
-\item{seed}{Optional integer seed for reproducibility.}
+\item{seed}{Optional integer seed, so that the same call gives the same chart. The
+random numbers that R draws after the call are not affected.}
 }
 \value{
 An S3 object of class \code{dk_fan} with components:
@@ -93,16 +94,6 @@ shocks as exact. They were measured from a few decades of data at most, so the
 true range is wider than the bands, most of all with few years of data or shocks
 that die out slowly. The bands also describe shocks like those of the past, not
 the chance of a change in policy.
-}
-
-\section{Random number generation}{
-
-Passing \code{seed} calls \code{\link[=set.seed]{set.seed()}} and does not restore the previous state,
-so the caller's random stream is left reseeded after the call. This is
-deliberate: a save-and-restore implementation was removed at CRAN's request
-in 0.1.2 because it manipulated \code{.GlobalEnv}. If you need to continue a
-reproducible stream afterwards, call \code{\link[=set.seed]{set.seed()}} again yourself, or omit
-\code{seed} and seed the surrounding script instead.
 }
 
 \examples{

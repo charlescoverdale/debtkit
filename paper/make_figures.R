@@ -215,6 +215,18 @@ save_figure("fig5_bohn.pdf", p5)
 n1 <- bohn$early$n_obs
 dickey_fuller <- 2.86154 + 2.8903 / n1 + 4.234 / n1^2 + 40.040 / n1^3
 
+# The same regression for other first years, with both kinds of standard error
+starts <- do.call(rbind, lapply(1948:1965, function(first) {
+  x <- panel[panel$year >= first - 1 & panel$year <= 1995, ]
+  fit <- lapply(c(FALSE, TRUE), function(robust) {
+    dk_bohn_test(x$primary_balance[-1], x$debt[-nrow(x)], robust_se = robust)
+  })
+  years <- nrow(x) - 1
+  data.frame(first = first, rho = fit[[1]]$rho,
+             ordinary = fit[[1]]$rho / fit[[1]]$rho_se, robust = fit[[2]]$rho / fit[[2]]$rho_se,
+             critical = 2.86154 + 2.8903 / years + 4.234 / years^2 + 40.040 / years^3)
+}))
+
 # ---- Numbers quoted in the paper ---------------------------------------------
 at <- function(year, col) 100 * d1[[col]][d1$year == year]
 terminal <- 100 * stress$terminal
@@ -225,7 +237,7 @@ numbers <- list(
   var_root = max(Mod(eigen(shocks$var_coefficients)$values)),
   terminal = terminal,
   bohn = lapply(bohn, `[`, c("rho", "rho_se", "rho_pvalue", "n_obs")),
-  dickey_fuller = dickey_fuller,
+  dickey_fuller = dickey_fuller, starts = starts,
   size = read.csv("paper/data/bohn_size.csv"),  # from paper/bohn_size.R
   imf = do.call(rbind, lapply(split(imf, imf$country), function(x) {
     x <- x[!is.na(x$value), ]
@@ -257,7 +269,14 @@ stopifnot(
   bohn$early$rho > 0, bohn$early$rho_pvalue < 0.01,
   bohn$late$rho < 0, bohn$late$rho_pvalue > 0.05,
   # "well above" the Dickey-Fuller value
-  bohn$early$rho / bohn$early$rho_se > 1.5 * dickey_fuller
+  bohn$early$rho / bohn$early$rho_se > 1.5 * dickey_fuller,
+  # "For periods that start in any year from 1949 to 1956 ... above", "From 1957 ... below",
+  # with either kind of error, "though the slope is still positive"
+  with(starts[starts$first <= 1956, ], pmin(ordinary, robust) > critical),
+  with(starts[starts$first >= 1957, ], pmax(ordinary, robust) < critical),
+  starts$rho > 0,
+  # "The growth and primary balance paths lie almost on top of each other"
+  abs(terminal[["growth"]] - terminal[["primary_balance"]]) < 0.2
 )
 saveRDS(numbers, "paper/rj_submit/numbers.rds", version = 2)
 print(round(terminal, 1)); print(round(q, 1)); print(numbers$imf); str(numbers$bohn)

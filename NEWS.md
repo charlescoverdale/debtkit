@@ -1,5 +1,11 @@
 # debtkit (development version)
 
+## `dk_fan_chart(seed = )` leaves your random numbers alone
+
+It used to reset them, so that every draw after the call was the same in each run of a
+script. The seed now holds for that call only. The charts have not changed. The withr
+package does this, so debtkit now needs it.
+
 ## Ratings and verdicts removed
 
 These were the package's own, in whole or in part, with no published source.

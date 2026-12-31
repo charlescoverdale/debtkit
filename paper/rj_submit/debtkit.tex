@@ -84,8 +84,9 @@ positive is no such evidence, but does not prove that debt is unsustainable.
 Debt moves slowly and is built from past balances, so the usual \(t\) test finds
 responses that are not there. In simulations of governments that ignore their
 debt, with 50 years of data and an interest rate a point below growth, the 5 per
-cent test with ordinary standard errors found a positive response in
-12 to 16 per cent of samples, where 2.5 would be right. So
+cent test found a positive response in 12 to 16 per cent of
+samples with ordinary standard errors, and in 9 to 25 per cent
+with Newey-West errors, where 2.5 would be right. So
 \code{dk\_bohn\_test()} gives the slope and its standard error, warns that the
 \(p\) value is often too low, and gives no verdict. Bohn also compares his \(t\)
 statistics with the critical values of the Dickey-Fuller test, which are higher
@@ -279,7 +280,7 @@ sets them to one standard deviation of each historical series.
 
 }
 
-\caption{US federal debt held by the public under the six stress tests, 2025 to 2030, with default shock sizes.}\label{fig:stress}
+\caption{US federal debt held by the public under the six stress tests, 2025 to 2030, with default shock sizes. The growth and primary balance paths lie almost on top of each other.}\label{fig:stress}
 \end{figure}
 
 \subsection{Does the primary balance respond to debt?}\label{does-the-primary-balance-respond-to-debt}
@@ -290,7 +291,12 @@ variables and with Newey-West standard errors. For 1948 to 1995 the slope is
 points more debt went with a primary balance
 0.7 points of GDP higher in the following year. The
 \(t\) statistic is 5.6, well above the
-2.9 that the Dickey-Fuller test would ask for at 5 per cent. For
+2.9 that the Dickey-Fuller test would ask for at 5 per cent. With
+ordinary standard errors it is 6.3. The result does rest on
+the first years after the war. With either kind of error, the \(t\) statistic stays
+above the Dickey-Fuller value, at 3.0 to 5.6, for periods that start in any
+year from 1949 to 1956. From 1957 it is below, at 1.3 to 2.7 for starts up to
+1965, though the slope is still positive. For
 2004 to 2025 the slope is -0.040 (0.034), so
 there is no evidence of a stabilising response.
 
@@ -339,6 +345,10 @@ regressions started a year earlier, in 1947 and 2003, and used debt at the
 end of the same year. The ones above use debt at the end of the year before, as
 the text says and the test requires. The conclusions are the same. Those copies
 also left out the two conditions under which a positive response is enough.
+The copies of 29 and 30 December gave the share of false findings for ordinary
+standard errors only, although the regressions here use Newey-West errors. None of
+these copies said that the result for 1948 to 1995 rests on the first years after
+the war.
 
 \section{Formulas for S1 and S2}\label{formulas-for-s1-and-s2}
 
@@ -356,8 +366,9 @@ and with a structural primary balance \(pb_0\) and a permanent ageing cost
 available as R functions that work with any data. The US example shows why
 the steps are worth doing together. Growth has held the debt ratio down in
 every year since 2004 but one, the projection rises even so because of the
-primary deficit, and the evidence that deficits respond to debt, clear in the
-post-war decades, is absent from the last twenty years. The data and code for
+primary deficit, and the evidence that the primary balance responds to debt, which
+for 1948 to 1995 rests on the first years after the war, is absent from the last
+twenty years. The data and code for
 every figure are in the \code{paper} folder of the package's repository.
 
 \bibliography{RJreferences.bib}

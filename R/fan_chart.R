@@ -46,16 +46,9 @@
 #' @param horizon Integer; projection horizon in years (default 5).
 #' @param confidence Numeric vector of quantile levels for fan bands
 #'   (default `c(0.10, 0.25, 0.50, 0.75, 0.90)`).
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Optional integer seed, so that the same call gives the same chart. The
+#'   random numbers that R draws after the call are not affected.
 #'
-#' @section Random number generation:
-#' Passing `seed` calls [set.seed()] and does not restore the previous state,
-#' so the caller's random stream is left reseeded after the call. This is
-#' deliberate: a save-and-restore implementation was removed at CRAN's request
-#' in 0.1.2 because it manipulated `.GlobalEnv`. If you need to continue a
-#' reproducible stream afterwards, call [set.seed()] again yourself, or omit
-#' `seed` and seed the surrounding script instead.
-
 #' @return An S3 object of class `dk_fan` with components:
 #' \describe{
 #'   \item{simulations}{Matrix of dimension `n_sim` x (`horizon` + 1)
@@ -163,9 +156,9 @@ dk_fan_chart <- function(debt,
   }
 
   # ---- Set seed ----
-  if (!is.null(seed)) {
-    set.seed(seed)
-  }
+  # For this call only: the caller's own stream carries on where it was. Before
+  # withr 3.0.3, local_seed() did not put it back.
+  if (!is.null(seed)) withr::local_seed(seed)
 
   # ---- Generate shocks ----
   use_bootstrap <- has_shocks && isTRUE(shocks$bootstrap) &&

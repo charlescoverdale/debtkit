@@ -1,6 +1,6 @@
 ---
 title: "debtkit: Debt Sustainability Analysis and Fiscal Risk Assessment in R"
-date: "2026-12-29"
+date: "2026-12-31"
 abstract: >
   The debtkit package brings the main steps of a government debt
   sustainability analysis into R. It projects the debt-to-GDP ratio,
@@ -46,12 +46,19 @@ f3 <- function(x) formatC(x, format = "f", digits = 3)
 part <- function(year, col) 100 * N$decomp[[col]][N$decomp$year == year]
 share <- function(col) 100 * N$last[[col]]
 us_debt <- function(year) f1(100 * N$us$debt[N$us$year == year])
-# False findings in paper/bohn_size.R, ordinary errors: lowest to highest over how
-# persistent the balance is
-size <- function(years) {
-  x <- N$size[N$size$n == years & N$size$gap == -0.01, "ordinary"]
+# False findings in paper/bohn_size.R: lowest to highest over how persistent the
+# balance is. `errors` is "ordinary" or "robust" (Newey-West)
+size <- function(years, errors) {
+  x <- N$size[N$size$n == years & N$size$gap == -0.01, errors]
   stopifnot(length(x) == 3)
   paste(round(range(x)), collapse = " to ")
+}
+```
+
+```{r starts, include = FALSE}
+t_range <- function(from, to) {
+  x <- N$starts[N$starts$first >= from & N$starts$first <= to, ]
+  paste(f1(range(x$ordinary, x$robust)), collapse = " to ")
 }
 ```
 
@@ -129,8 +136,9 @@ positive is no such evidence, but does not prove that debt is unsustainable.
 Debt moves slowly and is built from past balances, so the usual $t$ test finds
 responses that are not there. In simulations of governments that ignore their
 debt, with 50 years of data and an interest rate a point below growth, the 5 per
-cent test with ordinary standard errors found a positive response in
-`r size(50)` per cent of samples, where 2.5 would be right. So
+cent test found a positive response in `r size(50, "ordinary")` per cent of
+samples with ordinary standard errors, and in `r size(50, "robust")` per cent
+with Newey-West errors, where 2.5 would be right. So
 \code{dk\_bohn\_test()} gives the slope and its standard error, warns that the
 $p$ value is often too low, and gives no verdict. Bohn also compares his $t$
 statistics with the critical values of the Dickey-Fuller test, which are higher
@@ -300,7 +308,7 @@ although in practice only new and refinanced debt pays the new rate. Shocks
 should be chosen for the question at hand; the argument \code{calibrate}
 sets them to one standard deviation of each historical series.
 
-```{r stress, fig.cap = "US federal debt held by the public under the six stress tests, 2025 to 2030, with default shock sizes.", fig.alt = "A line chart of six paths from about 99 per cent of GDP in 2025. The contingent liability path jumps to about 111 per cent in 2026. By 2030 the interest rate path is highest at about 116, just above contingent liabilities. The combined path reaches about 112, the growth and primary balance paths about 108 and the baseline about 106."}
+```{r stress, fig.cap = "US federal debt held by the public under the six stress tests, 2025 to 2030, with default shock sizes. The growth and primary balance paths lie almost on top of each other.", fig.alt = "A line chart of six paths from about 99 per cent of GDP in 2025. The contingent liability path jumps to about 111 per cent in 2026. By 2030 the interest rate path is highest at about 116, just above contingent liabilities. The combined path reaches about 112, the growth and primary balance paths about 108 and the baseline about 106."}
 knitr::include_graphics("figures/fig4_stress.pdf")
 ```
 
@@ -312,7 +320,12 @@ variables and with Newey-West standard errors. For 1948 to 1995 the slope is
 points more debt went with a primary balance
 `r f1(10 * N$bohn$early$rho)` points of GDP higher in the following year. The
 $t$ statistic is `r f1(N$bohn$early$rho / N$bohn$early$rho_se)`, well above the
-`r f1(N$dickey_fuller)` that the Dickey-Fuller test would ask for at 5 per cent. For
+`r f1(N$dickey_fuller)` that the Dickey-Fuller test would ask for at 5 per cent. With
+ordinary standard errors it is `r f1(N$starts$ordinary[1])`. The result does rest on
+the first years after the war. With either kind of error, the $t$ statistic stays
+above the Dickey-Fuller value, at `r t_range(1949, 1956)`, for periods that start in any
+year from 1949 to 1956. From 1957 it is below, at `r t_range(1957, 1965)` for starts up to
+1965, though the slope is still positive. For
 2004 to 2025 the slope is `r f3(N$bohn$late$rho)` (`r f3(N$bohn$late$rho_se)`), so
 there is no evidence of a stabilising response.
 
@@ -348,6 +361,10 @@ regressions started a year earlier, in 1947 and 2003, and used debt at the
 end of the same year. The ones above use debt at the end of the year before, as
 the text says and the test requires. The conclusions are the same. Those copies
 also left out the two conditions under which a positive response is enough.
+The copies of 29 and 30 December gave the share of false findings for ordinary
+standard errors only, although the regressions here use Newey-West errors. None of
+these copies said that the result for 1948 to 1995 rests on the first years after
+the war.
 
 # Formulas for S1 and S2
 
@@ -365,6 +382,7 @@ $$S1 = pb^{*} - pb_0 + a, \qquad
 available as R functions that work with any data. The US example shows why
 the steps are worth doing together. Growth has held the debt ratio down in
 every year since 2004 but one, the projection rises even so because of the
-primary deficit, and the evidence that deficits respond to debt, clear in the
-post-war decades, is absent from the last twenty years. The data and code for
+primary deficit, and the evidence that the primary balance responds to debt, which
+for 1948 to 1995 rests on the first years after the war, is absent from the last
+twenty years. The data and code for
 every figure are in the \code{paper} folder of the package's repository.
