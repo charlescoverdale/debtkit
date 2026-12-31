@@ -35,6 +35,11 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="debtkit-development-version">debtkit (development version)<a class="anchor" aria-label="anchor" href="#debtkit-development-version"></a></h2>
 <div class="section level3">
+<h3 id="dk_fan_chartseed---leaves-your-random-numbers-alone-development-version">
+<code>dk_fan_chart(seed = )</code> leaves your random numbers alone<a class="anchor" aria-label="anchor" href="#dk_fan_chartseed---leaves-your-random-numbers-alone-development-version"></a></h3>
+<p>It used to reset them, so that every draw after the call was the same in each run of a script. The seed now holds for that call only. The charts have not changed. The withr package does this, so debtkit now needs it.</p>
+</div>
+<div class="section level3">
 <h3 id="ratings-and-verdicts-removed-development-version">Ratings and verdicts removed<a class="anchor" aria-label="anchor" href="#ratings-and-verdicts-removed-development-version"></a></h3>
 <p>These were the package’s own, in whole or in part, with no published source.</p>
 <ul><li><p><code>dk_heat_map()</code> is gone. It rated debt against the IMF’s 2013 guidance, which the IMF replaced in 2022, and part of the rating was the package’s own: the overall rating, the “medium” band for debt and financing needs, and the ratings of <code>share_st_debt</code> and <code>bank_share</code>. If you used it: some of its debt-profile benchmarks were not the IMF’s either, as shares of total debt. For debt held by non-residents it had 45 and 65% for advanced economies, where the IMF has 30 and 45, and 30 and 45% for emerging markets, where the IMF has 15 and 45. For debt in foreign currency it had 30 and 45% for emerging markets, where the IMF has 20 and 60, and 15 and 25% for advanced economies, where the IMF has none. For the yearly change in the short-term share, high began at 2 points for advanced economies, where the IMF has 1.5. It also rated a value exactly on the upper benchmark as high, where the IMF has medium.</p></li>

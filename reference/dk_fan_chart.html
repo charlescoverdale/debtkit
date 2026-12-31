@@ -114,7 +114,8 @@ A zero variance switches a shock off. Ignored if <code>shocks</code> is provided
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
-<dd><p>Optional integer seed for reproducibility.</p></dd>
+<dd><p>Optional integer seed, so that the same call gives the same chart. The
+random numbers that R draws after the call are not affected.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -170,17 +171,6 @@ shocks as exact. They were measured from a few decades of data at most, so the
 true range is wider than the bands, most of all with few years of data or shocks
 that die out slowly. The bands also describe shocks like those of the past, not
 the chance of a change in policy.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="random-number-generation">Random number generation<a class="anchor" aria-label="anchor" href="#random-number-generation"></a></h2>
-
-
-<p>Passing <code>seed</code> calls <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> and does not restore the previous state,
-so the caller's random stream is left reseeded after the call. This is
-deliberate: a save-and-restore implementation was removed at CRAN's request
-in 0.1.2 because it manipulated <code>.GlobalEnv</code>. If you need to continue a
-reproducible stream afterwards, call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> again yourself, or omit
-<code>seed</code> and seed the surrounding script instead.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

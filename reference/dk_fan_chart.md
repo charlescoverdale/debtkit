@@ -72,7 +72,8 @@ dk_fan_chart(
 
 - seed:
 
-  Optional integer seed for reproducibility.
+  Optional integer seed, so that the same call gives the same chart. The
+  random numbers that R draws after the call are not affected.
 
 ## Value
 
@@ -131,16 +132,6 @@ the shocks as exact. They were measured from a few decades of data at
 most, so the true range is wider than the bands, most of all with few
 years of data or shocks that die out slowly. The bands also describe
 shocks like those of the past, not the chance of a change in policy.
-
-## Random number generation
-
-Passing `seed` calls [`set.seed()`](https://rdrr.io/r/base/Random.html)
-and does not restore the previous state, so the caller's random stream
-is left reseeded after the call. This is deliberate: a save-and-restore
-implementation was removed at CRAN's request in 0.1.2 because it
-manipulated `.GlobalEnv`. If you need to continue a reproducible stream
-afterwards, call [`set.seed()`](https://rdrr.io/r/base/Random.html)
-again yourself, or omit `seed` and seed the surrounding script instead.
 
 ## References
 
